@@ -50,10 +50,10 @@ const es = {
 
   'nav.main': 'Navegación principal',
   'header.backHome': 'Volver a la página de configuración',
-  'header.modeRecognition': 'MODO 01 — RECONOCIMIENTO',
-  'header.modeConstruction': 'MODO 02 — CONSTRUCCIÓN',
-  'header.modeRecognitionTitle': 'Modo 01 — Reconocimiento',
-  'header.modeConstructionTitle': 'Modo 02 — Construcción',
+  'header.modeRecognition': 'MODO 01 | RECONOCIMIENTO',
+  'header.modeConstruction': 'MODO 02 | CONSTRUCCIÓN',
+  'header.modeRecognitionTitle': 'Modo 01 | Reconocimiento',
+  'header.modeConstructionTitle': 'Modo 02 | Construcción',
   'header.exercise': 'EJERCICIO #{number}',
   'header.score': 'ACIERTOS: {score}',
 
@@ -67,9 +67,9 @@ const es = {
 
   'footer.createdBy': 'Creado por',
 
-  'title.home': 'TRIAD LAB — Guitar Triad Trainer',
-  'title.recognition': 'TRIAD LAB — Modo 01: Reconocimiento',
-  'title.construction': 'TRIAD LAB — Modo 02: Construcción',
+  'title.home': 'TRIAD LAB | Guitar Triad Trainer',
+  'title.recognition': 'TRIAD LAB | Modo 01: Reconocimiento',
+  'title.construction': 'TRIAD LAB | Modo 02: Construcción',
 
   'home.hero.title': 'Domina las tríadas.',
   'home.hero.subtitle':
@@ -77,13 +77,13 @@ const es = {
   'home.mode.heading': 'Modo de entrenamiento',
   'home.mode.activeRecognition': 'Activo: Modo 01',
   'home.mode.activeConstruction': 'Activo: Modo 02',
-  'home.mode.recognitionTitle': 'MODO 01 — RECONOCIMIENTO',
+  'home.mode.recognitionTitle': 'MODO 01 | RECONOCIMIENTO',
   'home.mode.recognitionDescription':
     'Identifica el acorde y su inversión a partir de un diagrama del diapasón.',
-  'home.mode.constructionTitle': 'MODO 02 — CONSTRUCCIÓN',
+  'home.mode.constructionTitle': 'MODO 02 | CONSTRUCCIÓN',
   'home.mode.constructionDescription':
     'Construye el acorde a partir de su especie, inversión y grupo de cuerdas.',
-  'home.launch.starting': 'Iniciando Modo 01 — Reconocimiento...',
+  'home.launch.starting': 'Iniciando Modo 01 | Reconocimiento...',
   'home.launch.status': '{mode}: {roots} · {qualities}',
   'home.config.heading': 'Configuración del ejercicio',
   'home.config.quality': 'Especie',
@@ -203,10 +203,10 @@ const en: Record<TranslationKey, string> = {
 
   'nav.main': 'Main navigation',
   'header.backHome': 'Back to the settings page',
-  'header.modeRecognition': 'MODE 01 — RECOGNITION',
-  'header.modeConstruction': 'MODE 02 — CONSTRUCTION',
-  'header.modeRecognitionTitle': 'Mode 01 — Recognition',
-  'header.modeConstructionTitle': 'Mode 02 — Construction',
+  'header.modeRecognition': 'MODE 01 | RECOGNITION',
+  'header.modeConstruction': 'MODE 02 | CONSTRUCTION',
+  'header.modeRecognitionTitle': 'Mode 01 | Recognition',
+  'header.modeConstructionTitle': 'Mode 02 | Construction',
   'header.exercise': 'EXERCISE #{number}',
   'header.score': 'CORRECT: {score}',
 
@@ -220,9 +220,9 @@ const en: Record<TranslationKey, string> = {
 
   'footer.createdBy': 'Created by',
 
-  'title.home': 'TRIAD LAB — Guitar Triad Trainer',
-  'title.recognition': 'TRIAD LAB — Mode 01: Recognition',
-  'title.construction': 'TRIAD LAB — Mode 02: Construction',
+  'title.home': 'TRIAD LAB | Guitar Triad Trainer',
+  'title.recognition': 'TRIAD LAB | Mode 01: Recognition',
+  'title.construction': 'TRIAD LAB | Mode 02: Construction',
 
   'home.hero.title': 'Master your triads.',
   'home.hero.subtitle':
@@ -230,13 +230,13 @@ const en: Record<TranslationKey, string> = {
   'home.mode.heading': 'Training mode',
   'home.mode.activeRecognition': 'Active: Mode 01',
   'home.mode.activeConstruction': 'Active: Mode 02',
-  'home.mode.recognitionTitle': 'MODE 01 — RECOGNITION',
+  'home.mode.recognitionTitle': 'MODE 01 | RECOGNITION',
   'home.mode.recognitionDescription':
     'Identify the chord and its inversion from a fretboard diagram.',
-  'home.mode.constructionTitle': 'MODE 02 — CONSTRUCTION',
+  'home.mode.constructionTitle': 'MODE 02 | CONSTRUCTION',
   'home.mode.constructionDescription':
     'Build the chord from its quality, inversion and string set.',
-  'home.launch.starting': 'Starting Mode 01 — Recognition...',
+  'home.launch.starting': 'Starting Mode 01 | Recognition...',
   'home.launch.status': '{mode}: {roots} · {qualities}',
   'home.config.heading': 'Exercise settings',
   'home.config.quality': 'Quality',
@@ -265,7 +265,7 @@ const en: Record<TranslationKey, string> = {
   'recognition.qualityAria': 'Chord quality',
   'recognition.step.inversion': '3. Inversion',
   'recognition.inversionAria': 'Inversion',
-  'recognition.feedback.correct': 'Correct! {root} {quality} — {inversion}.',
+  'recognition.feedback.correct': 'Correct! {root} {quality} | {inversion}.',
   'recognition.feedback.wrongInversion':
     'Chord is correct, but the inversion is not. It should be {inversion}.',
   'recognition.feedback.wrongChord':
