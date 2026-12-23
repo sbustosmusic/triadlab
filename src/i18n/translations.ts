@@ -66,7 +66,7 @@ const es = {
   'notation.latin': 'Latina',
 
   'footer.createdBy': 'Creado por',
-  'footer.inspiredBy': 'Inspirado por @paolomurillor',
+  'footer.inspiredBy': 'Inspirado por',
 
   'title.home': 'TRIAD LAB | Guitar Triad Trainer',
   'title.recognition': 'TRIAD LAB | Modo 01: Reconocimiento',
@@ -220,7 +220,7 @@ const en: Record<TranslationKey, string> = {
   'notation.latin': 'Latin notation',
 
   'footer.createdBy': 'Created by',
-  'footer.inspiredBy': 'Inspired by @paolomurillor',
+  'footer.inspiredBy': 'Inspired by',
 
   'title.home': 'TRIAD LAB | Guitar Triad Trainer',
   'title.recognition': 'TRIAD LAB | Mode 01: Recognition',

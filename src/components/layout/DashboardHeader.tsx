@@ -9,8 +9,11 @@ export function DashboardHeader() {
 
   return (
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-30">
+      <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
+        <LanguageMenu compactUntil="wide" />
+      </div>
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-3.5 md:py-4 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-        {/* Mobile: compact brand lockup + compact language selector */}
+        {/* Mobile: compact brand lockup */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:hidden">
           <div aria-hidden="true" />
           <div className="flex items-center gap-2.5 min-w-0">
@@ -47,9 +50,11 @@ export function DashboardHeader() {
           </div>
         </div>
 
-        {/* Desktop: right notation navigation + language selector */}
-        <div className="hidden sm:flex items-center justify-end gap-2 lg:gap-4">
-          <LanguageMenu compactUntilLg />
+        {/* Desktop: right notation navigation */}
+        <div className="hidden sm:flex items-center justify-end gap-2">
+          <span className="lg:hidden">
+            <LanguageMenu compactUntil="lg" />
+          </span>
           <nav aria-label={t('nav.main')} className="min-w-0">
             <NotationMenu />
           </nav>

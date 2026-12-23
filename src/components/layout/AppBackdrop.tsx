@@ -105,9 +105,10 @@ export function AppBackdrop({
               href="https://www.instagram.com/paolomurillor/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-label-sm text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
+              className="inline-flex items-center gap-1.5 font-mono text-label-sm text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
             >
-              {t('footer.inspiredBy')}
+              <span>{t('footer.inspiredBy')}</span>
+              <span className="font-semibold text-light-on-surface">@paolomurillor</span>
             </a>
           </div>
         </div>

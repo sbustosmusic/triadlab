@@ -42,7 +42,7 @@ export function TrainingHeader({ mode, exerciseNumber, score }: TrainingHeaderPr
               {isRecognition ? t('header.modeRecognition') : t('header.modeConstruction')}
             </span>
             <span className="hidden sm:block">
-              <LanguageMenu compactUntilLg />
+              <LanguageMenu compactUntil="lg" />
             </span>
           </div>
           <div className="aero-pill-idle border border-light-outline-variant rounded-full px-3.5 py-1 flex items-center gap-3 sm:order-2 sm:justify-self-center">

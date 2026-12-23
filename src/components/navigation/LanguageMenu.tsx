@@ -7,13 +7,51 @@ const LANGUAGE_OPTIONS: ReadonlyArray<{ value: Language; labelKey: 'language.es'
   { value: 'en', labelKey: 'language.en' },
 ];
 
+type CompactUntil = 'sm' | 'lg' | 'wide';
+
 interface LanguageMenuProps {
-  compactUntilLg?: boolean;
+  compactUntil?: CompactUntil;
 }
 
-export function LanguageMenu({ compactUntilLg = false }: LanguageMenuProps) {
+export function LanguageMenu({ compactUntil = 'sm' }: LanguageMenuProps) {
   const { language, setLanguage, t } = useLanguage();
-  const fullBreakpoint = compactUntilLg ? 'lg' : 'sm';
+  const fullBreakpoint = compactUntil;
+  const buttonSizeClasses =
+    fullBreakpoint === 'wide'
+      ? 'min-[1400px]:h-10 min-[1400px]:gap-1.5 min-[1400px]:px-3.5'
+      : fullBreakpoint === 'lg'
+        ? 'lg:h-10 lg:gap-1.5 lg:px-3.5'
+        : 'sm:h-10 sm:gap-1.5 sm:px-3.5';
+  const iconClasses =
+    fullBreakpoint === 'wide'
+      ? 'hidden min-[1400px]:inline'
+      : fullBreakpoint === 'lg'
+        ? 'hidden lg:inline'
+        : 'hidden sm:inline';
+  const compactLabelClasses =
+    fullBreakpoint === 'wide'
+      ? 'min-[1400px]:hidden'
+      : fullBreakpoint === 'lg'
+        ? 'lg:hidden'
+        : 'sm:hidden';
+  const fullLabelClasses =
+    fullBreakpoint === 'wide'
+      ? 'hidden min-[1400px]:inline'
+      : fullBreakpoint === 'lg'
+        ? 'hidden lg:inline'
+        : 'hidden sm:inline';
+  const expandIconClasses =
+    fullBreakpoint === 'wide'
+      ? 'min-[1400px]:text-[18px]'
+      : fullBreakpoint === 'lg'
+        ? 'lg:text-[18px]'
+        : 'sm:text-[18px]';
+  const dropdownWidthClasses =
+    fullBreakpoint === 'wide'
+      ? 'w-36 min-[1400px]:w-44'
+      : fullBreakpoint === 'lg'
+        ? 'w-36 lg:w-44'
+        : 'w-36 sm:w-44';
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -64,32 +102,23 @@ export function LanguageMenu({ compactUntilLg = false }: LanguageMenuProps) {
           event.stopPropagation();
           setOpen((current) => !current);
         }}
-        className={`aero-pill-idle inline-flex h-9 items-center gap-1 rounded-full border px-2 font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none ${
-          fullBreakpoint === 'lg'
-            ? 'lg:h-10 lg:gap-1.5 lg:px-3.5'
-            : 'sm:h-10 sm:gap-1.5 sm:px-3.5'
-        } ${
+        className={`aero-pill-idle inline-flex h-9 items-center gap-1 rounded-full border px-2 font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none ${buttonSizeClasses} ${
           open
             ? 'border-light-primary text-light-primary'
             : 'border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface'
         }`}
       >
-        <span
-          className={`${fullBreakpoint === 'lg' ? 'hidden lg:inline' : 'hidden sm:inline'} material-symbols-outlined text-[18px]`}
-          aria-hidden="true"
-        >
+        <span className={`${iconClasses} material-symbols-outlined text-[18px]`} aria-hidden="true">
           language
         </span>
-        <span
-          className={`${fullBreakpoint === 'lg' ? 'lg:hidden' : 'sm:hidden'} font-mono text-label-sm font-semibold uppercase`}
-        >
+        <span className={`${compactLabelClasses} font-mono text-label-sm font-semibold uppercase`}>
           {language}
         </span>
-        <span className={fullBreakpoint === 'lg' ? 'hidden lg:inline' : 'hidden sm:inline'}>
+        <span className={fullLabelClasses}>
           {t(language === 'es' ? 'language.es' : 'language.en')}
         </span>
         <span
-          className={`material-symbols-outlined text-[16px] ${fullBreakpoint === 'lg' ? 'lg:text-[18px]' : 'sm:text-[18px]'}`}
+          className={`material-symbols-outlined text-[16px] ${expandIconClasses}`}
           aria-hidden="true"
         >
           expand_more
@@ -101,9 +130,7 @@ export function LanguageMenu({ compactUntilLg = false }: LanguageMenuProps) {
         role="menu"
         aria-labelledby={buttonId}
         hidden={!open}
-        className={`absolute right-0 top-full mt-1.5 z-50 flex flex-col gap-1.5 rounded-md border border-light-outline bg-white/95 p-2 shadow-[0_14px_34px_-6px_rgba(43,104,120,0.25)] backdrop-blur-xl ${
-          compactUntilLg ? 'w-36 lg:w-44' : 'w-36 sm:w-44'
-        }`}
+        className={`absolute right-0 top-full mt-1.5 z-50 flex flex-col gap-1.5 rounded-md border border-light-outline bg-white/95 p-2 shadow-[0_14px_34px_-6px_rgba(43,104,120,0.25)] backdrop-blur-xl ${dropdownWidthClasses}`}
       >
         {LANGUAGE_OPTIONS.map((option) => {
           const selected = language === option.value;
