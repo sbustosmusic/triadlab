@@ -10,12 +10,19 @@ interface TrainingHeaderProps {
 
 export function TrainingHeader({ mode, exerciseNumber, score }: TrainingHeaderProps) {
   const isRecognition = mode === 'reconocimiento';
+  const centerTelemetry = !isRecognition;
 
   return (
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-10">
-      <div className="max-w-[1240px] mx-auto px-6 md:px-8 min-h-16 py-3 md:py-0 md:h-16 flex flex-wrap items-center justify-between gap-3">
+      <div
+        className={`max-w-[1240px] mx-auto px-6 md:px-8 min-h-16 py-3 md:py-0 md:h-16 gap-3 ${
+          centerTelemetry
+            ? 'flex flex-wrap items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr]'
+            : 'flex flex-wrap items-center justify-between'
+        }`}
+      >
         {/* Left: Clickable Brand Link */}
-        <div className="flex items-center gap-4">
+        <div className={`flex items-center gap-4 ${centerTelemetry ? 'sm:order-1 sm:justify-self-start' : ''}`}>
           <Link
             to="/"
             aria-label="Volver a la página de configuración"
@@ -29,15 +36,23 @@ export function TrainingHeader({ mode, exerciseNumber, score }: TrainingHeaderPr
         </div>
 
         {/* Right: Mode Badge + Session Telemetry */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div
+          className={`flex flex-wrap items-center gap-3 ${
+            centerTelemetry ? 'sm:contents' : ''
+          }`}
+        >
           <span
             className={`font-mono text-label-sm uppercase ${
               isRecognition ? 'text-light-secondary' : 'text-blueberry'
-            }`}
+            } ${centerTelemetry ? 'sm:order-3 sm:justify-self-end' : ''}`}
           >
             {isRecognition ? 'MODO 01 — RECONOCIMIENTO' : 'MODO 02 — CONSTRUCCIÓN'}
           </span>
-          <div className="aero-pill-idle border border-light-outline-variant rounded-full px-3.5 py-1 flex items-center gap-3">
+          <div
+            className={`aero-pill-idle border border-light-outline-variant rounded-full px-3.5 py-1 flex items-center gap-3 ${
+              centerTelemetry ? 'sm:order-2 sm:justify-self-center' : ''
+            }`}
+          >
             <span
               id="exercise-counter"
               className="font-mono text-label-sm text-light-on-surface tabular-nums"
