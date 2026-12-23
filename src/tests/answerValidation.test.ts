@@ -63,6 +63,46 @@ describe('recognition answer validation', () => {
       ).correct,
     ).toBe(true);
   });
+
+  it('accepts any of the three equivalent roots of an augmented triad', () => {
+    // B augmented, second inversion (bass G) can be named from B, D# or G.
+    const augmented = { rootPc: 11, quality: 'Aumentado' as const, inversion: 2 as const };
+
+    expect(
+      validateRecognitionAnswer(augmented, { rootPc: 11, quality: 'Aumentado', inversion: 2 }),
+    ).toMatchObject({ rootCorrect: true, inversionCorrect: true, correct: true });
+    expect(
+      validateRecognitionAnswer(augmented, { rootPc: 3, quality: 'Aumentado', inversion: 1 }),
+    ).toMatchObject({ rootCorrect: true, inversionCorrect: true, correct: true });
+    expect(
+      validateRecognitionAnswer(augmented, { rootPc: 7, quality: 'Aumentado', inversion: 0 }),
+    ).toMatchObject({ rootCorrect: true, inversionCorrect: true, correct: true });
+  });
+
+  it('rejects an equivalent augmented root with the wrong inversion', () => {
+    const augmented = { rootPc: 11, quality: 'Aumentado' as const, inversion: 2 as const };
+    const result = validateRecognitionAnswer(augmented, {
+      rootPc: 7,
+      quality: 'Aumentado',
+      inversion: 1,
+    });
+    expect(result).toEqual({
+      correct: false,
+      rootCorrect: true,
+      qualityCorrect: true,
+      chordCorrect: true,
+      inversionCorrect: false,
+    });
+  });
+
+  it('does not apply augmented-root equivalence to other qualities', () => {
+    expect(
+      validateRecognitionAnswer(
+        { rootPc: 0, quality: 'Mayor', inversion: 0 },
+        { rootPc: 4, quality: 'Mayor', inversion: 0 },
+      ).rootCorrect,
+    ).toBe(false);
+  });
 });
 
 describe('construction answer validation', () => {

@@ -9,7 +9,7 @@ import type {
   TriadQuality,
 } from '../types/music';
 import { getTriadPitchClasses } from './chords';
-import { detectInversionFromPitchedNotes, getInversionOrder } from './inversions';
+import { detectInversionFromPitchedNotes, getInversionOrder, normalizeInversion } from './inversions';
 import {
   DEFAULT_MAX_FRET,
   DEFAULT_MIN_FRET,
@@ -26,9 +26,26 @@ export function validateRecognitionAnswer(
   exercise: Pick<Exercise, 'rootPc' | 'quality' | 'inversion'>,
   answer: RecognitionAnswer,
 ): RecognitionValidationResult {
-  const rootCorrect = normalizePc(answer.rootPc) === normalizePc(exercise.rootPc);
+  const expectedRoot = normalizePc(exercise.rootPc);
+  const answerRoot = normalizePc(answer.rootPc);
   const qualityCorrect = answer.quality === exercise.quality;
-  const inversionCorrect = answer.inversion === exercise.inversion;
+  const expectedInversion = normalizeInversion(exercise.inversion);
+  let rootCorrect = answerRoot === expectedRoot;
+  let inversionCorrect = normalizeInversion(answer.inversion) === expectedInversion;
+
+  // Augmented triads are symmetrical: each chord tone can be understood as the
+  // root of an equivalent augmented triad. Accept those equivalent roots when
+  // the inversion is adjusted accordingly for the chosen root.
+  if (!rootCorrect && qualityCorrect && exercise.quality === 'Aumentado') {
+    const rootShift = (answerRoot - expectedRoot + 12) % 12;
+    if (rootShift === 4 || rootShift === 8) {
+      rootCorrect = true;
+      const rotation = rootShift / 4;
+      const equivalentInversion = ((expectedInversion - rotation + 3) % 3) as Inversion;
+      inversionCorrect = normalizeInversion(answer.inversion) === equivalentInversion;
+    }
+  }
+
   const chordCorrect = rootCorrect && qualityCorrect;
 
   return {

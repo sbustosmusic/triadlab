@@ -232,9 +232,6 @@ export function HeroFretboard({ variant }: { variant: HeroVariant }) {
         height={surface.height}
         rx={surface.rx}
         fill={`url(#neckWoodGlass-${variant})`}
-        stroke="#315E46"
-        strokeOpacity="0.28"
-        strokeWidth="1.5"
       />
 
       <rect
