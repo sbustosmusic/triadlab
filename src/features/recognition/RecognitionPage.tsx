@@ -13,7 +13,10 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { loadTrainingFilter } from '../../services/trainingConfig';
 import { recordAnswer } from '../statistics/statsStorage';
 import { generateExercise } from '../../engine/exerciseGenerator';
-import { validateRecognitionAnswer } from '../../engine/answerValidation';
+import {
+  getEquivalentAugmentedSolutions,
+  validateRecognitionAnswer,
+} from '../../engine/answerValidation';
 import { createTriadSpelling } from '../../engine/chords';
 import { TRIAD_QUALITIES } from '../../engine/intervals';
 import { localizeNoteName } from '../../engine/notes';
@@ -60,6 +63,20 @@ export function RecognitionPage() {
   const chordNotes = spelling.notes
     .map((note) => localizeNoteName(note.name, notation))
     .join(' · ');
+  const augmentedSolutions =
+    exercise.quality === 'Aumentado'
+      ? getEquivalentAugmentedSolutions(exercise).map((solution, index) => ({
+          ...solution,
+          rootName: localizeNoteName(spelling.notes[index].name, notation),
+        }))
+      : [];
+  const augmentedRootsText = augmentedSolutions.map((solution) => solution.rootName).join(', ');
+  const augmentedSolutionsText = augmentedSolutions
+    .map(
+      (solution) =>
+        `${solution.rootName} ${qualityLabel('Aumentado')} (${inversionLabel(solution.inversion)})`,
+    )
+    .join(' · ');
 
   const selectedRootName = localizeNoteName(
     createTriadSpelling(selectedRootPc, selectedQuality).rootName,
@@ -75,11 +92,13 @@ export function RecognitionPage() {
     frets: exercise.voicing.frets.join(' - '),
   });
   const revealHint = revealed
-    ? t('recognition.reveal.visible', {
-        root: rootDisplay,
-        quality: qualityLabel(exercise.quality),
-        inversion: inversionLabel(exercise.inversion),
-      })
+    ? exercise.quality === 'Aumentado'
+      ? t('recognition.reveal.augmented', { roots: augmentedRootsText })
+      : t('recognition.reveal.visible', {
+          root: rootDisplay,
+          quality: qualityLabel(exercise.quality),
+          inversion: inversionLabel(exercise.inversion),
+        })
     : t('recognition.reveal.hidden');
 
   const handleCheck = () => {
@@ -100,11 +119,16 @@ export function RecognitionPage() {
     if (result.correct) {
       setFeedback({
         tone: 'correct',
-        message: t('recognition.feedback.correct', {
-          root: rootDisplay,
-          quality: qualityLabel(exercise.quality),
-          inversion: inversionLabel(exercise.inversion),
-        }),
+        message:
+          exercise.quality === 'Aumentado'
+            ? t('recognition.feedback.correctAugmented', {
+                solutions: augmentedSolutionsText,
+              })
+            : t('recognition.feedback.correct', {
+                root: rootDisplay,
+                quality: qualityLabel(exercise.quality),
+                inversion: inversionLabel(exercise.inversion),
+              }),
         notes: chordNotes,
       });
     } else if (result.chordCorrect && !result.inversionCorrect) {
@@ -137,11 +161,16 @@ export function RecognitionPage() {
     setRevealed(true);
     setFeedback({
       tone: 'correct',
-      message: t('recognition.feedback.solution', {
-        root: rootDisplay,
-        quality: qualityLabel(exercise.quality),
-        inversion: inversionLabel(exercise.inversion),
-      }),
+      message:
+        exercise.quality === 'Aumentado'
+          ? t('recognition.feedback.solutionAugmented', {
+              solutions: augmentedSolutionsText,
+            })
+          : t('recognition.feedback.solution', {
+              root: rootDisplay,
+              quality: qualityLabel(exercise.quality),
+              inversion: inversionLabel(exercise.inversion),
+            }),
       notes: chordNotes,
     });
   };

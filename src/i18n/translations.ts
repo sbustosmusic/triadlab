@@ -105,6 +105,7 @@ const es = {
   'recognition.context': 'Contexto del diagrama',
   'recognition.context.frets': 'Trastes: {frets}',
   'recognition.reveal.visible': 'Solución visible: {root} {quality} ({inversion})',
+  'recognition.reveal.augmented': '3 soluciones posibles: {roots} como fundamental',
   'recognition.reveal.hidden': 'Nombres de notas ocultos hasta comprobar',
   'recognition.answer': 'Tu respuesta',
   'recognition.step.root': '1. Fundamental',
@@ -114,11 +115,14 @@ const es = {
   'recognition.step.inversion': '3. Inversión',
   'recognition.inversionAria': 'Inversión',
   'recognition.feedback.correct': '¡Correcto! {root} {quality} en {inversion}.',
+  'recognition.feedback.correctAugmented':
+    '¡Correcto! Ingresaste una de las 3 soluciones posibles: {solutions}.',
   'recognition.feedback.wrongInversion':
     'Acorde correcto, pero la inversión no es la correcta. Debería ser {inversion}.',
   'recognition.feedback.wrongChord':
     'Respuesta correcta: {root} {quality} ({inversion}).',
   'recognition.feedback.solution': 'Solución: {root} {quality} · {inversion}.',
+  'recognition.feedback.solutionAugmented': '3 soluciones posibles: {solutions}.',
   'recognition.fretboardAria': 'Diagrama de tríada para reconocer en el diapasón',
 
   'construction.kicker': 'Construye en el diapasón',
@@ -259,6 +263,7 @@ const en: Record<TranslationKey, string> = {
   'recognition.context': 'Diagram context',
   'recognition.context.frets': 'Frets: {frets}',
   'recognition.reveal.visible': 'Solution visible: {root} {quality} ({inversion})',
+  'recognition.reveal.augmented': '3 possible solutions: {roots} as root',
   'recognition.reveal.hidden': 'Note names hidden until checked',
   'recognition.answer': 'Your answer',
   'recognition.step.root': '1. Root',
@@ -268,11 +273,14 @@ const en: Record<TranslationKey, string> = {
   'recognition.step.inversion': '3. Inversion',
   'recognition.inversionAria': 'Inversion',
   'recognition.feedback.correct': 'Correct! {root} {quality} | {inversion}.',
+  'recognition.feedback.correctAugmented':
+    'Correct! You entered one of the 3 possible solutions: {solutions}.',
   'recognition.feedback.wrongInversion':
     'Chord is correct, but the inversion is not. It should be {inversion}.',
   'recognition.feedback.wrongChord':
     'Correct answer: {root} {quality} ({inversion}).',
   'recognition.feedback.solution': 'Solution: {root} {quality} · {inversion}.',
+  'recognition.feedback.solutionAugmented': '3 possible solutions: {solutions}.',
   'recognition.fretboardAria': 'Triad diagram to recognize on the fretboard',
 
   'construction.kicker': 'Build on the fretboard',

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getEquivalentAugmentedSolutions,
   validateChordAnswer,
   validateConstructionAnswer,
   validateRecognitionAnswer,
@@ -77,6 +78,16 @@ describe('recognition answer validation', () => {
     expect(
       validateRecognitionAnswer(augmented, { rootPc: 7, quality: 'Aumentado', inversion: 0 }),
     ).toMatchObject({ rootCorrect: true, inversionCorrect: true, correct: true });
+  });
+
+  it('lists the three equivalent root/inversion readings of an augmented triad', () => {
+    expect(
+      getEquivalentAugmentedSolutions({ rootPc: 11, quality: 'Aumentado', inversion: 2 }),
+    ).toEqual([
+      { rootPc: 11, inversion: 2 },
+      { rootPc: 3, inversion: 1 },
+      { rootPc: 7, inversion: 0 },
+    ]);
   });
 
   it('rejects an equivalent augmented root with the wrong inversion', () => {

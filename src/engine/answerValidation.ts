@@ -19,6 +19,28 @@ import {
 } from './fretboard';
 import { normalizePc, parseNoteNameToPc } from './notes';
 
+export interface EquivalentAugmentedSolution {
+  rootPc: number;
+  inversion: Inversion;
+}
+
+/**
+ * Returns the three equivalent root/inversion readings of an augmented triad.
+ * For other qualities it returns the single canonical solution.
+ */
+export function getEquivalentAugmentedSolutions(
+  exercise: Pick<Exercise, 'rootPc' | 'quality' | 'inversion'>,
+): EquivalentAugmentedSolution[] {
+  const rootPc = normalizePc(exercise.rootPc);
+  const inversion = normalizeInversion(exercise.inversion);
+  if (exercise.quality !== 'Aumentado') return [{ rootPc, inversion }];
+
+  return [0, 1, 2].map((rotation) => ({
+    rootPc: normalizePc(rootPc + rotation * 4),
+    inversion: ((inversion - rotation + 3) % 3) as Inversion,
+  }));
+}
+
 /**
  * Recognition mode: validates chord root, quality and inversion.
  */
@@ -28,21 +50,22 @@ export function validateRecognitionAnswer(
 ): RecognitionValidationResult {
   const expectedRoot = normalizePc(exercise.rootPc);
   const answerRoot = normalizePc(answer.rootPc);
+  const answerInversion = normalizeInversion(answer.inversion);
   const qualityCorrect = answer.quality === exercise.quality;
   const expectedInversion = normalizeInversion(exercise.inversion);
   let rootCorrect = answerRoot === expectedRoot;
-  let inversionCorrect = normalizeInversion(answer.inversion) === expectedInversion;
+  let inversionCorrect = answerInversion === expectedInversion;
 
   // Augmented triads are symmetrical: each chord tone can be understood as the
   // root of an equivalent augmented triad. Accept those equivalent roots when
   // the inversion is adjusted accordingly for the chosen root.
   if (!rootCorrect && qualityCorrect && exercise.quality === 'Aumentado') {
-    const rootShift = (answerRoot - expectedRoot + 12) % 12;
-    if (rootShift === 4 || rootShift === 8) {
+    const equivalent = getEquivalentAugmentedSolutions(exercise).find(
+      (solution) => solution.rootPc === answerRoot,
+    );
+    if (equivalent) {
       rootCorrect = true;
-      const rotation = rootShift / 4;
-      const equivalentInversion = ((expectedInversion - rotation + 3) % 3) as Inversion;
-      inversionCorrect = normalizeInversion(answer.inversion) === equivalentInversion;
+      inversionCorrect = answerInversion === equivalent.inversion;
     }
   }
 
