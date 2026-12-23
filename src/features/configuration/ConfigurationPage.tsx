@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
+import { NotationMenu } from '../../components/navigation/NotationMenu';
 import { HeroFretboard } from '../../components/ui/HeroFretboard';
 import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
 import { useNotation } from '../settings/NotationContext';
@@ -470,6 +471,16 @@ export function ConfigurationPage() {
                 </div>
               </article>
             </div>
+
+            {/* Mobile-only Notation */}
+            <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
+              <header className="flex items-center justify-between gap-2">
+                <h3 className="font-title text-title-md text-light-on-surface">Sistema de notación</h3>
+              </header>
+              <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3">
+                <NotationMenu variant="card" />
+              </div>
+            </article>
           </div>
         </section>
 

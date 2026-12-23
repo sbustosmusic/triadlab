@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 export function Logo({
   variant = 'compact',
   className = '',
@@ -5,6 +7,10 @@ export function Logo({
   variant?: 'full' | 'compact';
   className?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
+  const glassId = `logo-glass-${uid}`;
+  const rootOrbId = `logo-root-orb-${uid}`;
+
   if (variant === 'full') {
     return (
       <svg
@@ -16,12 +22,12 @@ export function Logo({
         className={`shrink-0 drop-shadow-sm ${className}`.trim()}
       >
         <defs>
-          <linearGradient id="logoGlass" x1="0" y1="0" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+          <linearGradient id={glassId} x1="0" y1="0" x2="0" y2="30" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFFFFF" />
             <stop offset="55%" stopColor="#FAFCF6" />
             <stop offset="100%" stopColor="#D8E9DC" />
           </linearGradient>
-          <radialGradient id="logoRootOrb" cx="35%" cy="30%" r="65%">
+          <radialGradient id={rootOrbId} cx="35%" cy="30%" r="65%">
             <stop offset="0%" stopColor="#E89A72" />
             <stop offset="45%" stopColor="#D77F54" />
             <stop offset="100%" stopColor="#A84B24" />
@@ -35,12 +41,12 @@ export function Logo({
           rx="9"
           stroke="#315E46"
           strokeWidth="1.5"
-          fill="url(#logoGlass)"
+          fill={`url(#${glassId})`}
         />
         <line x1="7" y1="9" x2="23" y2="9" stroke="#43574B" strokeWidth="1" />
         <line x1="7" y1="15" x2="23" y2="15" stroke="#43574B" strokeWidth="1" />
         <line x1="7" y1="21" x2="23" y2="21" stroke="#43574B" strokeWidth="1" />
-        <circle cx="20" cy="21" r="2.8" fill="url(#logoRootOrb)" />
+        <circle cx="20" cy="21" r="2.8" fill={`url(#${rootOrbId})`} />
         <circle cx="15" cy="15" r="2.5" fill="#2B6878" />
         <circle cx="10" cy="9" r="2.5" fill="#E5B65D" stroke="#192720" strokeWidth="0.6" />
       </svg>
