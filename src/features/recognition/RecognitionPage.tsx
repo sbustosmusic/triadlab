@@ -157,7 +157,7 @@ export function RecognitionPage() {
                 ¿Qué tríada ves en el diapasón?
               </h1>
               <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                Observa la disposición de los dedos sobre el juego de cuerdas activo y selecciona su
+                Observa la disposición de los dedos sobre el grupo de cuerdas activo y selecciona su
                 tónica, especie e inversión.
               </p>
             </div>

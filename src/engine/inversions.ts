@@ -9,8 +9,8 @@ export const INVERSION_NAMES: readonly string[] = [
   'Segunda inversión',
 ];
 
-/** Numeric bass ciphers used in the configuration matrix. */
-export const INVERSION_BASS_LABELS: readonly string[] = ['1', '3', '5'];
+/** Generic numeric triad degrees used when no single quality is selected. */
+export const INVERSION_BASS_LABELS: readonly [string, string, string] = ['1', '3', '5'];
 
 export function normalizeInversion(value: number): Inversion {
   if (value <= 0) return 0;
@@ -44,12 +44,23 @@ export function getInversionName(inversion: Inversion): string {
   return INVERSION_NAMES[normalizeInversion(inversion)];
 }
 
-/** Numeric bass cipher for a specific quality (Sus4 uses 4 in first inversion). */
+/** Formats a numeric triad cipher with the bass degree first for the given inversion. */
+export function formatInversionCipher(
+  degreeLabels: readonly [string, string, string],
+  inversion: Inversion,
+): string {
+  const order = getInversionOrder(inversion);
+  return order.map((degree) => degreeLabels[degree]).join(' · ');
+}
+
+/** Numeric cipher of a quality and inversion, e.g. "1 · 3 · 5" or "4 · 5 · 1". */
+export function getInversionCipher(quality: TriadQuality, inversion: Inversion): string {
+  return formatInversionCipher(QUALITY_DEFINITIONS[quality].degreeLabels, inversion);
+}
+
+/** Single bass degree label for a quality and inversion (e.g. "1", "b3", "4"). */
 export function getInversionBassLabel(quality: TriadQuality, inversion: Inversion): string {
-  const inv = normalizeInversion(inversion);
-  if (inv === 0) return INVERSION_BASS_LABELS[0];
-  if (inv === 1) return QUALITY_DEFINITIONS[quality].firstInversionBassLabel;
-  return INVERSION_BASS_LABELS[2];
+  return QUALITY_DEFINITIONS[quality].degreeLabels[normalizeInversion(inversion)];
 }
 
 export interface PitchedNote {

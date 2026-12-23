@@ -17,8 +17,6 @@ export interface TriadQualityDefinition {
   formula: string;
   /** Letter-name distance from the root for each degree (used for correct chord spelling). */
   letterSteps: readonly [number, number, number];
-  /** Numeric bass cipher for first inversion (3, except Sus4 which uses 4). */
-  firstInversionBassLabel: string;
 }
 
 export const QUALITY_DEFINITIONS: Record<TriadQuality, TriadQualityDefinition> = {
@@ -28,7 +26,6 @@ export const QUALITY_DEFINITIONS: Record<TriadQuality, TriadQualityDefinition> =
     degreeLabels: ['1', '3', '5'],
     formula: '1 · 3 · 5',
     letterSteps: [0, 2, 4],
-    firstInversionBassLabel: '3',
   },
   Menor: {
     quality: 'Menor',
@@ -36,7 +33,6 @@ export const QUALITY_DEFINITIONS: Record<TriadQuality, TriadQualityDefinition> =
     degreeLabels: ['1', 'b3', '5'],
     formula: '1 · b3 · 5',
     letterSteps: [0, 2, 4],
-    firstInversionBassLabel: '3',
   },
   Sus4: {
     quality: 'Sus4',
@@ -44,7 +40,6 @@ export const QUALITY_DEFINITIONS: Record<TriadQuality, TriadQualityDefinition> =
     degreeLabels: ['1', '4', '5'],
     formula: '1 · 4 · 5',
     letterSteps: [0, 3, 4],
-    firstInversionBassLabel: '4',
   },
   Disminuido: {
     quality: 'Disminuido',
@@ -52,7 +47,6 @@ export const QUALITY_DEFINITIONS: Record<TriadQuality, TriadQualityDefinition> =
     degreeLabels: ['1', 'b3', 'b5'],
     formula: '1 · b3 · b5',
     letterSteps: [0, 2, 4],
-    firstInversionBassLabel: '3',
   },
   Aumentado: {
     quality: 'Aumentado',
@@ -60,7 +54,6 @@ export const QUALITY_DEFINITIONS: Record<TriadQuality, TriadQualityDefinition> =
     degreeLabels: ['1', '3', '#5'],
     formula: '1 · 3 · #5',
     letterSteps: [0, 2, 4],
-    firstInversionBassLabel: '3',
   },
 };
 

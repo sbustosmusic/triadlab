@@ -73,7 +73,7 @@ src/
   hooks/               useDocumentTitle
   services/            storage, notationStorage, trainingConfig
   styles/              tokens.css (design variables), global.css (Aero CSS + Tailwind)
-  tests/               Vitest suites (77 tests)
+  tests/               Vitest suites (78 tests)
   types/               Shared domain types
 ```
 
@@ -86,7 +86,7 @@ src/
 - Triad qualities: Mayor `[0,4,7]`, Menor `[0,3,7]`, Sus4 `[0,5,7]`,
   Disminuido `[0,3,6]`, Aumentado `[0,4,8]`, all in root position, first and
   second inversion.
-- Juegos de cuerdas (string sets): 6–5–4, 5–4–3, 4–3–2, 3–2–1.
+- Grupos de cuerdas (string sets): 6–5–4, 5–4–3, 4–3–2, 3–2–1.
 - Inversion is always derived from the **actual lowest sounding pitch (MIDI)**,
   never from visual order or string order.
 - Voicings are generated mathematically for each exercise (no hardcoded
@@ -103,7 +103,7 @@ src/
   correct answer; correct chord but wrong inversion; incorrect chord (with the
   correct answer shown).
 - **Modo 02 — Construcción:** presents the target triad (root, quality,
-  inversion, juego de cuerdas) and an interactive 0–24 fret fretboard with a
+  inversion, grupo de cuerdas) and an interactive 0–24 fret fretboard with a
   movable 12-fret window (frets 1–12 by default, shiftable to 13–24 with the
   visible «Desplazar diapasón» controls). The user places one note on each
   active string. Validation checks that the notes form the requested triad and
@@ -112,10 +112,12 @@ src/
 - Both modes support `Comprobar` / `Ver solución` / `Terminar ejercicio`
   (session summary modal) / `Siguiente ejercicio`.
 - Configuration defaults to **Todos** in every parameter (especie, tónica,
-  inversión and juego de cuerdas). Inversion bass ciphers are numeric (`1`, `3`,
-  `5`, and `4` for Sus4 first inversion). The header shows the note set of the
-  selected notation below «Notación». Empty construction boards show
-  `Notas colocadas: -`.
+  inversión and grupo de cuerdas). Inversion ciphers are shown as rotated
+  numeric degrees (`1 · 3 · 5`, `3 · 5 · 1`, `5 · 1 · 3`; `4` appears for Sus4)
+  both in configuration and in Modo 02. The header shows the note set of the
+  selected notation below «Notación», with the control position fixed when the
+  notation changes. Empty construction boards show `Notas colocadas: -`; when
+  notes are placed only their string/fret/note details are listed (no counter).
 
 ### Persistence (`localStorage`)
 
@@ -167,7 +169,7 @@ implementation corrects it:
 3. **Inversion from actual MIDI pitch.** Inversion is computed from the lowest
    sounding note across octaves, not from the order of the strings/notes.
 4. **Exercise generator playability.** The fret range is configurable and now
-   spans 0–24. All 720 root/quality/inversion/juego-de-cuerdas combinations
+   spans 0–24. All 720 root/quality/inversion/grupo-de-cuerdas combinations
    have a compact playable voicing (≤ 4-fret span); 110 of them use positions
    above fret 12 (up to fret 16), which is why Modo 02 offers the movable
    12-fret window and auto-shifts on «Ver solución». Example: F Sus4 root
@@ -185,12 +187,12 @@ implementation corrects it:
 
 ## Testing
 
-`npm test` runs 9 Vitest suites (77 tests):
+`npm test` runs 9 Vitest suites (78 tests):
 
 - `notes.test.ts` — 12 pitch classes, MIDI/octave conversion, naming, enharmonic parsing
 - `chords.test.ts` — five triad qualities/interval structures, pitch classes, note generation/spelling, chord identification
 - `inversions.test.ts` — inversion orders, names, bass detection with octave distribution
-- `fretboard.test.ts` — standard tuning, open strings, fret calculations, juegos de cuerdas, 0–24 range
+- `fretboard.test.ts` — standard tuning, open strings, fret calculations, grupos de cuerdas, 0–24 range
 - `voicings.test.ts` — G major/G minor reference voicings, high-position F Sus4, exhaustive 720-combination coverage
 - `answerValidation.test.ts` — recognition, construction, alternative octaves, note names
 - `exerciseGenerator.test.ts` — determinism, filters, repetition avoidance, playability, high-fret exercises

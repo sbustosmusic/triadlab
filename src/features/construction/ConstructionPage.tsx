@@ -12,7 +12,7 @@ import { recordAnswer } from '../statistics/statsStorage';
 import { generateExercise } from '../../engine/exerciseGenerator';
 import { validateConstructionAnswer } from '../../engine/answerValidation';
 import { createTriadSpelling, getChordToneNameMap } from '../../engine/chords';
-import { INVERSION_NAMES, getInversionBassLabel } from '../../engine/inversions';
+import { INVERSION_NAMES, getInversionCipher } from '../../engine/inversions';
 import { getQualityDefinition } from '../../engine/intervals';
 import { getSimpleNoteName, localizeNoteName } from '../../engine/notes';
 import { DEFAULT_MAX_FRET, STRING_SETS, getPcAt } from '../../engine/fretboard';
@@ -55,7 +55,7 @@ export function ConstructionPage() {
   const definition = getQualityDefinition(exercise.quality);
   const stringSetDef = STRING_SETS[exercise.stringSet];
   const targetInversion = INVERSION_NAMES[exercise.inversion];
-  const bassLabel = getInversionBassLabel(exercise.quality, exercise.inversion);
+  const inversionCipher = getInversionCipher(exercise.quality, exercise.inversion);
 
   const spelling = useMemo(
     () => createTriadSpelling(exercise.rootPc, exercise.quality),
@@ -84,7 +84,7 @@ export function ConstructionPage() {
   const placedReadout =
     placedCount === 0
       ? 'Notas colocadas: -'
-      : `Notas colocadas: ${placedCount} / 3 · ${placedEntries.join(' · ')}`;
+      : `Notas colocadas: ${placedEntries.join(' · ')}`;
 
   const tuningLegend =
     notation === 'latin'
@@ -149,13 +149,13 @@ export function ConstructionPage() {
     } else if (result.chordCorrect && !result.inversionCorrect) {
       setFeedback({
         tone: 'incorrect',
-        message: `Notas correctas, pero la inversión no es la solicitada (${bassLabel}).`,
+        message: `Notas correctas, pero la inversión no es la solicitada (${inversionCipher}).`,
         notes: `Esperado: ${expectedNames}`,
       });
     } else {
       setFeedback({
         tone: 'incorrect',
-        message: `Posición incorrecta para ${rootDisplay} ${exercise.quality} (${bassLabel}).`,
+        message: `Posición incorrecta para ${rootDisplay} ${exercise.quality} (${inversionCipher}).`,
         notes: `Esperado: ${expectedNames}`,
       });
     }
@@ -237,8 +237,7 @@ export function ConstructionPage() {
               {promptTitle}
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-              Coloca las 3 notas de la tríada sobre el juego de cuerdas activo o tócala en tu guitarra
-              y comprueba la posición.
+              Coloca las 3 notas de la tríada sobre el grupo de cuerdas activo.
             </p>
           </div>
 
@@ -271,7 +270,7 @@ export function ConstructionPage() {
                 id="target-bass"
                 className="font-mono text-label-sm text-blueberry tabular-nums"
               >
-                {bassLabel}
+                {inversionCipher}
               </span>
             </div>
             <div className="aero-pill-idle border border-light-outline-variant rounded p-3.5 flex flex-col gap-1 min-w-[155px]">
@@ -303,7 +302,7 @@ export function ConstructionPage() {
                 id="board-heading"
                 className="font-headline text-headline-md text-light-on-surface text-balance"
               >
-                Diapasón interactivo (Trastes 0 – 24)
+                Diapasón interactivo
               </h2>
               <span
                 id="placed-readout"

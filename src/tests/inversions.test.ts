@@ -3,8 +3,10 @@ import {
   INVERSION_NAMES,
   detectInversionFromMidi,
   detectInversionFromPitchedNotes,
+  formatInversionCipher,
   getBassDegree,
   getInversionBassLabel,
+  getInversionCipher,
   getInversionName,
   getInversionOrder,
   normalizeInversion,
@@ -33,12 +35,27 @@ describe('inversion definitions', () => {
     expect(normalizeInversion(-3)).toBe(0);
   });
 
-  it('uses numeric bass ciphers and 4 for Sus4 first inversion', () => {
+  it('uses numeric bass degrees, including 4 for Sus4', () => {
     expect(getInversionBassLabel('Mayor', 1)).toBe('3');
-    expect(getInversionBassLabel('Menor', 1)).toBe('3');
+    expect(getInversionBassLabel('Menor', 1)).toBe('b3');
     expect(getInversionBassLabel('Sus4', 1)).toBe('4');
     expect(getInversionBassLabel('Sus4', 0)).toBe('1');
-    expect(getInversionBassLabel('Aumentado', 2)).toBe('5');
+    expect(getInversionBassLabel('Aumentado', 2)).toBe('#5');
+  });
+
+  it('formats numeric inversion ciphers as rotated degrees (1 · 3 · 5 format)', () => {
+    expect(getInversionCipher('Mayor', 0)).toBe('1 · 3 · 5');
+    expect(getInversionCipher('Mayor', 1)).toBe('3 · 5 · 1');
+    expect(getInversionCipher('Mayor', 2)).toBe('5 · 1 · 3');
+    expect(getInversionCipher('Menor', 0)).toBe('1 · b3 · 5');
+    expect(getInversionCipher('Menor', 1)).toBe('b3 · 5 · 1');
+    expect(getInversionCipher('Menor', 2)).toBe('5 · 1 · b3');
+    expect(getInversionCipher('Sus4', 0)).toBe('1 · 4 · 5');
+    expect(getInversionCipher('Sus4', 1)).toBe('4 · 5 · 1');
+    expect(getInversionCipher('Sus4', 2)).toBe('5 · 1 · 4');
+    expect(getInversionCipher('Disminuido', 2)).toBe('b5 · 1 · b3');
+    expect(getInversionCipher('Aumentado', 1)).toBe('3 · #5 · 1');
+    expect(formatInversionCipher(['1', '3', '5'], 1)).toBe('3 · 5 · 1');
   });
 });
 

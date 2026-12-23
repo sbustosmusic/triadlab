@@ -43,7 +43,7 @@ export function NotationMenu() {
   };
 
   return (
-    <div id="notation-menu-wrapper" ref={wrapperRef} className="relative">
+    <div id="notation-menu-wrapper" ref={wrapperRef} className="relative w-[260px] max-w-full">
       <div className="flex flex-col items-start justify-center h-10 sm:h-16 gap-0.5">
         <button
           id="btn-notation-menu"

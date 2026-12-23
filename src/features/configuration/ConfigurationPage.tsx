@@ -7,6 +7,7 @@ import { useNotation } from '../settings/NotationContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import type { Inversion, StringSetId, TriadQuality } from '../../types/music';
 import { QUALITY_DEFINITIONS, TRIAD_QUALITIES } from '../../engine/intervals';
+import { INVERSION_BASS_LABELS, formatInversionCipher } from '../../engine/inversions';
 import { getDualNoteName } from '../../engine/notes';
 import { STRING_SETS, STRING_SET_IDS } from '../../engine/fretboard';
 import {
@@ -36,15 +37,14 @@ function isSelectedValue<T>(selection: readonly T[] | 'all', value: T | 'all'): 
 
 const QUALITY_OPTIONS = [...TRIAD_QUALITIES, 'Todos'] as const;
 
-const INVERSION_OPTIONS: ReadonlyArray<{
+const INVERSION_DEFINITIONS: ReadonlyArray<{
   value: Inversion | 'all';
   label: string;
-  bass: string;
 }> = [
-  { value: 0, label: 'Estado fundamental', bass: '1' },
-  { value: 1, label: 'Primera inversión', bass: '3' },
-  { value: 2, label: 'Segunda inversión', bass: '5' },
-  { value: 'all', label: 'Todos', bass: '1 / 3 / 5' },
+  { value: 0, label: 'Estado fundamental' },
+  { value: 1, label: 'Primera inversión' },
+  { value: 2, label: 'Segunda inversión' },
+  { value: 'all', label: 'Todos' },
 ];
 
 export function ConfigurationPage() {
@@ -69,22 +69,17 @@ export function ConfigurationPage() {
         : `${config.qualities.length} especies seleccionadas`;
 
   const selectedRootPcs = config.rootPcs === 'all' ? [] : config.rootPcs;
-  const sus4Only =
-    config.qualities !== 'all' &&
-    config.qualities.length === 1 &&
-    config.qualities[0] === 'Sus4';
-  const inversionOptions = INVERSION_OPTIONS.map((option) => ({
+  const selectedQuality =
+    config.qualities !== 'all' && config.qualities.length === 1 ? config.qualities[0] : null;
+  const inversionDegreeLabels = selectedQuality
+    ? QUALITY_DEFINITIONS[selectedQuality].degreeLabels
+    : INVERSION_BASS_LABELS;
+  const inversionOptions = INVERSION_DEFINITIONS.map((option) => ({
     ...option,
     bass:
-      option.value === 1
-        ? sus4Only
-          ? '4'
-          : '3'
-        : option.value === 'all'
-          ? sus4Only
-            ? '1 / 4 / 5'
-            : '1 / 3 / 5'
-          : option.bass,
+      option.value === 'all'
+        ? 'Cualquier inversión'
+        : formatInversionCipher(inversionDegreeLabels, option.value),
   }));
 
   const selectMode = (nextMode: StoredTrainingConfig['mode']) => {
@@ -155,7 +150,7 @@ export function ConfigurationPage() {
     {
       id: 'construccion',
       title: 'MODO 02 — CONSTRUCCIÓN',
-      description: 'Identifica el acorde a partir de su especie, inversión y cuerda.',
+      description: 'Construye el acorde a partir de su especie, inversión y grupo de cuerdas.',
     },
   ];
 
@@ -425,7 +420,7 @@ export function ConfigurationPage() {
               {/* String Sets */}
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
-                  <h3 className="font-title text-title-md text-light-on-surface">Juego de cuerdas</h3>
+                  <h3 className="font-title text-title-md text-light-on-surface">Grupo de cuerdas</h3>
                   <span className="font-mono text-label-sm text-blueberry uppercase">
                     Set 3 notas
                   </span>
@@ -434,7 +429,7 @@ export function ConfigurationPage() {
                   id="stringset-group"
                   className="grid grid-cols-2 gap-2"
                   role="group"
-                  aria-label="Juegos de cuerdas"
+                  aria-label="Grupos de cuerdas"
                 >
                   {STRING_SET_IDS.map((stringSet) => {
                     const selected = isSelectedValue(config.stringSets, stringSet);
@@ -469,7 +464,7 @@ export function ConfigurationPage() {
                     }`}
                   >
                     <span>Todos</span>
-                    <span className="font-mono text-label-sm">Cualquier juego</span>
+                    <span className="font-mono text-label-sm">Cualquier grupo</span>
                   </button>
                 </div>
               </article>
