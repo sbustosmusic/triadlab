@@ -196,8 +196,8 @@ describe('generated exercises are always valid and playable', () => {
     }
   });
 
-  it('returns a valid wide in-range voicing when the filter forces one', () => {
-    // Eb major root position on strings 4–3–2 only exists as a wide shape inside 0–12.
+  it('generates compact voicings above fret 12 when the position requires it', () => {
+    // Eb major root position on strings 4–3–2 is compact at frets 13–12–11.
     const exercise = generateExercise(
       {
         qualities: ['Mayor'],
@@ -213,19 +213,19 @@ describe('generated exercises are always valid and playable', () => {
       inversion: 0,
       stringSet: 4,
     });
-    expect(hasCompactVoicing(3, 'Mayor', 0, 4)).toBe(false);
+    expect(hasCompactVoicing(3, 'Mayor', 0, 4)).toBe(true);
     expect(isVoicingValid(exercise.voicing)).toBe(true);
+    expect(exercise.voicing.frets).toEqual([13, 12, 11]);
     const span = Math.max(...exercise.voicing.frets) - Math.min(...exercise.voicing.frets);
-    expect(span).toBeGreaterThan(4);
+    expect(span).toBeLessThanOrEqual(4);
+    expect(Math.max(...exercise.voicing.frets)).toBeGreaterThan(12);
     for (const fret of exercise.voicing.frets) {
       expect(fret).toBeGreaterThanOrEqual(0);
-      expect(fret).toBeLessThanOrEqual(12);
+      expect(fret).toBeLessThanOrEqual(24);
     }
   });
 
-  it('relaxes gracefully when a filter forces a combination with no valid voicing in range', () => {
-    // C diminished second inversion on strings 3–2–1 has no valid in-range voicing
-    // (the C on string 2 would sound below the Gb on string 3).
+  it('supports combinations that require frets above 12 (C diminished 2nd inversion, strings 3–2–1)', () => {
     const filter: TrainingFilter = {
       qualities: ['Disminuido'],
       rootPcs: [0],
@@ -233,11 +233,33 @@ describe('generated exercises are always valid and playable', () => {
       stringSets: [3],
     };
     const exercise = generateExercise(filter, { seed: 3 });
+    expect(exercise.rootPc).toBe(0);
     expect(exercise.quality).toBe('Disminuido');
     expect(exercise.inversion).toBe(2);
     expect(exercise.stringSet).toBe(3);
     expect(isVoicingValid(exercise.voicing)).toBe(true);
+    expect(exercise.voicing.frets).toEqual([11, 13, 11]);
     expect(hasCompactVoicing(exercise.rootPc, exercise.quality, exercise.inversion, exercise.stringSet)).toBe(true);
-    expect(exercise.rootPc).not.toBe(0);
+    expect(Math.max(...exercise.voicing.frets)).toBeGreaterThan(12);
+  });
+
+  it('supports the reported F Sus4 root-position case on strings 6–5–4', () => {
+    const exercise = generateExercise(
+      {
+        qualities: ['Sus4'],
+        rootPcs: [5],
+        inversions: [0],
+        stringSets: [6],
+      },
+      { seed: 11 },
+    );
+    expect(exercise).toMatchObject({
+      rootPc: 5,
+      quality: 'Sus4',
+      inversion: 0,
+      stringSet: 6,
+    });
+    expect(exercise.voicing.frets).toEqual([13, 13, 10]);
+    expect(isVoicingValid(exercise.voicing)).toBe(true);
   });
 });

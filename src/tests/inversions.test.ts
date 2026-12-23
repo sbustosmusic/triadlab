@@ -33,12 +33,12 @@ describe('inversion definitions', () => {
     expect(normalizeInversion(-3)).toBe(0);
   });
 
-  it('uses a 4th in the bass for Sus4 first inversion', () => {
-    expect(getInversionBassLabel('Mayor', 1)).toBe('3 en bajo');
-    expect(getInversionBassLabel('Menor', 1)).toBe('3 en bajo');
-    expect(getInversionBassLabel('Sus4', 1)).toBe('4 en bajo');
-    expect(getInversionBassLabel('Sus4', 0)).toBe('1 en bajo');
-    expect(getInversionBassLabel('Aumentado', 2)).toBe('5 en bajo');
+  it('uses numeric bass ciphers and 4 for Sus4 first inversion', () => {
+    expect(getInversionBassLabel('Mayor', 1)).toBe('3');
+    expect(getInversionBassLabel('Menor', 1)).toBe('3');
+    expect(getInversionBassLabel('Sus4', 1)).toBe('4');
+    expect(getInversionBassLabel('Sus4', 0)).toBe('1');
+    expect(getInversionBassLabel('Aumentado', 2)).toBe('5');
   });
 });
 

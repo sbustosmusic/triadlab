@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildTrainingPath,
   buildTrainingSearchParams,
+  cloneDefaultConfig,
   parseInversionList,
   parseQualityList,
   parseRootList,
@@ -38,6 +39,15 @@ describe('training configuration parsing', () => {
     expect(parseStringSetList('6,4,2,9')).toEqual([6, 4]);
     expect(parseStringSetList([3, 4])).toEqual([3, 4]);
     expect(parseStringSetList('all')).toBe('all');
+  });
+
+  it('defaults every configuration parameter to Todos (all)', () => {
+    const defaults = cloneDefaultConfig();
+    expect(defaults.mode).toBe('reconocimiento');
+    expect(defaults.qualities).toBe('all');
+    expect(defaults.rootPcs).toBe('all');
+    expect(defaults.inversions).toBe('all');
+    expect(defaults.stringSets).toBe('all');
   });
 
   it('builds query params and training paths', () => {

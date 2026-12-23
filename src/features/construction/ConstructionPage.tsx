@@ -15,7 +15,7 @@ import { createTriadSpelling, getChordToneNameMap } from '../../engine/chords';
 import { INVERSION_NAMES, getInversionBassLabel } from '../../engine/inversions';
 import { getQualityDefinition } from '../../engine/intervals';
 import { getSimpleNoteName, localizeNoteName } from '../../engine/notes';
-import { STRING_SETS, getPcAt } from '../../engine/fretboard';
+import { DEFAULT_MAX_FRET, STRING_SETS, getPcAt } from '../../engine/fretboard';
 import type { Exercise, PlacedFrets, StringNumber } from '../../types/music';
 
 type FeedbackState = {
@@ -23,6 +23,10 @@ type FeedbackState = {
   message: string;
   notes: string;
 };
+
+const VISIBLE_FRETS = 12;
+const MIN_WINDOW_START = 1;
+const MAX_WINDOW_START = DEFAULT_MAX_FRET - VISIBLE_FRETS + 1;
 
 export function ConstructionPage() {
   useDocumentTitle('TRIAD LAB — Modo 02: Construcción');
@@ -43,6 +47,7 @@ export function ConstructionPage() {
   const [attempted, setAttempted] = useState(0);
   const [answeredCurrent, setAnsweredCurrent] = useState(false);
   const [placed, setPlaced] = useState<PlacedFrets>({});
+  const [windowStart, setWindowStart] = useState(MIN_WINDOW_START);
   const [showSolution, setShowSolution] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -78,7 +83,7 @@ export function ConstructionPage() {
   const placedCount = placedEntries.length;
   const placedReadout =
     placedCount === 0
-      ? 'Notas colocadas: 0 / 3 · Haz clic en las cuerdas resaltadas'
+      ? 'Notas colocadas: -'
       : `Notas colocadas: ${placedCount} / 3 · ${placedEntries.join(' · ')}`;
 
   const tuningLegend =
@@ -106,6 +111,12 @@ export function ConstructionPage() {
     setShowSolution(false);
     setFeedback(null);
     setAnsweredCurrent(false);
+  };
+
+  const shiftWindow = (delta: number) => {
+    setWindowStart((current) =>
+      Math.min(MAX_WINDOW_START, Math.max(MIN_WINDOW_START, current + delta)),
+    );
   };
 
   const handleCheck = () => {
@@ -157,8 +168,27 @@ export function ConstructionPage() {
       recordAnswer('construccion', false);
     }
 
-    setShowSolution(true);
     const solution = exercise.voicing;
+    const frettedSolution = solution.frets.filter((fret) => fret > 0);
+    const currentWindowEnd = windowStart + VISIBLE_FRETS - 1;
+    const solutionVisible = frettedSolution.every(
+      (fret) => fret >= windowStart && fret <= currentWindowEnd,
+    );
+
+    if (frettedSolution.length > 0 && !solutionVisible) {
+      const minFret = Math.min(...frettedSolution);
+      const maxFret = Math.max(...frettedSolution);
+      let nextStart = Math.min(
+        MAX_WINDOW_START,
+        Math.max(MIN_WINDOW_START, minFret - 1),
+      );
+      if (maxFret > nextStart + VISIBLE_FRETS - 1) {
+        nextStart = Math.min(MAX_WINDOW_START, maxFret - VISIBLE_FRETS + 1);
+      }
+      setWindowStart(nextStart);
+    }
+
+    setShowSolution(true);
     const noteNames = solution.notes.map((note) => nameForPc(note.pc)).join(' – ');
     const frets = solution.frets.join(' - ');
 
@@ -179,6 +209,7 @@ export function ConstructionPage() {
     setExerciseNumber(nextNumber);
     setExercise(nextExercise);
     setPlaced({});
+    setWindowStart(MIN_WINDOW_START);
     setShowSolution(false);
     setAnsweredCurrent(false);
     setFeedback(null);
@@ -272,7 +303,7 @@ export function ConstructionPage() {
                 id="board-heading"
                 className="font-headline text-headline-md text-light-on-surface text-balance"
               >
-                Diapasón interactivo (Trastes 0 – 12)
+                Diapasón interactivo (Trastes 0 – 24)
               </h2>
               <span
                 id="placed-readout"
@@ -295,10 +326,66 @@ export function ConstructionPage() {
             </button>
           </div>
 
-          {/* 6-String 12-Fret Interactive SVG */}
+          {/* Fretboard window shifter (frets 0–24, 12 frets visible at once) */}
+          <div className="aero-pill-idle border border-light-outline-variant rounded-full px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span
+                className="material-symbols-outlined text-[18px] text-light-secondary"
+                aria-hidden="true"
+              >
+                swap_horiz
+              </span>
+              <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
+                Desplazar diapasón
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                id="btn-fretboard-prev"
+                type="button"
+                onClick={() => shiftWindow(-1)}
+                disabled={windowStart <= MIN_WINDOW_START}
+                aria-label="Desplazar el diapasón a trastes más graves"
+                className={`aero-pill-idle inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+                  windowStart <= MIN_WINDOW_START
+                    ? 'opacity-50 cursor-not-allowed'
+                    : 'hover:border-light-primary'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  chevron_left
+                </span>
+              </button>
+              <span
+                id="fretboard-window-label"
+                className="font-mono text-label-sm text-light-on-surface tabular-nums min-w-[132px] text-center"
+                aria-live="polite"
+              >
+                {`Trastes ${windowStart} – ${windowStart + VISIBLE_FRETS - 1}`}
+              </span>
+              <button
+                id="btn-fretboard-next"
+                type="button"
+                onClick={() => shiftWindow(1)}
+                disabled={windowStart >= MAX_WINDOW_START}
+                aria-label="Desplazar el diapasón a trastes más agudos"
+                className={`aero-pill-idle inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+                  windowStart >= MAX_WINDOW_START
+                    ? 'opacity-50 cursor-not-allowed'
+                    : 'hover:border-light-primary'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  chevron_right
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* 6-String Interactive SVG (movable 12-fret window) */}
           <div className="flex items-center justify-between md:hidden text-light-on-surface-variant">
             <span className="font-mono text-label-sm">
-              Desliza el diapasón horizontalmente →
+              Desplaza el diapasón con las flechas →
             </span>
           </div>
           <div className="bg-light-surface-bright border border-light-outline-variant rounded p-3 sm:p-4 overflow-x-auto shadow-inner">
@@ -307,6 +394,7 @@ export function ConstructionPage() {
               placed={placed}
               showSolution={showSolution}
               notation={notation}
+              startFret={windowStart}
               onTogglePlace={handleTogglePlace}
             />
           </div>

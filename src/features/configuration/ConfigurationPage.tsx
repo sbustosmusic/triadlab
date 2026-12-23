@@ -41,9 +41,9 @@ const INVERSION_OPTIONS: ReadonlyArray<{
   label: string;
   bass: string;
 }> = [
-  { value: 0, label: 'Estado fundamental', bass: '1 en bajo' },
-  { value: 1, label: 'Primera inversión', bass: '3 en bajo' },
-  { value: 2, label: 'Segunda inversión', bass: '5 en bajo' },
+  { value: 0, label: 'Estado fundamental', bass: '1' },
+  { value: 1, label: 'Primera inversión', bass: '3' },
+  { value: 2, label: 'Segunda inversión', bass: '5' },
   { value: 'all', label: 'Todos', bass: '1 / 3 / 5' },
 ];
 
@@ -69,6 +69,23 @@ export function ConfigurationPage() {
         : `${config.qualities.length} especies seleccionadas`;
 
   const selectedRootPcs = config.rootPcs === 'all' ? [] : config.rootPcs;
+  const sus4Only =
+    config.qualities !== 'all' &&
+    config.qualities.length === 1 &&
+    config.qualities[0] === 'Sus4';
+  const inversionOptions = INVERSION_OPTIONS.map((option) => ({
+    ...option,
+    bass:
+      option.value === 1
+        ? sus4Only
+          ? '4'
+          : '3'
+        : option.value === 'all'
+          ? sus4Only
+            ? '1 / 4 / 5'
+            : '1 / 3 / 5'
+          : option.bass,
+  }));
 
   const selectMode = (nextMode: StoredTrainingConfig['mode']) => {
     setConfig((previous) => ({ ...previous, mode: nextMode }));
@@ -382,7 +399,7 @@ export function ConfigurationPage() {
                   role="group"
                   aria-label="Inversiones"
                 >
-                  {INVERSION_OPTIONS.map((option) => {
+                  {inversionOptions.map((option) => {
                     const selected = isSelectedValue(config.inversions, option.value);
                     return (
                       <button

@@ -9,8 +9,8 @@ export const INVERSION_NAMES: readonly string[] = [
   'Segunda inversión',
 ];
 
-/** Static bass labels used in the configuration matrix (per Stitch design). */
-export const INVERSION_BASS_LABELS: readonly string[] = ['1 en bajo', '3 en bajo', '5 en bajo'];
+/** Numeric bass ciphers used in the configuration matrix. */
+export const INVERSION_BASS_LABELS: readonly string[] = ['1', '3', '5'];
 
 export function normalizeInversion(value: number): Inversion {
   if (value <= 0) return 0;
@@ -44,7 +44,7 @@ export function getInversionName(inversion: Inversion): string {
   return INVERSION_NAMES[normalizeInversion(inversion)];
 }
 
-/** Bass label for a specific quality (Sus4 uses "4 en bajo" in first inversion). */
+/** Numeric bass cipher for a specific quality (Sus4 uses 4 in first inversion). */
 export function getInversionBassLabel(quality: TriadQuality, inversion: Inversion): string {
   const inv = normalizeInversion(inversion);
   if (inv === 0) return INVERSION_BASS_LABELS[0];

@@ -9,6 +9,8 @@ import { QUALITY_DEFINITIONS } from './intervals';
 import { getTriadPitchClasses } from './chords';
 import { getInversionOrder, normalizeInversion } from './inversions';
 import {
+  DEFAULT_MAX_FRET,
+  DEFAULT_MIN_FRET,
   STRING_SETS,
   getFretNoteAt,
   getFretOptionsForPc,
@@ -29,8 +31,6 @@ export interface VoicingSearchOptions {
   allowWide?: boolean;
 }
 
-const DEFAULT_MIN_FRET = 0;
-const DEFAULT_MAX_FRET = 12;
 const DEFAULT_MAX_SPAN = 4;
 
 interface CandidateVoicing {
@@ -215,7 +215,7 @@ export function isVoicingValid(voicing: Voicing): boolean {
     const note = voicing.notes[index];
     if (note.stringNumber !== expectedStrings[index]) return false;
     if (!isStringNumber(note.stringNumber)) return false;
-    if (!isValidFret(note.fret, 0, 12)) return false;
+    if (!isValidFret(note.fret, DEFAULT_MIN_FRET, DEFAULT_MAX_FRET)) return false;
     if (note.fret !== voicing.frets[index]) return false;
     if (!triadPcs.includes(note.pc)) return false;
     if (seenPcs.has(note.pc)) return false;

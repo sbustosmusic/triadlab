@@ -12,7 +12,7 @@ const TOP_PAD = 24;
 const BOTTOM_PAD = 34;
 const DEFAULT_NUM_FRETS = 7;
 const STRING_GAP = (HEIGHT - TOP_PAD - BOTTOM_PAD) / 5;
-const INLAY_FRETS = [3, 5, 7, 9, 12, 15];
+const INLAY_FRETS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
 
 interface RecognitionFretboardProps {
   voicing: Voicing;
@@ -132,17 +132,17 @@ export function RecognitionFretboard({
       const fretNumber = startFret + index;
       const centerX = x + fretWidth / 2;
       if (INLAY_FRETS.includes(fretNumber)) {
-        if (fretNumber === 12) {
+        if (fretNumber === 12 || fretNumber === 24) {
           elements.push(
             <circle
-              key={`inlay-12-a-${index}`}
+              key={`inlay-${fretNumber}-a-${index}`}
               cx={centerX}
               cy={TOP_PAD + 1.5 * STRING_GAP}
               r="3.8"
               fill="#C9DACD"
             />,
             <circle
-              key={`inlay-12-b-${index}`}
+              key={`inlay-${fretNumber}-b-${index}`}
               cx={centerX}
               cy={TOP_PAD + 3.5 * STRING_GAP}
               r="3.8"

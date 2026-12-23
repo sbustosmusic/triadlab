@@ -27,8 +27,8 @@ export const STANDARD_TUNING: readonly StringTuning[] = [
 export const STRING_NUMBERS: readonly StringNumber[] = [6, 5, 4, 3, 2, 1];
 
 export const DEFAULT_MIN_FRET = 0;
-export const DEFAULT_MAX_FRET = 12;
-export const FRETBOARD_FRET_COUNT = 12;
+export const DEFAULT_MAX_FRET = 24;
+export const FRETBOARD_FRET_COUNT = 24;
 
 export interface StringSetDefinition {
   id: StringSetId;

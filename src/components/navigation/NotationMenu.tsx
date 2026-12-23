@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useNotation } from '../../features/settings/NotationContext';
 import type { Notation } from '../../types/music';
 
+const NOTE_SET_LABELS: Record<Notation, string> = {
+  american: 'C · D · E · F · G · A · B',
+  latin: 'Do · Re · Mi · Fa · Sol · La · Si',
+};
+
 export function NotationMenu() {
   const { notation, setNotation } = useNotation();
   const [open, setOpen] = useState(false);
@@ -39,26 +44,34 @@ export function NotationMenu() {
 
   return (
     <div id="notation-menu-wrapper" ref={wrapperRef} className="relative">
-      <button
-        id="btn-notation-menu"
-        ref={buttonRef}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls="notation-dropdown"
-        onClick={(event) => {
-          event.stopPropagation();
-          setOpen((current) => !current);
-        }}
-        className={`h-10 sm:h-16 inline-flex items-center gap-1.5 border-b-2 font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none hover:text-light-on-surface ${
-          open ? 'border-accent text-light-primary' : 'border-transparent text-light-on-surface-variant'
-        }`}
-      >
-        <span>Notación</span>
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-          expand_more
+      <div className="flex flex-col items-start justify-center h-10 sm:h-16 gap-0.5">
+        <button
+          id="btn-notation-menu"
+          ref={buttonRef}
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls="notation-dropdown"
+          onClick={(event) => {
+            event.stopPropagation();
+            setOpen((current) => !current);
+          }}
+          className={`inline-flex items-center gap-1.5 border-b-2 font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none hover:text-light-on-surface ${
+            open ? 'border-accent text-light-primary' : 'border-transparent text-light-on-surface-variant'
+          }`}
+        >
+          <span>Notación</span>
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            expand_more
+          </span>
+        </button>
+        <span
+          id="notation-notes"
+          className="font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap"
+        >
+          {NOTE_SET_LABELS[notation]}
         </span>
-      </button>
+      </div>
 
       <div
         id="notation-dropdown"
@@ -81,7 +94,7 @@ export function NotationMenu() {
         >
           <span className="font-body text-label-lg font-bold">Clave americana</span>
           <span className={`font-mono text-label-sm ${notation === 'american' ? 'opacity-90' : 'opacity-85'}`}>
-            C · D · E · F · G · A · B
+            {NOTE_SET_LABELS.american}
           </span>
         </button>
 
@@ -99,7 +112,7 @@ export function NotationMenu() {
         >
           <span className="font-body text-label-lg font-bold">Latina</span>
           <span className={`font-mono text-label-sm ${notation === 'latin' ? 'opacity-90' : 'opacity-85'}`}>
-            Do · Re · Mi · Fa · Sol · La · Si
+            {NOTE_SET_LABELS.latin}
           </span>
         </button>
       </div>

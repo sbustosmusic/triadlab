@@ -64,6 +64,7 @@ describe('fretboard note calculations', () => {
     expect(getFretOptionsForPc(3, 7, 0, 12)).toEqual([0, 12]); // open G
     expect(getFretOptionsForPc(6, 4, 0, 11)).toEqual([0]);
     expect(getFretOptionsForPc(6, 5, 0, 12)).toEqual([1]); // F on the low E string
+    expect(getFretOptionsForPc(6, 4)).toEqual([0, 12, 24]); // default range 0–24
   });
 
   it('validates frets and ranges', () => {
@@ -71,7 +72,9 @@ describe('fretboard note calculations', () => {
     expect(isValidFret(DEFAULT_MAX_FRET)).toBe(true);
     expect(isValidFret(6)).toBe(true);
     expect(isValidFret(-1)).toBe(false);
-    expect(isValidFret(13)).toBe(false);
+    expect(isValidFret(13)).toBe(true);
+    expect(isValidFret(24)).toBe(true);
+    expect(isValidFret(25)).toBe(false);
     expect(isValidFret(2.5)).toBe(false);
   });
 });

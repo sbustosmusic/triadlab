@@ -87,6 +87,25 @@ describe('construction answer validation', () => {
     });
   });
 
+  it('accepts placements above fret 12 (F Sus4 root position, strings 6–5–4)', () => {
+    const exercise = {
+      rootPc: 5,
+      quality: 'Sus4' as const,
+      inversion: 0 as const,
+      stringSet: 6 as const,
+    };
+    const result = validateConstructionAnswer(exercise, { 6: 13, 5: 13, 4: 10 });
+    expect(result).toEqual({
+      complete: true,
+      correct: true,
+      chordCorrect: true,
+      inversionCorrect: true,
+      detectedInversion: 0,
+      expectedPcs: [5, 10, 0],
+      actualPcs: [5, 10, 0],
+    });
+  });
+
   it('accepts alternative valid octave placements (e.g. open vs fret 12)', () => {
     // C major first inversion on strings 4–3–2: E(2), G(open or fret 12), C(1)
     const exercise = {
@@ -125,7 +144,7 @@ describe('construction answer validation', () => {
     const incomplete = validateConstructionAnswer(gMinorFirstInversion, { 4: 8 });
     expect(incomplete).toMatchObject({ complete: false, correct: false, actualPcs: [] });
 
-    const outOfRange = validateConstructionAnswer(gMinorFirstInversion, { 4: 13, 3: 7, 2: 8 });
+    const outOfRange = validateConstructionAnswer(gMinorFirstInversion, { 4: 25, 3: 7, 2: 8 });
     expect(outOfRange.complete).toBe(false);
 
     const negativeFret = validateConstructionAnswer(gMinorFirstInversion, { 4: 8, 3: 7, 2: -1 });

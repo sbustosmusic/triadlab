@@ -7,6 +7,7 @@ import type {
 } from '../../types/music';
 import { createTriadSpelling } from '../../engine/chords';
 import {
+  DEFAULT_MAX_FRET,
   STRING_SETS,
   getPcAt,
   getStringLegendLabel,
@@ -25,13 +26,16 @@ const OPEN_COL_WIDTH = 38;
 const FRET_WIDTH = (WIDTH - LEFT_PAD - OPEN_COL_WIDTH - RIGHT_PAD) / NUM_FRETS;
 const STRING_GAP = (HEIGHT - TOP_PAD - BOTTOM_PAD) / 5;
 const NUT_X = LEFT_PAD + OPEN_COL_WIDTH;
-const INLAY_FRETS = [3, 5, 7, 9, 12];
+const INLAY_FRETS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
+const DOUBLE_DOT_INLAYS = [12, 24];
+const MAX_WINDOW_START = DEFAULT_MAX_FRET - NUM_FRETS + 1;
 
 interface BuilderFretboardProps {
   exercise: Exercise;
   placed: PlacedFrets;
   showSolution: boolean;
   notation: Notation;
+  startFret: number;
   onTogglePlace: (stringNumber: StringNumber, fret: number) => void;
 }
 
@@ -40,8 +44,17 @@ export function BuilderFretboard({
   placed,
   showSolution,
   notation,
+  startFret,
   onTogglePlace,
 }: BuilderFretboardProps) {
+  const windowStart = Math.min(Math.max(1, Math.trunc(startFret)), MAX_WINDOW_START);
+  const windowEnd = windowStart + NUM_FRETS - 1;
+  const isFretVisible = (fret: number): boolean =>
+    fret === 0 || (fret >= windowStart && fret <= windowEnd);
+  const fretCenterX = (fret: number): number =>
+    fret === 0
+      ? LEFT_PAD + OPEN_COL_WIDTH / 2
+      : NUT_X + (fret - windowStart + 0.5) * FRET_WIDTH;
   const activeIndices = STRING_SETS[exercise.stringSet].indices;
   const activeStrings = STRING_SETS[exercise.stringSet].stringNumbers;
   const spelling = createTriadSpelling(exercise.rootPc, exercise.quality);
@@ -79,7 +92,7 @@ export function BuilderFretboard({
     </defs>,
   );
 
-  // Fretboard Bed (Frets 1-12)
+  // Fretboard Bed (visible 12-fret window)
   elements.push(
     <rect
       key="bed"
@@ -94,18 +107,32 @@ export function BuilderFretboard({
     />,
   );
 
-  // Nut
-  elements.push(
-    <line
-      key="nut"
-      x1={NUT_X}
-      y1={TOP_PAD - 10}
-      x2={NUT_X}
-      y2={HEIGHT - BOTTOM_PAD + 10}
-      stroke="#192720"
-      strokeWidth="4"
-    />,
-  );
+  // Nut (only when the window starts at fret 1); otherwise draw the left fret boundary.
+  if (windowStart === 1) {
+    elements.push(
+      <line
+        key="nut"
+        x1={NUT_X}
+        y1={TOP_PAD - 10}
+        x2={NUT_X}
+        y2={HEIGHT - BOTTOM_PAD + 10}
+        stroke="#192720"
+        strokeWidth="4"
+      />,
+    );
+  } else {
+    elements.push(
+      <line
+        key="window-left-fret"
+        x1={NUT_X}
+        y1={TOP_PAD - 10}
+        x2={NUT_X}
+        y2={HEIGHT - BOTTOM_PAD + 10}
+        stroke="#DCE6DA"
+        strokeWidth="1.6"
+      />,
+    );
+  }
 
   elements.push(
     <text
@@ -122,9 +149,10 @@ export function BuilderFretboard({
     </text>,
   );
 
-  // Frets 1..12 + Inlays
-  for (let fret = 1; fret <= NUM_FRETS; fret += 1) {
-    const x = NUT_X + fret * FRET_WIDTH;
+  // Visible frets + Inlays
+  for (let offset = 0; offset < NUM_FRETS; offset += 1) {
+    const fret = windowStart + offset;
+    const x = NUT_X + (offset + 1) * FRET_WIDTH;
     elements.push(
       <line
         key={`fret-line-${fret}`}
@@ -139,17 +167,17 @@ export function BuilderFretboard({
 
     const centerX = x - FRET_WIDTH / 2;
     if (INLAY_FRETS.includes(fret)) {
-      if (fret === 12) {
+      if (DOUBLE_DOT_INLAYS.includes(fret)) {
         elements.push(
           <circle
-            key="inlay-12-a"
+            key={`inlay-${fret}-a`}
             cx={centerX}
             cy={TOP_PAD + 1.5 * STRING_GAP}
             r="4"
             fill="#C9DACD"
           />,
           <circle
-            key="inlay-12-b"
+            key={`inlay-${fret}-b`}
             cx={centerX}
             cy={TOP_PAD + 3.5 * STRING_GAP}
             r="4"
@@ -247,8 +275,9 @@ export function BuilderFretboard({
       // Open string hit zone (fret 0)
       elements.push(makeHitZone(0, LEFT_PAD, OPEN_COL_WIDTH));
 
-      for (let fret = 1; fret <= NUM_FRETS; fret += 1) {
-        const x = NUT_X + (fret - 1) * FRET_WIDTH;
+      for (let offset = 0; offset < NUM_FRETS; offset += 1) {
+        const fret = windowStart + offset;
+        const x = NUT_X + offset * FRET_WIDTH;
         elements.push(makeHitZone(fret, x, FRET_WIDTH));
       }
     }
@@ -257,15 +286,12 @@ export function BuilderFretboard({
   // User-placed markers
   for (const stringNumber of activeStrings) {
     const fret = placed[stringNumber];
-    if (fret === undefined) continue;
+    if (fret === undefined || !isFretVisible(fret)) continue;
 
     const stringIndex = 6 - stringNumber;
     const row = 5 - stringIndex;
     const y = TOP_PAD + row * STRING_GAP;
-    const x =
-      fret === 0
-        ? LEFT_PAD + OPEN_COL_WIDTH / 2
-        : NUT_X + (fret - 0.5) * FRET_WIDTH;
+    const x = fretCenterX(fret);
     const pc = getPcAt(stringNumber, fret);
     const noteText = nameForPc(pc);
 
@@ -299,12 +325,10 @@ export function BuilderFretboard({
   // Solution markers
   if (showSolution) {
     for (const note of exercise.voicing.notes) {
+      if (!isFretVisible(note.fret)) continue;
       const row = 5 - note.stringIndex;
       const y = TOP_PAD + row * STRING_GAP;
-      const x =
-        note.fret === 0
-          ? LEFT_PAD + OPEN_COL_WIDTH / 2
-          : NUT_X + (note.fret - 0.5) * FRET_WIDTH;
+      const x = fretCenterX(note.fret);
 
       let fill: string;
       if (note.isRoot) fill = 'url(#solRootOrb)';
@@ -347,7 +371,7 @@ export function BuilderFretboard({
       viewBox="0 0 920 250"
       className="w-full h-auto min-w-[700px] touch-pan-x"
       role="img"
-      aria-label="Diapasón interactivo de 12 trastes para construir tríadas"
+      aria-label={`Diapasón interactivo de 12 trastes para construir tríadas, trastes ${windowStart} a ${windowEnd}`}
     >
       {elements}
     </svg>

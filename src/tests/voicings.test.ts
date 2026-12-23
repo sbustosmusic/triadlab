@@ -43,6 +43,16 @@ describe('voicing generation', () => {
     expect(isVoicingValid(voicing)).toBe(true);
   });
 
+  it('finds compact voicings above fret 12 (F Sus4 root position, strings 6–5–4)', () => {
+    const voicing = selectBestVoicing(5, 'Sus4', 0, 6);
+    expect(voicing.frets).toEqual([13, 13, 10]);
+    expect(voicing.notes.map((note) => note.pc)).toEqual([5, 10, 0]); // F, Bb, C
+    expect(voicing.bassNote.pc).toBe(5); // F in the bass
+    expect(voicing.bassNote.degree).toBe(0);
+    expect(Math.max(...voicing.frets)).toBeGreaterThan(12);
+    expect(isVoicingValid(voicing)).toBe(true);
+  });
+
   it('calculates positions mathematically: each note is openStringMidi + fret', () => {
     const voicing = selectBestVoicing(0, 'Mayor', 0, 6);
     expect(voicing.notes.map((note) => note.stringNumber)).toEqual([6, 5, 4]);
@@ -63,7 +73,7 @@ describe('voicing generation', () => {
     }
   });
 
-  it('covers every triad quality, inversion and string set', () => {
+  it('covers every triad quality, inversion and string set in the 0–24 range', () => {
     let validCount = 0;
     let compactCount = 0;
 
@@ -71,44 +81,22 @@ describe('voicing generation', () => {
       for (const quality of TRIAD_QUALITIES) {
         for (const inversion of INVERSIONS) {
           for (const stringSet of STRING_SET_LIST) {
-            const compact = hasCompactVoicing(root, quality, inversion, stringSet);
+            expect(hasValidVoicing(root, quality, inversion, stringSet)).toBe(true);
+            expect(hasCompactVoicing(root, quality, inversion, stringSet)).toBe(true);
 
-            if (!hasValidVoicing(root, quality, inversion, stringSet)) {
-              // Documented limitation of the 0–12 fretboard: C diminished second
-              // inversion on strings 3–2–1 cannot place Gb below C in range.
-              expect({ root, quality, inversion, stringSet }).toEqual({
-                root: 0,
-                quality: 'Disminuido',
-                inversion: 2,
-                stringSet: 3,
-              });
-              expect(compact).toBe(false);
-              expect(() => selectBestVoicing(root, quality, inversion, stringSet)).toThrow();
-              continue;
-            }
-
-            let voicing;
-
-            if (compact) {
-              compactCount += 1;
-              voicing = selectBestVoicing(root, quality, inversion, stringSet, {
-                allowWide: false,
-              });
-              const span = Math.max(...voicing.frets) - Math.min(...voicing.frets);
-              expect(span).toBeLessThanOrEqual(4);
-            } else {
-              voicing = selectBestVoicing(root, quality, inversion, stringSet);
-              expect(() =>
-                selectBestVoicing(root, quality, inversion, stringSet, { allowWide: false }),
-              ).toThrow();
-            }
-
+            const voicing = selectBestVoicing(root, quality, inversion, stringSet, {
+              allowWide: false,
+            });
+            compactCount += 1;
             validCount += 1;
+
             expect(isVoicingValid(voicing)).toBe(true);
             expect(voicing.rootPc).toBe(root);
             expect(voicing.quality).toBe(quality);
             expect(voicing.inversion).toBe(inversion);
             expect(voicing.stringSet).toBe(stringSet);
+            const span = Math.max(...voicing.frets) - Math.min(...voicing.frets);
+            expect(span).toBeLessThanOrEqual(4);
 
             // Notes are on the selected string group, ordered low string → high string.
             expect(voicing.notes.map((note) => note.stringNumber)).toEqual([
@@ -118,10 +106,10 @@ describe('voicing generation', () => {
             expect(sorted(voicing.notes.map((note) => note.pc))).toEqual(
               sorted(getTriadPitchClasses(root, quality)),
             );
-            // Frets are inside the configured 0–12 range.
+            // Frets are inside the configured 0–24 range.
             for (const note of voicing.notes) {
               expect(note.fret).toBeGreaterThanOrEqual(0);
-              expect(note.fret).toBeLessThanOrEqual(12);
+              expect(note.fret).toBeLessThanOrEqual(24);
             }
             // The bass is determined by actual MIDI pitch, not by string order.
             const lowest = voicing.notes.reduce((lowestNote, note) =>
@@ -148,10 +136,8 @@ describe('voicing generation', () => {
       }
     }
 
-    expect(validCount).toBe(719);
-    // The reference 0–12 board cannot fit every combination compactly, but
-    // the vast majority have a playable compact shape.
-    expect(compactCount).toBe(666);
+    expect(validCount).toBe(720);
+    expect(compactCount).toBe(720);
   });
 
   it('rejects invalid voicing objects', () => {
@@ -161,9 +147,9 @@ describe('voicing generation', () => {
     expect(
       isVoicingValid({
         ...voicing,
-        frets: [13, 7, 8],
+        frets: [25, 7, 8],
         notes: [
-          { ...voicing.notes[0], fret: 13, midi: voicing.notes[0].midi + 4 },
+          { ...voicing.notes[0], fret: 25, midi: voicing.notes[0].midi + 16 },
           voicing.notes[1],
           voicing.notes[2],
         ] as typeof voicing.notes,

@@ -11,6 +11,8 @@ import type {
 import { getTriadPitchClasses } from './chords';
 import { detectInversionFromPitchedNotes, getInversionOrder } from './inversions';
 import {
+  DEFAULT_MAX_FRET,
+  DEFAULT_MIN_FRET,
   STRING_SETS,
   getFretNoteAt,
   isValidFret,
@@ -48,8 +50,8 @@ export function validateConstructionAnswer(
   placed: PlacedFrets,
   options: { minFret?: number; maxFret?: number } = {},
 ): ConstructionValidationResult {
-  const minFret = options.minFret ?? 0;
-  const maxFret = options.maxFret ?? 12;
+  const minFret = options.minFret ?? DEFAULT_MIN_FRET;
+  const maxFret = options.maxFret ?? DEFAULT_MAX_FRET;
   const stringNumbers = STRING_SETS[exercise.stringSet].stringNumbers;
   const triadPcs = getTriadPitchClasses(exercise.rootPc, exercise.quality);
   const expectedOrder = getInversionOrder(exercise.inversion);

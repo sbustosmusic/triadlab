@@ -23,10 +23,10 @@ export interface StoredTrainingConfig {
 
 export const DEFAULT_TRAINING_CONFIG: StoredTrainingConfig = {
   mode: 'reconocimiento',
-  qualities: ['Mayor'],
-  rootPcs: [0],
-  inversions: [0],
-  stringSets: [3],
+  qualities: 'all',
+  rootPcs: 'all',
+  inversions: 'all',
+  stringSets: 'all',
 };
 
 export function cloneDefaultConfig(): StoredTrainingConfig {
