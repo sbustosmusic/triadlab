@@ -14,24 +14,18 @@ export function TrainingHeader({ mode, exerciseNumber, score }: TrainingHeaderPr
   return (
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-10">
       <div className="max-w-[1240px] mx-auto px-6 md:px-8 min-h-16 py-3 md:py-0 md:h-16 flex flex-wrap items-center justify-between gap-3">
-        {/* Left: Back Button + Brand */}
+        {/* Left: Clickable Brand Link */}
         <div className="flex items-center gap-4">
           <Link
             to="/"
-            className="aero-pill-idle inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant text-light-on-surface font-body text-body-sm hover:border-light-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+            aria-label="Volver a la página de configuración"
+            className="inline-flex items-center gap-2.5 rounded-md transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
           >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              arrow_back
-            </span>
-            <span>Configuración</span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
             <Logo variant="compact" />
             <span className="font-headline text-title-md text-light-on-surface tracking-wide uppercase whitespace-nowrap">
               TRIAD LAB
             </span>
-          </div>
+          </Link>
         </div>
 
         {/* Right: Mode Badge + Session Telemetry */}

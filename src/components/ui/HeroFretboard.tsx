@@ -214,9 +214,9 @@ export function HeroFretboard({ variant }: { variant: HeroVariant }) {
           y2={surface.y + surface.height}
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-          <stop offset="55%" stopColor="#FAFCF6" stopOpacity="0.92" />
-          <stop offset="100%" stopColor="#E4F2F5" stopOpacity="0.72" />
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="55%" stopColor="#FAFCF6" />
+          <stop offset="100%" stopColor="#E4F2F5" />
         </linearGradient>
         <radialGradient id={`invRootOrb-${variant}`} cx="35%" cy="30%" r="65%">
           <stop offset="0%" stopColor="#E89A72" />
@@ -244,7 +244,6 @@ export function HeroFretboard({ variant }: { variant: HeroVariant }) {
         height={nut.height}
         rx={nut.rx}
         fill="#192720"
-        fillOpacity="0.88"
       />
 
       <g stroke="#7A9484" strokeOpacity="0.38" strokeWidth={layout.fretStrokeWidth}>
