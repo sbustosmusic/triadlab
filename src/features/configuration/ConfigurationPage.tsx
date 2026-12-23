@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
+import { NotationMenu } from '../../components/navigation/NotationMenu';
 import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
 import { useNotation } from '../settings/NotationContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -472,8 +473,38 @@ export function ConfigurationPage() {
                 </div>
               </article>
             </div>
+
+            {/* Mobile-only Notation */}
+            <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <header className="flex items-center justify-between gap-2">
+                <h3 className="font-title text-title-md text-light-on-surface">Sistema de notación</h3>
+                <span className="font-mono text-label-sm text-light-primary uppercase">
+                  Nombres de notas
+                </span>
+              </header>
+              <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3">
+                <NotationMenu variant="card" />
+              </div>
+            </article>
           </div>
         </section>
+
+        {/* Mobile-only primary CTA at the end of configuration */}
+        <div className="sm:hidden flex flex-col items-center justify-center gap-3 pb-2">
+          <div className="aero-glass p-1.5 rounded-full border border-white/95 shadow-[0_14px_34px_-6px_rgba(49,94,70,0.28)] backdrop-blur-md w-full inline-flex justify-center">
+            <Link
+              id="btn-start-training-bottom"
+              to={startPath}
+              onClick={handleStartClick}
+              className="aero-gel-hero w-full min-w-0 inline-flex items-center justify-center gap-3 text-light-on-primary border border-light-primary px-6 py-4 rounded-full font-body text-title-md font-bold transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+            >
+              <span className="material-symbols-outlined text-[24px] shrink-0" aria-hidden="true">
+                play_arrow
+              </span>
+              <span className="whitespace-nowrap">Comenzar entrenamiento</span>
+            </Link>
+          </div>
+        </div>
       </main>
     </AppBackdrop>
   );

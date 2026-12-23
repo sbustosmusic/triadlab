@@ -7,7 +7,25 @@ const NOTE_SET_LABELS: Record<Notation, string> = {
   latin: 'Do · Re · Mi · Fa · Sol · La · Si',
 };
 
-export function NotationMenu() {
+interface NotationMenuProps {
+  variant?: 'header' | 'card';
+}
+
+export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
+  const isCard = variant === 'card';
+  const ids = isCard
+    ? {
+        wrapper: 'notation-menu-wrapper-card',
+        button: 'btn-notation-menu-card',
+        notes: 'notation-notes-card',
+        dropdown: 'notation-dropdown-card',
+      }
+    : {
+        wrapper: 'notation-menu-wrapper',
+        button: 'btn-notation-menu',
+        notes: 'notation-notes',
+        dropdown: 'notation-dropdown',
+      };
   const { notation, setNotation } = useNotation();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -43,21 +61,41 @@ export function NotationMenu() {
   };
 
   return (
-    <div id="notation-menu-wrapper" ref={wrapperRef} className="relative w-[260px] max-w-full">
-      <div className="flex flex-col items-start justify-center h-10 sm:h-16 gap-0.5">
+    <div
+      id={ids.wrapper}
+      ref={wrapperRef}
+      className={isCard ? 'relative w-full' : 'relative w-[260px] max-w-full'}
+    >
+      <div
+        className={
+          isCard
+            ? 'flex flex-col items-start justify-center gap-1.5'
+            : 'flex flex-col items-start justify-center h-10 sm:h-16 gap-0.5'
+        }
+      >
         <button
-          id="btn-notation-menu"
+          id={ids.button}
           ref={buttonRef}
           type="button"
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-controls="notation-dropdown"
+          aria-controls={ids.dropdown}
           onClick={(event) => {
             event.stopPropagation();
             setOpen((current) => !current);
           }}
-          className={`inline-flex items-center gap-1.5 border-b-2 font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none hover:text-light-on-surface ${
-            open ? 'border-accent text-light-primary' : 'border-transparent text-light-on-surface-variant'
+          className={`inline-flex items-center gap-1.5 font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none hover:text-light-on-surface ${
+            isCard
+              ? 'w-full justify-between rounded-full border px-4 py-2'
+              : 'border-b-2'
+          } ${
+            open
+              ? isCard
+                ? 'border-light-primary text-light-primary'
+                : 'border-accent text-light-primary'
+              : isCard
+                ? 'border-light-outline-variant text-light-on-surface-variant'
+                : 'border-transparent text-light-on-surface-variant'
           }`}
         >
           <span>Notación</span>
@@ -66,7 +104,7 @@ export function NotationMenu() {
           </span>
         </button>
         <span
-          id="notation-notes"
+          id={ids.notes}
           className="font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap"
         >
           {NOTE_SET_LABELS[notation]}
@@ -74,11 +112,13 @@ export function NotationMenu() {
       </div>
 
       <div
-        id="notation-dropdown"
+        id={ids.dropdown}
         role="menu"
-        aria-labelledby="btn-notation-menu"
+        aria-labelledby={ids.button}
         hidden={!open}
-        className="bg-white/95 backdrop-blur-xl border border-light-outline rounded-md p-2 shadow-[0_14px_34px_-6px_rgba(43,104,120,0.25)] absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-72 z-50 flex flex-col gap-1.5"
+        className={`bg-white/95 backdrop-blur-xl border border-light-outline rounded-md p-2 shadow-[0_14px_34px_-6px_rgba(43,104,120,0.25)] absolute top-full mt-1.5 z-50 flex flex-col gap-1.5 ${
+          isCard ? 'left-0 right-0 w-full' : 'left-0 sm:left-auto sm:right-0 w-72'
+        }`}
       >
         <button
           type="button"

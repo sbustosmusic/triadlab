@@ -18,8 +18,8 @@ export function DashboardHeader() {
           </div>
         </div>
 
-        {/* Minimal Navigation */}
-        <nav aria-label="Navegación principal" className="min-w-0">
+        {/* Minimal Navigation (desktop only; on mobile notation lives in Configuración) */}
+        <nav aria-label="Navegación principal" className="hidden sm:block min-w-0">
           <div className="flex items-center">
             <NotationMenu />
           </div>
