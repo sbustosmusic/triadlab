@@ -16,6 +16,9 @@ export function TrainingHeader({ mode, exerciseNumber, score }: TrainingHeaderPr
 
   return (
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-30">
+      <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
+        <LanguageMenu compactUntil="wide" />
+      </div>
       <div className="relative max-w-[1240px] mx-auto px-6 md:px-8 min-h-16 py-3 md:py-0 md:h-16 gap-3 flex flex-wrap items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr]">
         {/* Left: Clickable Brand Link */}
         <div className="flex items-center gap-4 sm:order-1 sm:justify-self-start">
@@ -41,9 +44,10 @@ export function TrainingHeader({ mode, exerciseNumber, score }: TrainingHeaderPr
             >
               {isRecognition ? t('header.modeRecognition') : t('header.modeConstruction')}
             </span>
-            <span className="hidden sm:block">
+            <span className="hidden sm:block lg:hidden">
               <LanguageMenu compactUntil="lg" />
             </span>
+            <span className="hidden h-10 w-[132px] shrink-0 lg:block" aria-hidden="true" />
           </div>
           <div className="aero-pill-idle border border-light-outline-variant rounded-full px-3.5 py-1 flex items-center gap-3 sm:order-2 sm:justify-self-center">
             <span
@@ -63,7 +67,7 @@ export function TrainingHeader({ mode, exerciseNumber, score }: TrainingHeaderPr
         </div>
 
         {/* Mobile: compact language selector in the top-right corner */}
-        <div className="absolute right-6 top-3 sm:hidden">
+        <div className="absolute right-4 top-3 sm:hidden">
           <LanguageMenu />
         </div>
       </div>
