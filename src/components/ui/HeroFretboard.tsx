@@ -59,8 +59,8 @@ const HERO_LAYOUTS: Record<HeroVariant, HeroLayout> = {
     geometry: DESKTOP_TRIAD_GEOMETRY,
     viewBox: '0 0 640 156',
     svgClass: 'w-full h-auto block drop-shadow-[0_10px_24px_rgba(43,104,120,0.12)]',
-    surface: { x: 8, y: 12, width: 636, height: 132, rx: 10 },
-    nut: { x: 22, y: 12, width: 6, height: 132, rx: 1.5 },
+    surface: { x: 8, y: 28, width: 636, height: 100, rx: 10 },
+    nut: { x: 22, y: 28, width: 6, height: 100, rx: 1.5 },
     fretStrokeWidth: 1.5,
     fretLines: [90, 154, 216, 276, 334, 390, 444, 496, 546, 594],
     inlays: [
@@ -99,8 +99,8 @@ const HERO_LAYOUTS: Record<HeroVariant, HeroLayout> = {
     geometry: MOBILE_TRIAD_GEOMETRY,
     viewBox: '0 0 540 132',
     svgClass: 'w-full h-auto block drop-shadow-[0_8px_18px_rgba(43,104,120,0.12)]',
-    surface: { x: 6, y: 10, width: 538, height: 112, rx: 9 },
-    nut: { x: 18, y: 10, width: 5, height: 112, rx: 1.5 },
+    surface: { x: 6, y: 24, width: 538, height: 85, rx: 9 },
+    nut: { x: 18, y: 24, width: 5, height: 85, rx: 1.5 },
     fretStrokeWidth: 1.4,
     fretLines: [78, 136, 192, 246, 298, 348, 396, 442, 486],
     inlays: [
@@ -198,8 +198,8 @@ export function HeroFretboard({ variant }: { variant: HeroVariant }) {
   }, [shapes]);
 
   const { surface, nut, orbs } = layout;
-  const fretLineTop = surface.y + 1;
-  const fretLineBottom = surface.y + surface.height - 1;
+  const fretLineTop = surface.y;
+  const fretLineBottom = surface.y + surface.height;
   const stringX1 = surface.x;
   const stringX2 = surface.x + surface.width;
 
