@@ -91,15 +91,20 @@ export function AppBackdrop({
           >
             TRIAD LAB · GUITAR TRIAD TRAINER
           </span>
-          <a
-            href="https://www.instagram.com/wenasea/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-mono text-label-sm text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
-          >
-            <span>{t('footer.createdBy')}</span>
-            <span className="font-semibold text-light-on-surface">@wenasea</span>
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <a
+              href="https://www.instagram.com/wenasea/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono text-label-sm text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
+            >
+              <span>{t('footer.createdBy')}</span>
+              <span className="font-semibold text-light-on-surface">@wenasea</span>
+            </a>
+            <span className="font-mono text-label-sm text-light-on-surface-variant">
+              {t('footer.inspiredBy')}
+            </span>
+          </div>
         </div>
       </footer>
     </div>
