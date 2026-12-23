@@ -1,0 +1,899 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIAD LAB — Modo 02: Construcción</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#315E46',
+        'on-accent': '#FFFFFF',
+        'amber': '#E5B65D',
+        'on-amber': '#192720',
+        'olive': '#D8E9DC',
+        'on-olive': '#192720',
+        'aqua': '#83B9C7',
+        'on-aqua': '#143640',
+        'bondi': '#2B6878',
+        'tangerine': '#A84B24',
+        'blueberry': '#2B6878',
+        'success': '#315E46',
+        'on-success': '#FFFFFF',
+        'light-primary': '#315E46',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3E7558',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#2B6878',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4F2F5',
+        'light-on-secondary-container': '#1A4754',
+        'light-tertiary': '#A84B24',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FAFCF6',
+        'light-on-background': '#192720',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#EEF4EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAFCF6',
+        'light-surface-container': '#F1F6EC',
+        'light-surface-container-high': '#E4EDE0',
+        'light-surface-container-highest': '#D8E9DC',
+        'light-on-surface': '#192720',
+        'light-on-surface-variant': '#43574B',
+        'light-outline': '#7A9484',
+        'light-outline-variant': '#C9DACD',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['42px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Botanical / Organic Aero — Apple iMac G3 meets Frutiger Aero */
+    .aero-backdrop {
+      background:
+        radial-gradient(ellipse 65% 45% at 8% 0%, rgba(183, 201, 108, 0.24) 0%, rgba(250, 252, 246, 0) 65%),
+        radial-gradient(ellipse 50% 40% at 95% 8%, rgba(131, 185, 199, 0.28) 0%, rgba(250, 252, 246, 0) 60%),
+        radial-gradient(ellipse 60% 45% at 85% 98%, rgba(229, 182, 93, 0.18) 0%, rgba(250, 252, 246, 0) 65%),
+        linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 50%, #F1F6EC 100%);
+    }
+
+    /* White Glossy Plastic Header */
+    .aero-header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 252, 246, 0.88) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 18px -4px rgba(25, 39, 32, 0.08);
+    }
+
+    /* Porcelain White Plastic Shell with Specular Rim */
+    .aero-glass {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 62%, #EEF4EA 100%);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -2px 5px rgba(49, 94, 70, 0.04), 0 10px 26px -10px rgba(25, 39, 32, 0.11);
+    }
+
+    /* Glossy Gel Buttons */
+    .aero-gel-primary {
+      background-color: #315E46;
+      background-image: linear-gradient(180deg, #3E7558 0%, #315E46 48%, #214331 50%, #2B533D 100%);
+      box-shadow: 0 5px 16px -2px rgba(49, 94, 70, 0.34);
+    }
+
+    .aero-pill-idle {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 58%, #EAF1E4 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 1px 3px rgba(25, 39, 32, 0.08);
+    }
+
+    /* Translucent Botanical & Sky Blue iMac G3 Acrylic Orbs */
+    .aero-sphere {
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.94) 0%, rgba(216, 233, 220, 0.65) 35%, rgba(131, 185, 199, 0.35) 70%, rgba(49, 94, 70, 0.20) 100%);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(49, 94, 70, 0.12), 0 8px 24px rgba(43, 104, 120, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .aero-sphere-tangerine {
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.94) 0%, rgba(229, 182, 93, 0.50) 32%, rgba(215, 127, 84, 0.30) 70%, rgba(168, 75, 36, 0.18) 100%);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(168, 75, 36, 0.12), 0 8px 24px rgba(229, 182, 93, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .fret-hit { cursor: pointer; }
+    .fret-hit:hover { fill: rgba(131, 185, 199, 0.24); }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div class="aero-backdrop min-h-[1024px] flex flex-col relative overflow-x-clip" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Subtle iMac G3 Translucent Acrylic Orbs -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+      <div class="aero-sphere w-44 h-44 rounded-full absolute -top-10 -right-10 opacity-60"></div>
+      <div class="aero-sphere-tangerine w-20 h-20 rounded-full absolute top-28 right-12 opacity-50 hidden xl:block"></div>
+      <div class="aero-sphere w-56 h-56 rounded-full absolute -bottom-20 -left-16 opacity-50"></div>
+    </div>
+
+    <!-- 1. Focused Task-Flow White Opaque Plastic Header -->
+    <header class="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-10">
+      <div class="max-w-[1240px] mx-auto px-6 md:px-8 min-h-16 py-3 md:py-0 md:h-16 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Back Button + Brand -->
+        <div class="flex items-center gap-4">
+          <a href="../triad-lab-dashboard/TriadLabDashboard.html" class="aero-pill-idle inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant text-light-on-surface font-body text-body-sm hover:border-light-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <span>Configuración</span>
+          </a>
+
+          <div class="flex items-center gap-2.5">
+            <svg width="26" height="26" viewBox="0 0 30 30" fill="none" aria-hidden="true" class="shrink-0">
+              <rect x="1" y="1" width="28" height="28" rx="9" stroke="#315E46" stroke-width="1.5" fill="#FAFCF6"></rect>
+              <line x1="7" y1="9" x2="23" y2="9" stroke="#43574B" stroke-width="1"></line>
+              <line x1="7" y1="15" x2="23" y2="15" stroke="#43574B" stroke-width="1"></line>
+              <line x1="7" y1="21" x2="23" y2="21" stroke="#43574B" stroke-width="1"></line>
+              <circle cx="11" cy="21" r="2.8" fill="#D77F54"></circle>
+              <circle cx="19" cy="15" r="2.5" fill="#2B6878"></circle>
+              <circle cx="15" cy="9" r="2.5" fill="#E5B65D" stroke="#192720" stroke-width="0.6"></circle>
+            </svg>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tracking-wide uppercase whitespace-nowrap">TRIAD LAB</span>
+          </div>
+        </div>
+
+        <!-- Right: Mode Badge + Session Telemetry -->
+        <div class="flex flex-wrap items-center gap-3">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-blueberry uppercase">
+            MODO 02 — CONSTRUCCIÓN
+          </span>
+          <div class="aero-pill-idle border border-light-outline-variant rounded-full px-3.5 py-1 flex items-center gap-3">
+            <span id="exercise-counter" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface tabular-nums">
+              EJERCICIO #1
+            </span>
+            <span class="w-1 h-1 rounded-full bg-tangerine" aria-hidden="true"></span>
+            <span id="score-counter" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-primary tabular-nums">
+              ACIERTOS: 0
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1240px] w-full mx-auto px-6 md:px-8 py-8 flex flex-col gap-6 relative z-10">
+
+      <!-- 2. Target Triad Prompt Card -->
+      <section aria-labelledby="prompt-heading" class="aero-glass backdrop-blur-md border border-white/90 rounded-md p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex flex-col gap-2">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-primary uppercase">
+            Construye en el diapasón
+          </span>
+          <h1 id="prompt-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface">G Menor</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Coloca las 3 notas de la tríada sobre el juego de cuerdas activo o tócala en tu guitarra y comprueba la posición.
+          </p>
+        </div>
+
+        <!-- Target Spec Pills -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
+          <div class="aero-pill-idle border border-light-outline-variant rounded p-3.5 flex flex-col gap-1 min-w-[155px]">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-tangerine uppercase">Especie</span>
+            <span id="target-quality" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Menor</span>
+            <span id="target-formula" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-primary tabular-nums">1 · b3 · 5</span>
+          </div>
+          <div class="aero-pill-idle border border-light-outline-variant rounded p-3.5 flex flex-col gap-1 min-w-[175px]">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-blueberry uppercase">Inversión</span>
+            <span id="target-inversion" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Primera inversión</span>
+            <span id="target-bass" data-design-text-token="label-sm" class="font-mono text-label-sm text-blueberry tabular-nums">3 en bajo</span>
+          </div>
+          <div class="aero-pill-idle border border-light-outline-variant rounded p-3.5 flex flex-col gap-1 min-w-[155px]">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary uppercase">Cuerdas</span>
+            <span id="target-stringset" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">4.ª cuerda</span>
+            <span id="target-string-nums" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary tabular-nums">Set 4–3–2</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Interactive 12-Fret 6-String Construction Board -->
+      <section aria-labelledby="board-heading" class="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h2 id="board-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">
+              Diapasón interactivo (Trastes 0 – 12)
+            </h2>
+            <span id="placed-readout" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
+              Notas colocadas: 0 / 3 · Haz clic en las cuerdas resaltadas
+            </span>
+          </div>
+
+          <button id="btn-clear-board" type="button" class="aero-pill-idle inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant text-light-on-surface-variant font-body text-body-sm hover:border-light-secondary hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+            <span>Limpiar notas</span>
+          </button>
+        </div>
+
+        <!-- 6-String 12-Fret Interactive SVG -->
+        <div class="flex items-center justify-between md:hidden text-light-on-surface-variant">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm">Desliza el diapasón horizontalmente →</span>
+        </div>
+        <div class="bg-light-surface-bright border border-light-outline-variant rounded p-3 sm:p-4 overflow-x-auto shadow-inner">
+          <svg id="builder-fretboard-svg" viewBox="0 0 920 250" class="w-full h-auto min-w-[700px] touch-pan-x" role="img" aria-label="Diapasón interactivo de 12 trastes para construir tríadas">
+            <!-- Populated by inline script -->
+          </svg>
+        </div>
+
+        <!-- Legend & Feedback Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-5 text-light-on-surface-variant">
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-light-secondary inline-block shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">Tu selección</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-tangerine inline-block shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">Tónica (1)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-blueberry inline-block shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">3.ª / 4.ª</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-accent inline-block shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">5.ª</span>
+            </div>
+          </div>
+
+          <span id="tuning-legend" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant">
+            AFINACIÓN ESTÁNDAR · E A D G B E
+          </span>
+        </div>
+
+        <!-- Inline Feedback Banner (hidden until checked/revealed) -->
+        <div id="feedback-banner" hidden class="rounded border px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <span id="feedback-text" data-design-text-token="body-md" class="font-body text-body-md"></span>
+          <span id="feedback-notes" data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums"></span>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 pt-3 border-t border-light-outline-variant/80">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+            <button id="btn-check" type="button" class="aero-gel-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 text-light-on-primary border border-light-primary px-6 py-3 rounded-full font-body text-label-lg transition-all duration-state-change hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Comprobar tríada</span>
+            </button>
+
+            <button id="btn-reveal" type="button" class="aero-pill-idle w-full sm:w-auto inline-flex items-center justify-center gap-2 text-light-on-surface border border-light-outline-variant px-5 py-3 rounded-full font-body text-label-lg hover:border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              <span data-design-text-token="label-lg">Ver solución</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+            <button id="btn-finish-session" type="button" class="aero-pill-idle w-full sm:w-auto inline-flex items-center justify-center gap-2 text-tangerine border border-tangerine/50 px-5 py-3 rounded-full font-body text-label-lg hover:border-tangerine transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tangerine">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+              <span data-design-text-token="label-lg">Terminar ejercicio</span>
+            </button>
+
+            <button id="btn-next" type="button" class="aero-pill-idle w-full sm:w-auto inline-flex items-center justify-center gap-2 text-light-primary border border-light-outline px-5 py-3 rounded-full font-body text-label-lg hover:border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg">Siguiente ejercicio</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Session Summary Modal -->
+      <div id="session-modal" role="dialog" aria-modal="true" aria-labelledby="session-modal-title" hidden style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-on-surface/35 backdrop-blur-sm">
+        <div class="bg-white/95 backdrop-blur-xl border border-light-outline rounded-md p-6 sm:p-8 max-w-md w-full shadow-[0_24px_60px_-12px_rgba(19,38,52,0.32)] flex flex-col gap-5">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-blueberry uppercase">
+              Modo 02 — Construcción
+            </span>
+            <h2 id="session-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+              Resultado de la sesión
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="aero-pill-idle border border-light-outline-variant rounded p-3 flex flex-col gap-0.5 text-center">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant uppercase">Ejercicios</span>
+              <span id="summary-attempts" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">0</span>
+            </div>
+            <div class="aero-pill-idle border border-light-outline-variant rounded p-3 flex flex-col gap-0.5 text-center">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-primary uppercase">Aciertos</span>
+              <span id="summary-score" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary tabular-nums">0</span>
+            </div>
+            <div class="aero-pill-idle border border-light-outline-variant rounded p-3 flex flex-col gap-0.5 text-center">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-blueberry uppercase">Precisión</span>
+              <span id="summary-accuracy" data-design-text-token="headline-md" class="font-headline text-headline-md text-blueberry tabular-nums">0%</span>
+            </div>
+          </div>
+
+          <p id="summary-empty-note" hidden data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-center">
+            Aún no comprobaste ningún ejercicio en esta sesión.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2 border-t border-light-outline-variant">
+            <button id="btn-continue-session" type="button" class="aero-pill-idle inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-light-outline-variant text-light-on-surface font-body text-label-lg hover:border-light-primary transition-all duration-state-change">
+              <span>Seguir practicando</span>
+            </button>
+            <a href="../triad-lab-dashboard/TriadLabDashboard.html" class="aero-gel-primary inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border border-light-primary text-light-on-primary font-body text-label-lg hover:brightness-105 transition-all duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+              <span>Volver al menú</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STRING_OPEN_PC = [4, 9, 2, 7, 11, 4];
+
+      let activeNotation = 'american';
+      try {
+        if (localStorage.getItem('triadlab_notation') === 'latin') activeNotation = 'latin';
+      } catch (e) {}
+
+      const STRING_LABELS = activeNotation === 'latin'
+        ? ['6 Mi', '5 La', '4 Re', '3 Sol', '2 Si', '1 Mi']
+        : ['6 E', '5 A', '4 D', '3 G', '2 B', '1 E'];
+
+      const tuningLegend = document.getElementById('tuning-legend');
+      if (tuningLegend && activeNotation === 'latin') {
+        tuningLegend.textContent = 'AFINACIÓN ESTÁNDAR · Mi La Re Sol Si Mi';
+      }
+
+      const NOTATION_TABLES = {
+        american: {
+          sharp: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
+          flat:  ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+        },
+        latin: {
+          sharp: ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'],
+          flat:  ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si']
+        }
+      };
+
+      const CHROMATIC_SHARP = NOTATION_TABLES[activeNotation].sharp;
+      const CHROMATIC_FLAT  = NOTATION_TABLES[activeNotation].flat;
+
+      const ROOT_CHOICES = [
+        { pc: 0, label: CHROMATIC_SHARP[0], preferFlat: false },
+        { pc: 1, label: `${CHROMATIC_SHARP[1]} / ${CHROMATIC_FLAT[1]}`, preferFlat: true },
+        { pc: 2, label: CHROMATIC_SHARP[2], preferFlat: false },
+        { pc: 3, label: CHROMATIC_FLAT[3], preferFlat: true },
+        { pc: 4, label: CHROMATIC_SHARP[4], preferFlat: false },
+        { pc: 5, label: CHROMATIC_FLAT[5], preferFlat: true },
+        { pc: 6, label: `${CHROMATIC_SHARP[6]} / ${CHROMATIC_FLAT[6]}`, preferFlat: false },
+        { pc: 7, label: CHROMATIC_SHARP[7], preferFlat: false },
+        { pc: 8, label: CHROMATIC_FLAT[8], preferFlat: true },
+        { pc: 9, label: CHROMATIC_SHARP[9], preferFlat: false },
+        { pc: 10, label: CHROMATIC_FLAT[10], preferFlat: true },
+        { pc: 11, label: CHROMATIC_SHARP[11], preferFlat: false }
+      ];
+
+      const QUALITY_DATA = {
+        'Mayor':      { intervals: [0, 4, 7], labels: ['1', '3', '5'],  formula: '1 · 3 · 5' },
+        'Menor':      { intervals: [0, 3, 7], labels: ['1', 'b3', '5'], formula: '1 · b3 · 5' },
+        'Sus4':       { intervals: [0, 5, 7], labels: ['1', '4', '5'],  formula: '1 · 4 · 5' },
+        'Disminuido': { intervals: [0, 3, 6], labels: ['1', 'b3', 'b5'],formula: '1 · b3 · b5' },
+        'Aumentado':  { intervals: [0, 4, 8], labels: ['1', '3', '#5'], formula: '1 · 3 · #5' }
+      };
+
+      const INVERSION_NAMES = [
+        { name: 'Estado fundamental', bass: '1 en bajo' },
+        { name: 'Primera inversión', bass: '3 en bajo' },
+        { name: 'Segunda inversión', bass: '5 en bajo' }
+      ];
+
+      const STRING_SET_INDICES = {
+        6: [0, 1, 2],
+        5: [1, 2, 3],
+        4: [2, 3, 4],
+        3: [3, 4, 5]
+      };
+
+      const exercise = {
+        index: 1,
+        score: 0,
+        attempted: 0,
+        answeredCurrent: false,
+        rootPc: 7,
+        rootLabel: CHROMATIC_SHARP[7],
+        preferFlat: true,
+        quality: 'Menor',
+        inversion: 1,
+        stringSet: 4,
+        placed: {},
+        showSolution: false
+      };
+
+      function getNoteName(pc, preferFlat) {
+        return preferFlat ? CHROMATIC_FLAT[pc] : CHROMATIC_SHARP[pc];
+      }
+
+      function computeTriadVoicing(rootPc, quality, inversion, stringSet) {
+        const q = QUALITY_DATA[quality];
+        const indices = STRING_SET_INDICES[stringSet];
+        const order = [(0 + inversion) % 3, (1 + inversion) % 3, (2 + inversion) % 3];
+        const targetPcs = order.map(idx => (rootPc + q.intervals[idx]) % 12);
+        const intervalLabels = order.map(idx => q.labels[idx]);
+        const isRootFlags = order.map(idx => idx === 0);
+
+        let bestVoicing = null;
+        let bestScore = Infinity;
+
+        const candidatesPerString = indices.map((strIdx, i) => {
+          const openPc = STRING_OPEN_PC[strIdx];
+          const baseFret = (targetPcs[i] - openPc + 12) % 12;
+          const opts = [baseFret];
+          if (baseFret + 12 <= 12) opts.push(baseFret + 12);
+          return opts;
+        });
+
+        for (const f0 of candidatesPerString[0]) {
+          for (const f1 of candidatesPerString[1]) {
+            for (const f2 of candidatesPerString[2]) {
+              const frets = [f0, f1, f2];
+              const minF = Math.min(...frets);
+              const maxF = Math.max(...frets);
+              const span = maxF - minF;
+              if (span <= 4) {
+                const openPenalty = minF === 0 ? 3 : 0;
+                const score = span * 2 + openPenalty + minF * 0.1;
+                if (score < bestScore) {
+                  bestScore = score;
+                  bestVoicing = frets;
+                }
+              }
+            }
+          }
+        }
+
+        if (!bestVoicing) {
+          bestVoicing = candidatesPerString.map(opts => opts[0]);
+        }
+
+        return indices.map((strIdx, i) => ({
+          stringIdx: strIdx,
+          fret: bestVoicing[i],
+          pc: targetPcs[i],
+          interval: intervalLabels[i],
+          isRoot: isRootFlags[i]
+        }));
+      }
+
+      function updatePromptUI() {
+        const q = QUALITY_DATA[exercise.quality];
+        const inv = INVERSION_NAMES[exercise.inversion];
+        const setStr = exercise.stringSet === 6 ? '6–5–4' : exercise.stringSet === 5 ? '5–4–3' : exercise.stringSet === 4 ? '4–3–2' : '3–2–1';
+
+        document.getElementById('prompt-heading').textContent = `${exercise.rootLabel} ${exercise.quality}`;
+        document.getElementById('target-quality').textContent = exercise.quality;
+        document.getElementById('target-formula').textContent = q.formula;
+        document.getElementById('target-inversion').textContent = inv.name;
+        document.getElementById('target-bass').textContent = inv.bass;
+        document.getElementById('target-stringset').textContent = `${exercise.stringSet}.ª cuerda`;
+        document.getElementById('target-string-nums').textContent = `Set ${setStr}`;
+        document.getElementById('exercise-counter').textContent = `EJERCICIO #${exercise.index}`;
+        document.getElementById('score-counter').textContent = `ACIERTOS: ${exercise.score}`;
+      }
+
+      function updateReadout() {
+        const activeStrings = STRING_SET_INDICES[exercise.stringSet];
+        const placedEntries = activeStrings
+          .filter(s => exercise.placed[s] !== undefined)
+          .map(s => {
+            const fret = exercise.placed[s];
+            const pc = (STRING_OPEN_PC[s] + fret) % 12;
+            const note = getNoteName(pc, exercise.preferFlat);
+            return `${6 - s}.ª: traste ${fret} (${note})`;
+          });
+
+        const count = placedEntries.length;
+        const readout = document.getElementById('placed-readout');
+        if (count === 0) {
+          readout.textContent = 'Notas colocadas: 0 / 3 · Haz clic en las cuerdas resaltadas';
+        } else {
+          readout.textContent = `Notas colocadas: ${count} / 3 · ${placedEntries.join(' · ')}`;
+        }
+      }
+
+      function renderBuilderFretboard() {
+        const svg = document.getElementById('builder-fretboard-svg');
+        const activeStrings = STRING_SET_INDICES[exercise.stringSet];
+
+        const leftPad = 68;
+        const rightPad = 24;
+        const topPad = 26;
+        const bottomPad = 36;
+        const width = 920;
+        const height = 250;
+        const numFrets = 12;
+        const openColWidth = 38;
+        const fretWidth = (width - leftPad - openColWidth - rightPad) / numFrets;
+        const stringGap = (height - topPad - bottomPad) / 5;
+        const nutX = leftPad + openColWidth;
+
+        let parts = [];
+
+        parts.push(`<defs>
+          <radialGradient id="solRootOrb" cx="35%" cy="28%" r="68%">
+            <stop offset="0%" stop-color="#E89A72"/>
+            <stop offset="38%" stop-color="#C45D31"/>
+            <stop offset="100%" stop-color="#9A3F1A"/>
+          </radialGradient>
+          <radialGradient id="solThirdOrb" cx="35%" cy="28%" r="68%">
+            <stop offset="0%" stop-color="#83B9C7"/>
+            <stop offset="42%" stop-color="#2B6878"/>
+            <stop offset="100%" stop-color="#1A4754"/>
+          </radialGradient>
+          <radialGradient id="solFifthOrb" cx="35%" cy="28%" r="68%">
+            <stop offset="0%" stop-color="#78A66A"/>
+            <stop offset="38%" stop-color="#315E46"/>
+            <stop offset="100%" stop-color="#1E3D2D"/>
+          </radialGradient>
+          <radialGradient id="userOrb" cx="35%" cy="28%" r="68%">
+            <stop offset="0%" stop-color="#E5B65D"/>
+            <stop offset="45%" stop-color="#9A6818"/>
+            <stop offset="100%" stop-color="#6E480D"/>
+          </radialGradient>
+        </defs>`);
+
+        // Fretboard Bed (Frets 1-12)
+        parts.push(`<rect x="${nutX}" y="${topPad - 10}" width="${width - nutX - rightPad}" height="${height - topPad - bottomPad + 20}" rx="6" fill="#FFFFFF" stroke="#7A9484" stroke-width="1.4"/>`);
+        // Nut
+        parts.push(`<line x1="${nutX}" y1="${topPad - 10}" x2="${nutX}" y2="${height - bottomPad + 10}" stroke="#192720" stroke-width="4"/>`);
+        parts.push(`<text x="${leftPad + openColWidth / 2}" y="${height - 10}" text-anchor="middle" fill="#43574B" font-family="Spline Sans Mono, monospace" font-size="11" font-weight="500">0</text>`);
+
+        // Frets 1..12 + Inlays
+        const inlayFrets = [3, 5, 7, 9, 12];
+        for (let f = 1; f <= numFrets; f++) {
+          const x = nutX + f * fretWidth;
+          parts.push(`<line x1="${x}" y1="${topPad - 10}" x2="${x}" y2="${height - bottomPad + 10}" stroke="#DCE6DA" stroke-width="1.6"/>`);
+          const centerX = x - fretWidth / 2;
+          if (inlayFrets.includes(f)) {
+            if (f === 12) {
+              parts.push(`<circle cx="${centerX}" cy="${topPad + 1.5 * stringGap}" r="4" fill="#C9DACD"/>`);
+              parts.push(`<circle cx="${centerX}" cy="${topPad + 3.5 * stringGap}" r="4" fill="#C9DACD"/>`);
+            } else {
+              parts.push(`<circle cx="${centerX}" cy="${topPad + 2.5 * stringGap}" r="4" fill="#C9DACD"/>`);
+            }
+          }
+          parts.push(`<text x="${centerX}" y="${height - 10}" text-anchor="middle" fill="#43574B" font-family="Spline Sans Mono, monospace" font-size="11" font-weight="500">${f}</text>`);
+        }
+
+        // Strings + Interactive Hit Zones
+        for (let row = 0; row < 6; row++) {
+          const strIdx = 5 - row;
+          const y = topPad + row * stringGap;
+          const strokeW = 1 + (5 - strIdx) * 0.22;
+          const isActive = activeStrings.includes(strIdx);
+          const strokeColor = isActive ? '#2B6878' : '#C9DACD';
+
+          parts.push(`<line x1="${nutX}" y1="${y}" x2="${width - rightPad}" y2="${y}" stroke="${strokeColor}" stroke-width="${strokeW.toFixed(2)}"/>`);
+          parts.push(`<text x="${leftPad - 10}" y="${y + 4}" text-anchor="end" fill="${isActive ? '#192720' : '#43574B'}" font-family="Spline Sans Mono, monospace" font-size="11" font-weight="500">${STRING_LABELS[strIdx]}</text>`);
+
+          if (isActive) {
+            // Open string hit zone (fret 0)
+            parts.push(`<rect x="${leftPad}" y="${y - stringGap / 2}" width="${openColWidth}" height="${stringGap}" rx="4" fill="transparent" class="fret-hit" data-str="${strIdx}" data-fret="0"/>`);
+            for (let f = 1; f <= numFrets; f++) {
+              const rx = nutX + (f - 1) * fretWidth;
+              parts.push(`<rect x="${rx}" y="${y - stringGap / 2}" width="${fretWidth}" height="${stringGap}" rx="4" fill="transparent" class="fret-hit" data-str="${strIdx}" data-fret="${f}"/>`);
+            }
+          }
+        }
+
+        // User-placed markers (drawn underneath solution when overlapping at same fret)
+        for (const strIdx of activeStrings) {
+          const fret = exercise.placed[strIdx];
+          if (fret !== undefined) {
+            const row = 5 - strIdx;
+            const y = topPad + row * stringGap;
+            const x = fret === 0
+              ? leftPad + openColWidth / 2
+              : nutX + (fret - 0.5) * fretWidth;
+            const pc = (STRING_OPEN_PC[strIdx] + fret) % 12;
+            const noteText = getNoteName(pc, exercise.preferFlat);
+
+            parts.push(`<circle cx="${x}" cy="${y}" r="12" fill="url(#userOrb)" stroke="#FFFFFF" stroke-width="1.8" class="pointer-events-none"/>`);
+            parts.push(`<text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFFFFF" font-family="Spline Sans Mono, monospace" font-size="11" font-weight="600" class="pointer-events-none">${noteText}</text>`);
+          }
+        }
+
+        // Solution markers (if revealed)
+        if (exercise.showSolution) {
+          const solution = computeTriadVoicing(exercise.rootPc, exercise.quality, exercise.inversion, exercise.stringSet);
+          for (const note of solution) {
+            const row = 5 - note.stringIdx;
+            const y = topPad + row * stringGap;
+            const x = note.fret === 0
+              ? leftPad + openColWidth / 2
+              : nutX + (note.fret - 0.5) * fretWidth;
+            let fill;
+            if (note.isRoot) fill = 'url(#solRootOrb)';
+            else if (note.interval === '5' || note.interval === 'b5' || note.interval === '#5') fill = 'url(#solFifthOrb)';
+            else fill = 'url(#solThirdOrb)';
+            const noteText = getNoteName(note.pc, exercise.preferFlat);
+
+            parts.push(`<circle cx="${x}" cy="${y}" r="13" fill="${fill}" stroke="#FFFFFF" stroke-width="1.8" class="pointer-events-none"/>`);
+            parts.push(`<text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFFFFF" font-family="Spline Sans Mono, monospace" font-size="11" font-weight="600" class="pointer-events-none">${noteText}</text>`);
+          }
+        }
+
+        svg.innerHTML = parts.join('');
+
+        svg.querySelectorAll('.fret-hit').forEach(rect => {
+          rect.addEventListener('click', () => {
+            const s = parseInt(rect.dataset.str, 10);
+            const f = parseInt(rect.dataset.fret, 10);
+            if (exercise.placed[s] === f) {
+              delete exercise.placed[s];
+            } else {
+              exercise.placed[s] = f;
+            }
+            exercise.showSolution = false;
+            document.getElementById('feedback-banner').hidden = true;
+            updateReadout();
+            renderBuilderFretboard();
+          });
+        });
+      }
+
+      function showFeedback(isCorrect, message, notesSummary) {
+        const banner = document.getElementById('feedback-banner');
+        const textEl = document.getElementById('feedback-text');
+        const notesEl = document.getElementById('feedback-notes');
+
+        banner.className = isCorrect
+          ? 'rounded border border-light-primary bg-light-secondary-container/90 text-light-on-secondary-container px-4 py-3 flex flex-wrap items-center justify-between gap-3'
+          : 'rounded border border-light-tertiary bg-light-surface-bright text-light-tertiary px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+
+        textEl.textContent = message;
+        notesEl.textContent = notesSummary;
+        banner.hidden = false;
+      }
+
+      document.getElementById('btn-clear-board').addEventListener('click', () => {
+        exercise.placed = {};
+        exercise.showSolution = false;
+        document.getElementById('feedback-banner').hidden = true;
+        updateReadout();
+        renderBuilderFretboard();
+      });
+
+      function setCheckLocked(locked) {
+        const btnCheck = document.getElementById('btn-check');
+        if (!btnCheck) return;
+        btnCheck.disabled = locked;
+        btnCheck.setAttribute('aria-disabled', locked ? 'true' : 'false');
+        btnCheck.classList.toggle('opacity-50', locked);
+        btnCheck.classList.toggle('cursor-not-allowed', locked);
+        btnCheck.classList.toggle('hover:brightness-105', !locked);
+      }
+
+      document.getElementById('btn-check').addEventListener('click', () => {
+        if (exercise.answeredCurrent) return;
+        const activeStrings = STRING_SET_INDICES[exercise.stringSet];
+        if (activeStrings.some(s => exercise.placed[s] === undefined)) {
+          showFeedback(false, 'Coloca una nota en cada una de las 3 cuerdas activas antes de comprobar.', '');
+          return;
+        }
+
+        const q = QUALITY_DATA[exercise.quality];
+        const order = [(0 + exercise.inversion) % 3, (1 + exercise.inversion) % 3, (2 + exercise.inversion) % 3];
+        const expectedPcs = order.map(idx => (exercise.rootPc + q.intervals[idx]) % 12);
+        const actualPcs = activeStrings.map(s => (STRING_OPEN_PC[s] + exercise.placed[s]) % 12);
+
+        const isMatch = expectedPcs.every((pc, idx) => pc === actualPcs[idx]);
+        const expectedNames = expectedPcs.map(pc => getNoteName(pc, exercise.preferFlat)).join(' – ');
+
+        exercise.attempted += 1;
+        if (isMatch) {
+          exercise.score += 1;
+        }
+        exercise.answeredCurrent = true;
+        setCheckLocked(true);
+
+        if (isMatch) {
+          updatePromptUI();
+          showFeedback(true, `¡Correcto! ${exercise.rootLabel} ${exercise.quality} (${INVERSION_NAMES[exercise.inversion].name}).`, expectedNames);
+        } else {
+          showFeedback(false, `Posición incorrecta para ${exercise.rootLabel} ${exercise.quality} (${INVERSION_NAMES[exercise.inversion].bass}).`, `Esperado: ${expectedNames}`);
+        }
+      });
+
+      document.getElementById('btn-reveal').addEventListener('click', () => {
+        if (!exercise.answeredCurrent) {
+          exercise.attempted += 1;
+          exercise.answeredCurrent = true;
+        }
+        setCheckLocked(true);
+        exercise.showSolution = true;
+        const solution = computeTriadVoicing(exercise.rootPc, exercise.quality, exercise.inversion, exercise.stringSet);
+        const noteNames = solution.map(v => getNoteName(v.pc, exercise.preferFlat)).join(' – ');
+        const frets = solution.map(v => v.fret).join(' - ');
+        showFeedback(true, `Solución mostrada · Trastes ${frets}`, noteNames);
+        renderBuilderFretboard();
+      });
+
+      function parseListParam(raw, parser) {
+        if (raw === 'all' || raw === 'Todos' || raw === undefined || raw === null) return 'all';
+        const arr = Array.isArray(raw) ? raw : String(raw).split(',');
+        const parsed = arr.map(v => parser(v)).filter(v => v !== null && !Number.isNaN(v));
+        return parsed.length > 0 ? parsed : 'all';
+      }
+
+      function loadTrainingConfig() {
+        const cfg = { qualities: 'all', rootPcs: 'all', inversions: 'all', stringSets: 'all', hasConfig: false };
+        try {
+          const saved = JSON.parse(localStorage.getItem('triadlab_config') || 'null');
+          if (saved && typeof saved === 'object') {
+            const qRaw = saved.qualities !== undefined ? saved.qualities : saved.quality;
+            const rRaw = saved.rootPcs !== undefined ? saved.rootPcs : saved.rootPc;
+            const iRaw = saved.inversions !== undefined ? saved.inversions : saved.inversion;
+            const sRaw = saved.stringSets !== undefined ? saved.stringSets : saved.stringSet;
+            if (qRaw !== undefined) { cfg.qualities = parseListParam(qRaw, v => QUALITY_DATA[String(v)] ? String(v) : null); cfg.hasConfig = true; }
+            if (rRaw !== undefined) { cfg.rootPcs = parseListParam(rRaw, v => { const n = parseInt(v, 10); return Number.isNaN(n) ? null : ((n % 12) + 12) % 12; }); cfg.hasConfig = true; }
+            if (iRaw !== undefined) { cfg.inversions = parseListParam(iRaw, v => { const n = parseInt(v, 10); return Number.isNaN(n) ? null : Math.max(0, Math.min(2, n)); }); cfg.hasConfig = true; }
+            if (sRaw !== undefined) { cfg.stringSets = parseListParam(sRaw, v => { const n = parseInt(v, 10); return STRING_SET_INDICES[n] ? n : null; }); cfg.hasConfig = true; }
+          }
+        } catch (e) {}
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('quality')) { cfg.qualities = parseListParam(params.get('quality'), v => QUALITY_DATA[String(v)] ? String(v) : null); cfg.hasConfig = true; }
+        if (params.has('root')) { cfg.rootPcs = parseListParam(params.get('root'), v => { const n = parseInt(v, 10); return Number.isNaN(n) ? null : ((n % 12) + 12) % 12; }); cfg.hasConfig = true; }
+        if (params.has('inversion')) { cfg.inversions = parseListParam(params.get('inversion'), v => { const n = parseInt(v, 10); return Number.isNaN(n) ? null : Math.max(0, Math.min(2, n)); }); cfg.hasConfig = true; }
+        if (params.has('stringset')) { cfg.stringSets = parseListParam(params.get('stringset'), v => { const n = parseInt(v, 10); return STRING_SET_INDICES[n] ? n : null; }); cfg.hasConfig = true; }
+        return cfg;
+      }
+
+      const trainingConfig = loadTrainingConfig();
+
+      function applyNextFilteredExercise(incrementIndex) {
+        const qualities = Object.keys(QUALITY_DATA);
+        const stringSets = [6, 5, 4, 3];
+        const qPool = Array.isArray(trainingConfig.qualities) ? trainingConfig.qualities : qualities;
+        const rPool = Array.isArray(trainingConfig.rootPcs) ? trainingConfig.rootPcs : ROOT_CHOICES.map(r => r.pc);
+        const iPool = Array.isArray(trainingConfig.inversions) ? trainingConfig.inversions : [0, 1, 2];
+        const sPool = Array.isArray(trainingConfig.stringSets) ? trainingConfig.stringSets : stringSets;
+
+        const chosenQuality = qPool[Math.floor(Math.random() * qPool.length)];
+        const chosenRootPc = rPool[Math.floor(Math.random() * rPool.length)];
+        const chosenRoot = ROOT_CHOICES.find(r => r.pc === chosenRootPc) || ROOT_CHOICES[0];
+        const chosenInv = iPool[Math.floor(Math.random() * iPool.length)];
+        const chosenSet = sPool[Math.floor(Math.random() * sPool.length)];
+
+        if (incrementIndex) exercise.index += 1;
+        exercise.answeredCurrent = false;
+        exercise.rootPc = chosenRoot.pc;
+        exercise.rootLabel = chosenRoot.label;
+        exercise.preferFlat = chosenRoot.preferFlat;
+        exercise.quality = chosenQuality;
+        exercise.inversion = chosenInv;
+        exercise.stringSet = chosenSet;
+        exercise.placed = {};
+        exercise.showSolution = false;
+      }
+
+      document.getElementById('btn-next').addEventListener('click', () => {
+        applyNextFilteredExercise(true);
+        setCheckLocked(false);
+        document.getElementById('feedback-banner').hidden = true;
+        updatePromptUI();
+        updateReadout();
+        renderBuilderFretboard();
+      });
+
+      const sessionModal = document.getElementById('session-modal');
+      function openSessionModal() {
+        const attempts = exercise.attempted;
+        const score = exercise.score;
+        const emptyNote = document.getElementById('summary-empty-note');
+        document.getElementById('summary-attempts').textContent = String(attempts);
+        document.getElementById('summary-score').textContent = String(score);
+        if (attempts === 0) {
+          document.getElementById('summary-accuracy').textContent = '—';
+          if (emptyNote) emptyNote.hidden = false;
+        } else {
+          const accuracy = Math.round((score / attempts) * 100);
+          document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+          if (emptyNote) emptyNote.hidden = true;
+        }
+        sessionModal.hidden = false;
+        sessionModal.style.display = 'flex';
+      }
+      function closeSessionModal() {
+        sessionModal.hidden = true;
+        sessionModal.style.display = 'none';
+      }
+      document.getElementById('btn-finish-session').addEventListener('click', openSessionModal);
+      document.getElementById('btn-continue-session').addEventListener('click', closeSessionModal);
+      sessionModal.addEventListener('click', (e) => {
+        if (e.target === sessionModal) closeSessionModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !sessionModal.hidden) closeSessionModal();
+      });
+
+      if (trainingConfig.hasConfig) {
+        applyNextFilteredExercise(false);
+      }
+      updatePromptUI();
+      updateReadout();
+      renderBuilderFretboard();
+    })();
+  </script>
+
+
+</body></html>

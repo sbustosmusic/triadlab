@@ -1,0 +1,809 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIAD LAB — Guitar Triad Trainer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#315E46',
+        'on-accent': '#FFFFFF',
+        'amber': '#E5B65D',
+        'on-amber': '#192720',
+        'olive': '#D8E9DC',
+        'on-olive': '#192720',
+        'aqua': '#83B9C7',
+        'on-aqua': '#143640',
+        'bondi': '#2B6878',
+        'tangerine': '#A84B24',
+        'blueberry': '#2B6878',
+        'success': '#315E46',
+        'on-success': '#FFFFFF',
+        'light-primary': '#315E46',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3E7558',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#2B6878',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4F2F5',
+        'light-on-secondary-container': '#1A4754',
+        'light-tertiary': '#A84B24',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FAFCF6',
+        'light-on-background': '#192720',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#EEF4EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAFCF6',
+        'light-surface-container': '#F1F6EC',
+        'light-surface-container-high': '#E4EDE0',
+        'light-surface-container-highest': '#D8E9DC',
+        'light-on-surface': '#192720',
+        'light-on-surface-variant': '#43574B',
+        'light-outline': '#7A9484',
+        'light-outline-variant': '#C9DACD',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['42px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Botanical / Organic Aero — Apple iMac G3 meets Frutiger Aero */
+    .aero-backdrop {
+      background:
+        radial-gradient(ellipse 65% 45% at 8% 0%, rgba(183, 201, 108, 0.24) 0%, rgba(250, 252, 246, 0) 65%),
+        radial-gradient(ellipse 50% 40% at 95% 8%, rgba(131, 185, 199, 0.28) 0%, rgba(250, 252, 246, 0) 60%),
+        radial-gradient(ellipse 60% 45% at 85% 98%, rgba(229, 182, 93, 0.18) 0%, rgba(250, 252, 246, 0) 65%),
+        linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 50%, #F1F6EC 100%);
+    }
+
+    /* White Glossy Plastic Header */
+    .aero-header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 252, 246, 0.88) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 18px -4px rgba(25, 39, 32, 0.08);
+    }
+
+    /* Porcelain White Plastic Shell with Specular Rim */
+    .aero-glass {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 62%, #EEF4EA 100%);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -2px 5px rgba(49, 94, 70, 0.04), 0 10px 26px -10px rgba(25, 39, 32, 0.11);
+    }
+
+    /* Translucent Sky Blue & Sage Botanical Acrylic Shell */
+    .aero-mode-active {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(228, 242, 245, 0.88) 52%, rgba(216, 233, 220, 0.80) 100%);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.98), inset 0 -6px 14px rgba(43, 104, 120, 0.10), 0 12px 28px -8px rgba(43, 104, 120, 0.22);
+    }
+
+    /* Glossy Gel Controls: Forest Green, Terracotta, Sky Blue & Porcelain White */
+    .aero-gel-primary {
+      background-color: #315E46;
+      background-image: linear-gradient(180deg, #3E7558 0%, #315E46 48%, #214331 50%, #2B533D 100%);
+      box-shadow: 0 5px 16px -2px rgba(49, 94, 70, 0.34);
+    }
+
+    .aero-gel-hero {
+      background-color: #315E46;
+      background-image: linear-gradient(180deg, #447E5F 0%, #315E46 48%, #1E3D2D 50%, #2C563F 100%);
+      box-shadow: 0 12px 28px -4px rgba(49, 94, 70, 0.40), 0 4px 10px -2px rgba(25, 39, 32, 0.18);
+    }
+
+    .aero-pill-active {
+      background-color: #315E46;
+      background-image: linear-gradient(180deg, #3E7558 0%, #315E46 48%, #214331 50%, #2B533D 100%);
+      box-shadow: 0 3px 10px -2px rgba(49, 94, 70, 0.28);
+    }
+
+    .aero-pill-tangerine {
+      background-color: #A84B24;
+      background-image: linear-gradient(180deg, #AD4E25 0%, #9A421D 48%, #7A3214 50%, #8E3B19 100%);
+      box-shadow: 0 3px 10px -2px rgba(168, 75, 36, 0.30);
+    }
+
+    .aero-pill-blueberry {
+      background-color: #2B6878;
+      background-image: linear-gradient(180deg, #2E6D7D 0%, #265D6B 48%, #1B4652 50%, #225360 100%);
+      box-shadow: 0 3px 10px -2px rgba(43, 104, 120, 0.30);
+    }
+
+    .aero-pill-amber {
+      background-color: #E5B65D;
+      background-image: linear-gradient(180deg, #F6D889 0%, #E5B65D 48%, #D19B3E 50%, #DFAD4F 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 10px -2px rgba(154, 104, 24, 0.24);
+    }
+
+    .aero-pill-olive {
+      background-color: #D8E9DC;
+      background-image: linear-gradient(180deg, #EEF5E2 0%, #D8E9DC 50%, #C5D9A6 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 3px 10px -2px rgba(67, 87, 75, 0.18);
+    }
+
+    .aero-pill-idle {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 58%, #EAF1E4 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 1px 3px rgba(25, 39, 32, 0.08);
+    }
+
+    .piano-black-idle {
+      background: linear-gradient(180deg, #2D4237 0%, #192720 62%, #111B16 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 10px -2px rgba(25, 39, 32, 0.38);
+    }
+
+    /* Translucent Botanical & Sky Blue iMac G3 Acrylic Orbs */
+    .aero-sphere {
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.94) 0%, rgba(216, 233, 220, 0.65) 35%, rgba(131, 185, 199, 0.35) 70%, rgba(49, 94, 70, 0.20) 100%);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(49, 94, 70, 0.12), 0 8px 24px rgba(43, 104, 120, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .aero-sphere-tangerine {
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.94) 0%, rgba(229, 182, 93, 0.50) 32%, rgba(215, 127, 84, 0.30) 70%, rgba(168, 75, 36, 0.18) 100%);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(168, 75, 36, 0.12), 0 8px 24px rgba(229, 182, 93, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div class="aero-backdrop min-h-[1024px] flex flex-col relative overflow-x-clip" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Subtle iMac G3 Translucent Acrylic Orbs -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+      <div class="aero-sphere w-44 h-44 rounded-full absolute -top-10 -right-10 opacity-60"></div>
+      <div class="aero-sphere-tangerine w-20 h-20 rounded-full absolute top-28 right-12 opacity-50 hidden xl:block"></div>
+      <div class="aero-sphere w-56 h-56 rounded-full absolute -bottom-20 -left-16 opacity-50"></div>
+      <div class="aero-sphere-tangerine w-16 h-16 rounded-full absolute bottom-24 left-12 opacity-40 hidden xl:block"></div>
+    </div>
+
+    <!-- 1. Compact White Opaque Plastic Header -->
+    <header class="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-30">
+      <div class="max-w-[1240px] mx-auto px-6 md:px-8 min-h-16 py-3 md:py-0 md:h-16 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6">
+        <!-- Brand Wordmark + Subtitle -->
+        <div class="flex items-center gap-3">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true" class="shrink-0 drop-shadow-sm">
+            <defs>
+              <linearGradient id="logoGlass" x1="0" y1="0" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF"></stop>
+                <stop offset="55%" stop-color="#FAFCF6"></stop>
+                <stop offset="100%" stop-color="#D8E9DC"></stop>
+              </linearGradient>
+              <radialGradient id="logoRootOrb" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#E89A72"></stop>
+                <stop offset="45%" stop-color="#D77F54"></stop>
+                <stop offset="100%" stop-color="#A84B24"></stop>
+              </radialGradient>
+            </defs>
+            <rect x="1" y="1" width="28" height="28" rx="9" stroke="#315E46" stroke-width="1.5" fill="url(#logoGlass)"></rect>
+            <line x1="7" y1="9" x2="23" y2="9" stroke="#43574B" stroke-width="1"></line>
+            <line x1="7" y1="15" x2="23" y2="15" stroke="#43574B" stroke-width="1"></line>
+            <line x1="7" y1="21" x2="23" y2="21" stroke="#43574B" stroke-width="1"></line>
+            <circle cx="11" cy="21" r="2.8" fill="url(#logoRootOrb)"></circle>
+            <circle cx="19" cy="15" r="2.5" fill="#2B6878"></circle>
+            <circle cx="15" cy="9" r="2.5" fill="#E5B65D" stroke="#192720" stroke-width="0.6"></circle>
+          </svg>
+          <div class="flex items-baseline gap-3">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tracking-wide uppercase whitespace-nowrap">TRIAD LAB</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant uppercase whitespace-nowrap">GUITAR TRIAD TRAINER</span>
+          </div>
+        </div>
+
+        <!-- Minimal Navigation -->
+        <nav aria-label="Navegación principal" class="min-w-0">
+          <div class="flex items-center">
+            <div id="notation-menu-wrapper" class="relative">
+              <button id="btn-notation-menu" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="notation-dropdown" class="h-10 sm:h-16 inline-flex items-center gap-1.5 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none">
+                <span data-design-text-token="label-lg">Notación</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+              </button>
+
+              <div id="notation-dropdown" role="menu" aria-labelledby="btn-notation-menu" hidden class="bg-white/95 backdrop-blur-xl border border-light-outline rounded-md p-2 shadow-[0_14px_34px_-6px_rgba(43,104,120,0.25)] absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-72 z-50 flex flex-col gap-1.5">
+                <button type="button" role="menuitemradio" data-notation="american" aria-checked="true" class="notation-chip aero-pill-active w-full px-3.5 py-2.5 rounded border border-light-primary text-light-on-primary flex flex-col items-start gap-0.5 transition-all duration-state-change text-left">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg font-bold">Clave americana</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm opacity-90">C · D · E · F · G · A · B</span>
+                </button>
+
+                <button type="button" role="menuitemradio" data-notation="latin" aria-checked="false" class="notation-chip aero-pill-idle w-full px-3.5 py-2.5 rounded border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-on-surface flex flex-col items-start gap-0.5 transition-all duration-state-change text-left">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg font-bold">Latina</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm opacity-85">Do · Re · Mi · Fa · Sol · La · Si</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1240px] w-full mx-auto px-6 md:px-8 py-8 flex flex-col gap-8 relative z-10">
+
+      <!-- 2. Main Introduction -->
+      <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-light-outline-variant pb-6">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">Domina las tríadas.</h1>
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Entrena el reconocimiento y la construcción de acordes en todo el diapasón.</p>
+        </div>
+      </section>
+
+      <!-- 3. Training Mode Selection -->
+      <section aria-labelledby="mode-heading" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 id="mode-heading" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant uppercase">
+            Modo de entrenamiento
+          </h2>
+          <span id="active-mode-badge" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary uppercase">
+            Activo: Modo 01
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+          <!-- MODO 01 — RECONOCIMIENTO -->
+          <div id="mode-panel-reconocimiento" role="button" tabindex="0" aria-pressed="true" data-mode="reconocimiento" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="aero-mode-active h-full border-2 border-light-secondary rounded-md backdrop-blur-md p-5 flex flex-col justify-between gap-3 cursor-pointer transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+            <div class="flex items-center justify-between gap-4">
+              <span data-design-text-token="label-sm" class="mode-title font-mono text-label-sm text-light-secondary uppercase">
+                MODO 01 — RECONOCIMIENTO
+              </span>
+              <span class="mode-dot w-3.5 h-3.5 rounded-full bg-tangerine shadow-sm shrink-0" aria-hidden="true"></span>
+            </div>
+            <p data-design-text-token="body-md" class="mode-desc font-body text-body-md text-light-on-surface text-pretty">
+              Identifica el acorde y su inversión a partir de un diagrama del diapasón.
+            </p>
+          </div>
+
+          <!-- MODO 02 — CONSTRUCCIÓN -->
+          <div id="mode-panel-construccion" role="button" tabindex="0" aria-pressed="false" data-mode="construccion" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="aero-glass h-full border border-light-outline-variant rounded-md backdrop-blur-md p-5 flex flex-col justify-between gap-3 cursor-pointer transition-all duration-state-change ease-state-change hover:border-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+            <div class="flex items-center justify-between gap-4">
+              <span data-design-text-token="label-sm" class="mode-title font-mono text-label-sm text-light-on-surface-variant uppercase">
+                MODO 02 — CONSTRUCCIÓN
+              </span>
+              <span class="mode-dot w-3.5 h-3.5 rounded-full border border-light-outline shrink-0" aria-hidden="true"></span>
+            </div>
+            <p data-design-text-token="body-md" class="mode-desc font-body text-body-md text-light-on-surface-variant text-pretty">
+              Identifica el acorde a partir de su especie, inversión y cuerda.
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary CTA inside Modo de entrenamiento -->
+        <div class="flex flex-col items-center justify-center gap-3 pt-3 pb-1">
+          <div class="aero-glass p-1.5 rounded-full border border-white/95 shadow-[0_14px_34px_-6px_rgba(49,94,70,0.28)] backdrop-blur-md w-full sm:w-auto inline-flex justify-center">
+            <a id="btn-start-training" href="../triad-lab-mode-2/TriadLabReconocimiento.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="aero-gel-hero w-full sm:w-auto min-w-[280px] sm:min-w-[380px] inline-flex items-center justify-center gap-3 text-light-on-primary border border-light-primary px-6 sm:px-12 py-4 rounded-full font-body text-title-md font-bold transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[24px] shrink-0" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="title-md" class="whitespace-nowrap">Comenzar entrenamiento</span>
+            </a>
+          </div>
+
+          <div id="launch-status" hidden class="bg-light-secondary-container/85 border border-light-outline rounded px-4 py-2.5 flex items-center justify-between gap-3">
+            <span id="launch-status-text" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-secondary-container">
+              Iniciando Modo 01 — Reconocimiento...
+            </span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-secondary-container uppercase">
+              Listo
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Exercise Configuration -->
+      <section aria-labelledby="config-heading" class="flex flex-col gap-5">
+        <div class="flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <h2 id="config-heading" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant uppercase">
+              Configuración del ejercicio
+            </h2>
+            <button id="btn-reset-config" type="button" class="font-mono text-label-sm text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change uppercase">
+              <span data-design-text-token="label-sm">Restablecer selección</span>
+            </button>
+          </div>
+
+          <!-- Parameter 1: Chord Qualities (Especie) -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="aero-glass backdrop-blur-md border border-white/90 rounded-md p-5 flex flex-col gap-3">
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Especie</h3>
+              <span id="quality-formula-badge" data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+                1 · 3 · 5
+              </span>
+            </header>
+            <div id="quality-group" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" role="group" aria-label="Especie de acorde">
+              <button type="button" data-quality="Mayor" data-formula="1 · 3 · 5" aria-pressed="true" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="param-chip aero-pill-amber px-3 py-2 rounded-full text-light-on-surface border border-light-outline font-body text-label-lg transition-all duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Mayor</span>
+              </button>
+              <button type="button" data-quality="Menor" data-formula="1 · b3 · 5" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="param-chip aero-pill-idle px-3 py-2 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg hover:border-light-outline hover:text-light-on-surface transition-all duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Menor</span>
+              </button>
+              <button type="button" data-quality="Sus4" data-formula="1 · 4 · 5" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="param-chip aero-pill-idle px-3 py-2 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg hover:border-light-outline hover:text-light-on-surface transition-all duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Sus4</span>
+              </button>
+              <button type="button" data-quality="Disminuido" data-formula="1 · b3 · b5" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="param-chip aero-pill-idle px-3 py-2 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg hover:border-light-outline hover:text-light-on-surface transition-all duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Disminuido</span>
+              </button>
+              <button type="button" data-quality="Aumentado" data-formula="1 · 3 · #5" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="param-chip aero-pill-idle px-3 py-2 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg hover:border-light-outline hover:text-light-on-surface transition-all duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Aumentado</span>
+              </button>
+              <button type="button" data-quality="Todos" data-formula="Todas las especies" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="param-chip aero-pill-idle px-3 py-2 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg hover:border-light-outline hover:text-light-on-surface transition-all duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Todos</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Tónica</h3>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-tangerine uppercase truncate">
+                12 notas · Enarmonía
+              </span>
+            </header>
+            <div id="root-group" class="flex flex-col gap-3" role="group" aria-label="Notas tónicas cromáticas en teclado de piano">
+              <div class="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-2.5 sm:p-3">
+                <div class="relative w-full h-32 sm:h-36 select-none">
+                  <!-- White Keys (7 natural notes) -->
+                  <div class="grid grid-cols-7 gap-1 sm:gap-1.5 h-full">
+                    <button type="button" data-pc="0" data-label="C" data-key-type="white" aria-pressed="true" class="root-chip aero-pill-tangerine h-full pb-2.5 rounded-t-sm rounded-b text-light-on-tertiary border border-tangerine font-mono text-title-md sm:text-headline-md font-semibold tabular-nums flex flex-col items-center justify-end transition-all duration-state-change">
+                      <span data-design-text-token="title-md">C</span>
+                    </button>
+                    <button type="button" data-pc="2" data-label="D" data-key-type="white" aria-pressed="false" class="root-chip aero-pill-idle h-full pb-2.5 rounded-t-sm rounded-b text-light-on-surface-variant border border-light-outline-variant font-mono text-title-md sm:text-headline-md font-semibold tabular-nums flex flex-col items-center justify-end hover:border-tangerine hover:text-light-on-surface transition-all duration-state-change">
+                      <span data-design-text-token="title-md">D</span>
+                    </button>
+                    <button type="button" data-pc="4" data-label="E" data-key-type="white" aria-pressed="false" class="root-chip aero-pill-idle h-full pb-2.5 rounded-t-sm rounded-b text-light-on-surface-variant border border-light-outline-variant font-mono text-title-md sm:text-headline-md font-semibold tabular-nums flex flex-col items-center justify-end hover:border-tangerine hover:text-light-on-surface transition-all duration-state-change">
+                      <span data-design-text-token="title-md">E</span>
+                    </button>
+                    <button type="button" data-pc="5" data-label="F" data-key-type="white" aria-pressed="false" class="root-chip aero-pill-idle h-full pb-2.5 rounded-t-sm rounded-b text-light-on-surface-variant border border-light-outline-variant font-mono text-title-md sm:text-headline-md font-semibold tabular-nums flex flex-col items-center justify-end hover:border-tangerine hover:text-light-on-surface transition-all duration-state-change">
+                      <span data-design-text-token="title-md">F</span>
+                    </button>
+                    <button type="button" data-pc="7" data-label="G" data-key-type="white" aria-pressed="false" class="root-chip aero-pill-idle h-full pb-2.5 rounded-t-sm rounded-b text-light-on-surface-variant border border-light-outline-variant font-mono text-title-md sm:text-headline-md font-semibold tabular-nums flex flex-col items-center justify-end hover:border-tangerine hover:text-light-on-surface transition-all duration-state-change">
+                      <span data-design-text-token="title-md">G</span>
+                    </button>
+                    <button type="button" data-pc="9" data-label="A" data-key-type="white" aria-pressed="false" class="root-chip aero-pill-idle h-full pb-2.5 rounded-t-sm rounded-b text-light-on-surface-variant border border-light-outline-variant font-mono text-title-md sm:text-headline-md font-semibold tabular-nums flex flex-col items-center justify-end hover:border-tangerine hover:text-light-on-surface transition-all duration-state-change">
+                      <span data-design-text-token="title-md">A</span>
+                    </button>
+                    <button type="button" data-pc="11" data-label="B" data-key-type="white" aria-pressed="false" class="root-chip aero-pill-idle h-full pb-2.5 rounded-t-sm rounded-b text-light-on-surface-variant border border-light-outline-variant font-mono text-title-md sm:text-headline-md font-semibold tabular-nums flex flex-col items-center justify-end hover:border-tangerine hover:text-light-on-surface transition-all duration-state-change">
+                      <span data-design-text-token="title-md">B</span>
+                    </button>
+                  </div>
+
+                  <!-- Black Keys (5 sharps/flats) -->
+                  <button type="button" data-pc="1" data-label="C# / Db" data-key-type="black" aria-pressed="false" style="left: 14.2857%;" class="root-chip piano-black-idle absolute top-0 -translate-x-1/2 z-10 w-[10.5%] sm:w-[9%] h-20 sm:h-24 pb-2 rounded-t-sm rounded-b text-light-on-primary border border-light-on-surface font-mono text-label-sm sm:text-mono-md font-semibold tabular-nums flex flex-col items-center justify-end gap-1 hover:border-tangerine transition-all duration-state-change">
+                    <span data-design-text-token="mono-md" class="leading-tight">C#</span>
+                    <span data-design-text-token="mono-md" class="leading-tight opacity-85">Db</span>
+                  </button>
+                  <button type="button" data-pc="3" data-label="D# / Eb" data-key-type="black" aria-pressed="false" style="left: 28.5714%;" class="root-chip piano-black-idle absolute top-0 -translate-x-1/2 z-10 w-[10.5%] sm:w-[9%] h-20 sm:h-24 pb-2 rounded-t-sm rounded-b text-light-on-primary border border-light-on-surface font-mono text-label-sm sm:text-mono-md font-semibold tabular-nums flex flex-col items-center justify-end gap-1 hover:border-tangerine transition-all duration-state-change">
+                    <span data-design-text-token="mono-md" class="leading-tight">D#</span>
+                    <span data-design-text-token="mono-md" class="leading-tight opacity-85">Eb</span>
+                  </button>
+                  <button type="button" data-pc="6" data-label="F# / Gb" data-key-type="black" aria-pressed="false" style="left: 57.1429%;" class="root-chip piano-black-idle absolute top-0 -translate-x-1/2 z-10 w-[10.5%] sm:w-[9%] h-20 sm:h-24 pb-2 rounded-t-sm rounded-b text-light-on-primary border border-light-on-surface font-mono text-label-sm sm:text-mono-md font-semibold tabular-nums flex flex-col items-center justify-end gap-1 hover:border-tangerine transition-all duration-state-change">
+                    <span data-design-text-token="mono-md" class="leading-tight">F#</span>
+                    <span data-design-text-token="mono-md" class="leading-tight opacity-85">Gb</span>
+                  </button>
+                  <button type="button" data-pc="8" data-label="G# / Ab" data-key-type="black" aria-pressed="false" style="left: 71.4286%;" class="root-chip piano-black-idle absolute top-0 -translate-x-1/2 z-10 w-[10.5%] sm:w-[9%] h-20 sm:h-24 pb-2 rounded-t-sm rounded-b text-light-on-primary border border-light-on-surface font-mono text-label-sm sm:text-mono-md font-semibold tabular-nums flex flex-col items-center justify-end gap-1 hover:border-tangerine transition-all duration-state-change">
+                    <span data-design-text-token="mono-md" class="leading-tight">G#</span>
+                    <span data-design-text-token="mono-md" class="leading-tight opacity-85">Ab</span>
+                  </button>
+                  <button type="button" data-pc="10" data-label="A# / Bb" data-key-type="black" aria-pressed="false" style="left: 85.7143%;" class="root-chip piano-black-idle absolute top-0 -translate-x-1/2 z-10 w-[10.5%] sm:w-[9%] h-20 sm:h-24 pb-2 rounded-t-sm rounded-b text-light-on-primary border border-light-on-surface font-mono text-label-sm sm:text-mono-md font-semibold tabular-nums flex flex-col items-center justify-end gap-1 hover:border-tangerine transition-all duration-state-change">
+                    <span data-design-text-token="mono-md" class="leading-tight">A#</span>
+                    <span data-design-text-token="mono-md" class="leading-tight opacity-85">Bb</span>
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" data-pc="all" data-label="Todos" aria-pressed="false" class="root-chip aero-pill-idle w-full h-10 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg flex items-center justify-center hover:border-tangerine hover:text-light-on-surface transition-all duration-state-change">
+                <span data-design-text-token="label-lg">Todos (12 notas cromáticas)</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Parameter 3 & 4: Inversions + String Sets -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Inversions -->
+            <article data-component-id="card-outlined-compact" data-component-type="card" data-component-variant="outlined" class="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <header class="flex items-center justify-between">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Inversión</h3>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant uppercase">Bajo</span>
+              </header>
+              <div id="inversion-group" class="flex flex-col gap-2" role="group" aria-label="Inversiones">
+                <button type="button" data-inversion="0" data-label="Estado fundamental" aria-pressed="true" class="inv-chip aero-pill-olive w-full px-4 py-2 rounded-full text-light-on-surface border border-light-outline font-body text-label-lg flex items-center justify-between transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">Estado fundamental</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">1 en bajo</span>
+                </button>
+                <button type="button" data-inversion="1" data-label="Primera inversión" aria-pressed="false" class="inv-chip aero-pill-idle w-full px-4 py-2 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg flex items-center justify-between hover:border-light-outline hover:text-light-on-surface transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">Primera inversión</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">3 en bajo</span>
+                </button>
+                <button type="button" data-inversion="2" data-label="Segunda inversión" aria-pressed="false" class="inv-chip aero-pill-idle w-full px-4 py-2 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg flex items-center justify-between hover:border-light-outline hover:text-light-on-surface transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">Segunda inversión</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">5 en bajo</span>
+                </button>
+                <button type="button" data-inversion="all" data-label="Todos" aria-pressed="false" class="inv-chip aero-pill-idle w-full px-4 py-2 rounded-full text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg flex items-center justify-between hover:border-light-outline hover:text-light-on-surface transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">Todos</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">1 / 3 / 5</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- String Sets -->
+            <article data-component-id="card-outlined-compact" data-component-type="card" data-component-variant="outlined" class="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <header class="flex items-center justify-between">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Juego de cuerdas</h3>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-blueberry uppercase">Set 3 notas</span>
+              </header>
+              <div id="stringset-group" class="grid grid-cols-2 gap-2" role="group" aria-label="Juegos de cuerdas">
+                <button type="button" data-stringset="6" aria-pressed="false" class="str-chip aero-pill-idle px-3 py-2.5 rounded text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg flex flex-col items-start gap-0.5 hover:border-blueberry hover:text-light-on-surface transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">6.ª cuerda</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">Cuerdas 6–5–4</span>
+                </button>
+                <button type="button" data-stringset="5" aria-pressed="false" class="str-chip aero-pill-idle px-3 py-2.5 rounded text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg flex flex-col items-start gap-0.5 hover:border-blueberry hover:text-light-on-surface transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">5.ª cuerda</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">Cuerdas 5–4–3</span>
+                </button>
+                <button type="button" data-stringset="4" aria-pressed="false" class="str-chip aero-pill-idle px-3 py-2.5 rounded text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg flex flex-col items-start gap-0.5 hover:border-blueberry hover:text-light-on-surface transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">4.ª cuerda</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">Cuerdas 4–3–2</span>
+                </button>
+                <button type="button" data-stringset="3" aria-pressed="true" class="str-chip aero-pill-blueberry px-3 py-2.5 rounded text-light-on-primary border border-blueberry font-body text-label-lg flex flex-col items-start gap-0.5 transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">3.ª cuerda</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">Cuerdas 3–2–1</span>
+                </button>
+                <button type="button" data-stringset="all" aria-pressed="false" class="str-chip aero-pill-idle col-span-2 px-3 py-2 rounded text-light-on-surface-variant border border-light-outline-variant font-body text-label-lg flex items-center justify-between hover:border-blueberry hover:text-light-on-surface transition-all duration-state-change">
+                  <span data-design-text-token="label-lg">Todos</span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">Cualquier juego</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const NOTATION_LABELS = {
+        american: [
+          ['C'], ['C#', 'Db'], ['D'], ['D#', 'Eb'], ['E'], ['F'],
+          ['F#', 'Gb'], ['G'], ['G#', 'Ab'], ['A'], ['A#', 'Bb'], ['B']
+        ],
+        latin: [
+          ['Do'], ['Do#', 'Reb'], ['Re'], ['Re#', 'Mib'], ['Mi'], ['Fa'],
+          ['Fa#', 'Solb'], ['Sol'], ['Sol#', 'Lab'], ['La'], ['La#', 'Sib'], ['Si']
+        ]
+      };
+
+      const state = {
+        mode: 'reconocimiento',
+        qualities: ['Mayor'],
+        rootPcs: [0],
+        inversions: [0],
+        stringSets: [3],
+        notation: localStorage.getItem('triadlab_notation') || 'american'
+      };
+
+      function getRootSummaryLabel() {
+        if (state.rootPcs === 'all') return 'Todas';
+        if (state.rootPcs.length === 1) {
+          const btn = document.querySelector(`.root-chip[data-pc="${state.rootPcs[0]}"]`);
+          return btn ? btn.dataset.label : String(state.rootPcs[0]);
+        }
+        return `${state.rootPcs.length} tónicas`;
+      }
+
+      function getQualitySummaryLabel() {
+        if (state.qualities === 'all') return 'Todas';
+        if (state.qualities.length === 1) return state.qualities[0];
+        return `${state.qualities.length} especies`;
+      }
+
+      function updateQualityBadge() {
+        const badge = document.getElementById('quality-formula-badge');
+        if (!badge) return;
+        if (state.qualities === 'all') {
+          badge.textContent = 'Todas las especies';
+        } else if (state.qualities.length === 1) {
+          const btn = document.querySelector(`.param-chip[data-quality="${state.qualities[0]}"]`);
+          badge.textContent = btn ? btn.dataset.formula : state.qualities[0];
+        } else {
+          badge.textContent = `${state.qualities.length} especies seleccionadas`;
+        }
+      }
+
+      function updateStartHref() {
+        const base = state.mode === 'reconocimiento'
+          ? '../triad-lab-mode-2/TriadLabReconocimiento.html'
+          : '../triad-lab-mode-1/TriadLabConstruccion.html';
+        const qParam = state.qualities === 'all' ? 'all' : state.qualities.join(',');
+        const rParam = state.rootPcs === 'all' ? 'all' : state.rootPcs.join(',');
+        const iParam = state.inversions === 'all' ? 'all' : state.inversions.join(',');
+        const sParam = state.stringSets === 'all' ? 'all' : state.stringSets.join(',');
+        const params = new URLSearchParams({
+          quality: qParam,
+          root: rParam,
+          inversion: iParam,
+          stringset: sParam
+        });
+        const btn = document.getElementById('btn-start-training');
+        if (btn) btn.setAttribute('href', `${base}?${params.toString()}`);
+        try {
+          localStorage.setItem('triadlab_config', JSON.stringify({
+            quality: qParam,
+            rootPc: rParam,
+            inversion: iParam,
+            stringSet: sParam,
+            qualities: state.qualities,
+            rootPcs: state.rootPcs,
+            inversions: state.inversions,
+            stringSets: state.stringSets
+          }));
+        } catch (e) {}
+      }
+
+      const modePanels = document.querySelectorAll('[data-mode]');
+      modePanels.forEach(panel => {
+        const activate = () => {
+          state.mode = panel.dataset.mode;
+          document.getElementById('active-mode-badge').textContent = state.mode === 'reconocimiento' ? 'Activo: Modo 01' : 'Activo: Modo 02';
+          updateStartHref();
+          modePanels.forEach(p => {
+            const isSelected = p === panel;
+            p.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            p.classList.toggle('aero-mode-active', isSelected);
+            p.classList.toggle('border-2', isSelected);
+            p.classList.toggle('border-light-secondary', isSelected);
+            p.classList.toggle('aero-glass', !isSelected);
+            p.classList.toggle('border', !isSelected);
+            p.classList.toggle('border-light-outline-variant', !isSelected);
+            const title = p.querySelector('.mode-title');
+            const desc = p.querySelector('.mode-desc');
+            const dot = p.querySelector('.mode-dot');
+            title.classList.toggle('text-light-secondary', isSelected);
+            title.classList.toggle('text-light-on-surface-variant', !isSelected);
+            desc.classList.toggle('text-light-on-surface', isSelected);
+            desc.classList.toggle('text-light-on-surface-variant', !isSelected);
+            dot.classList.toggle('bg-tangerine', isSelected);
+            dot.classList.toggle('shadow-sm', isSelected);
+            dot.classList.toggle('border', !isSelected);
+            dot.classList.toggle('border-light-outline', !isSelected);
+          });
+        };
+        panel.addEventListener('click', activate);
+        panel.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+        });
+      });
+
+      function syncChipGroup(groupSelector, selectedValues, getVal, activeClass, activeBorder, activeText) {
+        document.querySelectorAll(groupSelector).forEach(btn => {
+          const val = getVal(btn);
+          const isSelected = selectedValues === 'all' ? val === 'all' : selectedValues.includes(val);
+          const isBlackKey = btn.dataset.keyType === 'black';
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          btn.classList.toggle(activeClass, isSelected);
+          btn.classList.toggle(activeBorder, isSelected);
+          if (isBlackKey) {
+            btn.classList.toggle(activeText, isSelected);
+            btn.classList.toggle('piano-black-idle', !isSelected);
+            btn.classList.toggle('text-light-on-primary', true);
+            btn.classList.toggle('border-light-on-surface', !isSelected);
+          } else {
+            btn.classList.toggle(activeText, isSelected);
+            btn.classList.toggle('aero-pill-idle', !isSelected);
+            btn.classList.toggle('text-light-on-surface-variant', !isSelected);
+            btn.classList.toggle('border-light-outline-variant', !isSelected);
+          }
+        });
+      }
+
+      function toggleGroupValue(currentValues, clickedValue) {
+        if (clickedValue === 'all') return 'all';
+        if (currentValues === 'all') return [clickedValue];
+        if (currentValues.includes(clickedValue)) {
+          return currentValues.length === 1 ? currentValues : currentValues.filter(v => v !== clickedValue);
+        }
+        return [...currentValues, clickedValue];
+      }
+
+      document.querySelectorAll('.param-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.quality === 'Todos' ? 'all' : btn.dataset.quality;
+          state.qualities = toggleGroupValue(state.qualities, val);
+          updateQualityBadge();
+          syncChipGroup('.param-chip', state.qualities, b => b.dataset.quality === 'Todos' ? 'all' : b.dataset.quality, 'aero-pill-amber', 'border-light-outline', 'text-light-on-surface');
+          updateStartHref();
+        });
+      });
+
+      document.querySelectorAll('.root-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.pc === 'all' ? 'all' : parseInt(btn.dataset.pc, 10);
+          state.rootPcs = toggleGroupValue(state.rootPcs, val);
+          syncChipGroup('.root-chip', state.rootPcs, b => b.dataset.pc === 'all' ? 'all' : parseInt(b.dataset.pc, 10), 'aero-pill-tangerine', 'border-tangerine', 'text-light-on-tertiary');
+          updateStartHref();
+        });
+      });
+
+      document.querySelectorAll('.inv-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.inversion === 'all' ? 'all' : parseInt(btn.dataset.inversion, 10);
+          state.inversions = toggleGroupValue(state.inversions, val);
+          syncChipGroup('.inv-chip', state.inversions, b => b.dataset.inversion === 'all' ? 'all' : parseInt(b.dataset.inversion, 10), 'aero-pill-olive', 'border-light-outline', 'text-light-on-surface');
+          updateStartHref();
+        });
+      });
+
+      document.querySelectorAll('.str-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.stringset === 'all' ? 'all' : parseInt(btn.dataset.stringset, 10);
+          state.stringSets = toggleGroupValue(state.stringSets, val);
+          syncChipGroup('.str-chip', state.stringSets, b => b.dataset.stringset === 'all' ? 'all' : parseInt(b.dataset.stringset, 10), 'aero-pill-blueberry', 'border-blueberry', 'text-light-on-primary');
+          updateStartHref();
+        });
+      });
+
+      document.getElementById('btn-reset-config').addEventListener('click', () => {
+        state.qualities = ['Mayor'];
+        state.rootPcs = [0];
+        state.inversions = [0];
+        state.stringSets = [3];
+        updateQualityBadge();
+        syncChipGroup('.param-chip', state.qualities, b => b.dataset.quality === 'Todos' ? 'all' : b.dataset.quality, 'aero-pill-amber', 'border-light-outline', 'text-light-on-surface');
+        syncChipGroup('.root-chip', state.rootPcs, b => b.dataset.pc === 'all' ? 'all' : parseInt(b.dataset.pc, 10), 'aero-pill-tangerine', 'border-tangerine', 'text-light-on-tertiary');
+        syncChipGroup('.inv-chip', state.inversions, b => b.dataset.inversion === 'all' ? 'all' : parseInt(b.dataset.inversion, 10), 'aero-pill-olive', 'border-light-outline', 'text-light-on-surface');
+        syncChipGroup('.str-chip', state.stringSets, b => b.dataset.stringset === 'all' ? 'all' : parseInt(b.dataset.stringset, 10), 'aero-pill-blueberry', 'border-blueberry', 'text-light-on-primary');
+        updateStartHref();
+      });
+
+      document.getElementById('btn-start-training').addEventListener('click', () => {
+        updateStartHref();
+        const status = document.getElementById('launch-status');
+        const statusText = document.getElementById('launch-status-text');
+        const modeLabel = state.mode === 'reconocimiento' ? 'Modo 01 — Reconocimiento' : 'Modo 02 — Construcción';
+        statusText.textContent = `${modeLabel}: ${getRootSummaryLabel()} · ${getQualitySummaryLabel()}`;
+        status.hidden = false;
+      });
+
+      updateStartHref();
+
+      const btnNotationMenu = document.getElementById('btn-notation-menu');
+      const notationDropdown = document.getElementById('notation-dropdown');
+      const notationWrapper = document.getElementById('notation-menu-wrapper');
+
+      function setNotationMenuOpen(isOpen) {
+        notationDropdown.hidden = !isOpen;
+        btnNotationMenu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        btnNotationMenu.classList.toggle('text-light-primary', isOpen);
+        btnNotationMenu.classList.toggle('border-accent', isOpen);
+        btnNotationMenu.classList.toggle('text-light-on-surface-variant', !isOpen);
+        btnNotationMenu.classList.toggle('border-transparent', !isOpen);
+      }
+
+      btnNotationMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setNotationMenuOpen(notationDropdown.hidden);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!notationDropdown.hidden && !notationWrapper.contains(e.target)) {
+          setNotationMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !notationDropdown.hidden) {
+          setNotationMenuOpen(false);
+          btnNotationMenu.focus();
+        }
+      });
+
+      function applyNotation(notation) {
+        state.notation = notation === 'latin' ? 'latin' : 'american';
+        try { localStorage.setItem('triadlab_notation', state.notation); } catch (e) {}
+
+        document.querySelectorAll('.notation-chip').forEach(btn => {
+          const isSelected = btn.dataset.notation === state.notation;
+          btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          btn.classList.toggle('aero-pill-active', isSelected);
+          btn.classList.toggle('text-light-on-primary', isSelected);
+          btn.classList.toggle('border-light-primary', isSelected);
+          btn.classList.toggle('aero-pill-idle', !isSelected);
+          btn.classList.toggle('text-light-on-surface-variant', !isSelected);
+          btn.classList.toggle('border-light-outline-variant', !isSelected);
+        });
+
+        const table = NOTATION_LABELS[state.notation];
+        document.querySelectorAll('.root-chip').forEach(btn => {
+          if (btn.dataset.pc === 'all') return;
+          const pc = parseInt(btn.dataset.pc, 10);
+          const pair = table[pc];
+          const spans = btn.querySelectorAll('span');
+          if (spans[0]) spans[0].textContent = pair[0];
+          if (spans[1] && pair[1]) spans[1].textContent = pair[1];
+          btn.dataset.label = pair.length > 1 ? `${pair[0]} / ${pair[1]}` : pair[0];
+          if (state.rootPc === pc) state.rootLabel = btn.dataset.label;
+        });
+      }
+
+      document.querySelectorAll('.notation-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyNotation(btn.dataset.notation);
+          setNotationMenuOpen(false);
+        });
+      });
+
+      applyNotation(state.notation);
+    })();
+  </script>
+
+
+</body></html>

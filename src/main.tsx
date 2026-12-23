@@ -1,0 +1,18 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { AppRoutes } from './app/App';
+import { NotationProvider } from './features/settings/NotationContext';
+import './styles/global.css';
+
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+  <React.StrictMode>
+    <BrowserRouter
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+    >
+      <NotationProvider>
+        <AppRoutes />
+      </NotationProvider>
+    </BrowserRouter>
+  </React.StrictMode>,
+);

@@ -1,0 +1,133 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.fret-hit {
+  cursor: pointer;
+}
+
+.fret-hit:hover {
+  fill: rgba(131, 185, 199, 0.24);
+}
+
+/* Fretboard hit zones: no mouse focus ring (matches Stitch), visible ring for keyboard users */
+.fret-hit:focus {
+  outline: none;
+}
+
+.fret-hit:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -2px;
+}
+
+/* Botanical / Organic Aero — Apple iMac G3 meets Frutiger Aero */
+.aero-backdrop {
+  background:
+    radial-gradient(ellipse 65% 45% at 8% 0%, rgba(183, 201, 108, 0.24) 0%, rgba(250, 252, 246, 0) 65%),
+    radial-gradient(ellipse 50% 40% at 95% 8%, rgba(131, 185, 199, 0.28) 0%, rgba(250, 252, 246, 0) 60%),
+    radial-gradient(ellipse 60% 45% at 85% 98%, rgba(229, 182, 93, 0.18) 0%, rgba(250, 252, 246, 0) 65%),
+    linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 50%, #F1F6EC 100%);
+}
+
+/* White Glossy Plastic Header */
+.aero-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 252, 246, 0.88) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 18px -4px rgba(25, 39, 32, 0.08);
+}
+
+/* Porcelain White Plastic Shell with Specular Rim */
+.aero-glass {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 62%, #EEF4EA 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -2px 5px rgba(49, 94, 70, 0.04), 0 10px 26px -10px rgba(25, 39, 32, 0.11);
+}
+
+/* Translucent Sky Blue & Sage Botanical Acrylic Shell */
+.aero-mode-active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(228, 242, 245, 0.88) 52%, rgba(216, 233, 220, 0.80) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.98), inset 0 -6px 14px rgba(43, 104, 120, 0.10), 0 12px 28px -8px rgba(43, 104, 120, 0.22);
+}
+
+/* Glossy Gel Controls: Forest Green, Terracotta, Sky Blue & Porcelain White */
+.aero-gel-primary {
+  background-color: #315E46;
+  background-image: linear-gradient(180deg, #3E7558 0%, #315E46 48%, #214331 50%, #2B533D 100%);
+  box-shadow: 0 5px 16px -2px rgba(49, 94, 70, 0.34);
+}
+
+.aero-gel-hero {
+  background-color: #315E46;
+  background-image: linear-gradient(180deg, #447E5F 0%, #315E46 48%, #1E3D2D 50%, #2C563F 100%);
+  box-shadow: 0 12px 28px -4px rgba(49, 94, 70, 0.40), 0 4px 10px -2px rgba(25, 39, 32, 0.18);
+}
+
+.aero-pill-active {
+  background-color: #315E46;
+  background-image: linear-gradient(180deg, #3E7558 0%, #315E46 48%, #214331 50%, #2B533D 100%);
+  box-shadow: 0 3px 10px -2px rgba(49, 94, 70, 0.28);
+}
+
+.aero-pill-tangerine {
+  background-color: #A84B24;
+  background-image: linear-gradient(180deg, #AD4E25 0%, #9A421D 48%, #7A3214 50%, #8E3B19 100%);
+  box-shadow: 0 3px 10px -2px rgba(168, 75, 36, 0.30);
+}
+
+.aero-pill-blueberry {
+  background-color: #2B6878;
+  background-image: linear-gradient(180deg, #2E6D7D 0%, #265D6B 48%, #1B4652 50%, #225360 100%);
+  box-shadow: 0 3px 10px -2px rgba(43, 104, 120, 0.30);
+}
+
+.aero-pill-amber {
+  background-color: #E5B65D;
+  background-image: linear-gradient(180deg, #F6D889 0%, #E5B65D 48%, #D19B3E 50%, #DFAD4F 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 10px -2px rgba(154, 104, 24, 0.24);
+}
+
+.aero-pill-olive {
+  background-color: #D8E9DC;
+  background-image: linear-gradient(180deg, #EEF5E2 0%, #D8E9DC 50%, #C5D9A6 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 3px 10px -2px rgba(67, 87, 75, 0.18);
+}
+
+.aero-pill-idle {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFCF6 58%, #EAF1E4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 1px 3px rgba(25, 39, 32, 0.08);
+}
+
+.piano-black-idle {
+  background: linear-gradient(180deg, #2D4237 0%, #192720 62%, #111B16 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 10px -2px rgba(25, 39, 32, 0.38);
+}
+
+/* Translucent Botanical & Sky Blue iMac G3 Acrylic Orbs */
+.aero-sphere {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.94) 0%, rgba(216, 233, 220, 0.65) 35%, rgba(131, 185, 199, 0.35) 70%, rgba(49, 94, 70, 0.20) 100%);
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(49, 94, 70, 0.12), 0 8px 24px rgba(43, 104, 120, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.aero-sphere-tangerine {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.94) 0%, rgba(229, 182, 93, 0.50) 32%, rgba(215, 127, 84, 0.30) 70%, rgba(168, 75, 36, 0.18) 100%);
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(168, 75, 36, 0.12), 0 8px 24px rgba(229, 182, 93, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+@tailwind utilities;

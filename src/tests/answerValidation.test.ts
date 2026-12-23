@@ -1,0 +1,196 @@
+import { describe, expect, it } from 'vitest';
+import {
+  validateChordAnswer,
+  validateConstructionAnswer,
+  validateRecognitionAnswer,
+  validateTriadNoteNames,
+} from '../engine/answerValidation';
+import type { PlacedFrets } from '../types/music';
+
+describe('recognition answer validation', () => {
+  const exercise = { rootPc: 7, quality: 'Mayor' as const, inversion: 1 as const };
+
+  it('accepts a fully correct answer', () => {
+    expect(
+      validateRecognitionAnswer(exercise, { rootPc: 7, quality: 'Mayor', inversion: 1 }),
+    ).toEqual({
+      correct: true,
+      rootCorrect: true,
+      qualityCorrect: true,
+      chordCorrect: true,
+      inversionCorrect: true,
+    });
+  });
+
+  it('distinguishes a correct chord with an incorrect inversion', () => {
+    const result = validateRecognitionAnswer(exercise, {
+      rootPc: 7,
+      quality: 'Mayor',
+      inversion: 0,
+    });
+    expect(result).toEqual({
+      correct: false,
+      rootCorrect: true,
+      qualityCorrect: true,
+      chordCorrect: true,
+      inversionCorrect: false,
+    });
+  });
+
+  it('rejects an incorrect chord (root, quality or both)', () => {
+    expect(
+      validateRecognitionAnswer(exercise, { rootPc: 0, quality: 'Mayor', inversion: 1 }),
+    ).toMatchObject({ correct: false, rootCorrect: false, chordCorrect: false });
+    expect(
+      validateRecognitionAnswer(exercise, { rootPc: 7, quality: 'Menor', inversion: 1 }),
+    ).toMatchObject({ correct: false, qualityCorrect: false, chordCorrect: false });
+    expect(
+      validateRecognitionAnswer(exercise, { rootPc: 0, quality: 'Sus4', inversion: 2 }),
+    ).toMatchObject({ correct: false, chordCorrect: false, inversionCorrect: false });
+  });
+
+  it('treats enharmonic roots as equal pitch classes', () => {
+    expect(
+      validateRecognitionAnswer(
+        { rootPc: 1, quality: 'Mayor', inversion: 0 },
+        { rootPc: 13, quality: 'Mayor', inversion: 0 },
+      ).correct,
+    ).toBe(true);
+    expect(
+      validateRecognitionAnswer(
+        { rootPc: 1, quality: 'Mayor', inversion: 0 },
+        { rootPc: -11, quality: 'Mayor', inversion: 0 },
+      ).correct,
+    ).toBe(true);
+  });
+});
+
+describe('construction answer validation', () => {
+  const gMinorFirstInversion = {
+    rootPc: 7,
+    quality: 'Menor' as const,
+    inversion: 1 as const,
+    stringSet: 4 as const,
+  };
+
+  it('accepts the correct placement', () => {
+    // Strings 4, 3, 2: frets 8 (Bb), 7 (D), 8 (G)
+    const result = validateConstructionAnswer(gMinorFirstInversion, { 4: 8, 3: 7, 2: 8 });
+    expect(result).toEqual({
+      complete: true,
+      correct: true,
+      chordCorrect: true,
+      inversionCorrect: true,
+      detectedInversion: 1,
+      expectedPcs: [10, 2, 7],
+      actualPcs: [10, 2, 7],
+    });
+  });
+
+  it('accepts alternative valid octave placements (e.g. open vs fret 12)', () => {
+    // C major first inversion on strings 4–3–2: E(2), G(open or fret 12), C(1)
+    const exercise = {
+      rootPc: 0,
+      quality: 'Mayor' as const,
+      inversion: 1 as const,
+      stringSet: 4 as const,
+    };
+    const standard: PlacedFrets = { 4: 2, 3: 0, 2: 1 };
+    const octaveUp: PlacedFrets = { 4: 2, 3: 12, 2: 1 };
+
+    expect(validateConstructionAnswer(exercise, standard).correct).toBe(true);
+    expect(validateConstructionAnswer(exercise, octaveUp).correct).toBe(true);
+  });
+
+  it('detects a correct chord with the wrong inversion using actual pitches', () => {
+    // G minor root position (G, Bb, D) placed where first inversion was requested
+    const result = validateConstructionAnswer(gMinorFirstInversion, { 4: 5, 3: 3, 2: 3 });
+    expect(result.complete).toBe(true);
+    expect(result.chordCorrect).toBe(true);
+    expect(result.detectedInversion).toBe(0);
+    expect(result.inversionCorrect).toBe(false);
+    expect(result.correct).toBe(false);
+  });
+
+  it('rejects incorrect notes and incomplete placements', () => {
+    const wrongNotes = validateConstructionAnswer(gMinorFirstInversion, { 4: 1, 3: 1, 2: 1 });
+    expect(wrongNotes).toMatchObject({
+      complete: true,
+      correct: false,
+      chordCorrect: false,
+      inversionCorrect: false,
+      detectedInversion: null,
+    });
+
+    const incomplete = validateConstructionAnswer(gMinorFirstInversion, { 4: 8 });
+    expect(incomplete).toMatchObject({ complete: false, correct: false, actualPcs: [] });
+
+    const outOfRange = validateConstructionAnswer(gMinorFirstInversion, { 4: 13, 3: 7, 2: 8 });
+    expect(outOfRange.complete).toBe(false);
+
+    const negativeFret = validateConstructionAnswer(gMinorFirstInversion, { 4: 8, 3: 7, 2: -1 });
+    expect(negativeFret.complete).toBe(false);
+  });
+
+  it('rejects a duplicated note even when it belongs to the triad', () => {
+    // Stra 4 fret 8 = Bb, string 3 fret 3 = Bb too, string 2 fret 8 = G → missing D
+    const duplicated = validateConstructionAnswer(gMinorFirstInversion, { 4: 8, 3: 3, 2: 8 });
+    expect(duplicated.complete).toBe(true);
+    expect(duplicated.chordCorrect).toBe(false);
+    expect(duplicated.correct).toBe(false);
+  });
+});
+
+describe('note-name validation', () => {
+  it('accepts the three chord notes in any order', () => {
+    expect(validateTriadNoteNames(7, 'Mayor', ['D', 'G', 'B']).correct).toBe(true);
+    expect(validateTriadNoteNames(7, 'Mayor', ['B', 'G', 'D']).correct).toBe(true);
+    expect(validateTriadNoteNames(7, 'Mayor', ['G', 'B', 'D']).correct).toBe(true);
+  });
+
+  it('accepts enharmonic equivalents and Latin notation', () => {
+    expect(validateTriadNoteNames(1, 'Mayor', ['Db', 'F', 'Ab']).correct).toBe(true);
+    expect(validateTriadNoteNames(1, 'Mayor', ['C#', 'E#', 'G#']).correct).toBe(true);
+    expect(validateTriadNoteNames(7, 'Menor', ['Sol', 'Sib', 'Re']).correct).toBe(true);
+    expect(validateTriadNoteNames(7, 'Menor', ['Bb', 'D', 'G']).correct).toBe(true);
+  });
+
+  it('reports missing and extra notes', () => {
+    const missing = validateTriadNoteNames(7, 'Mayor', ['G', 'B', 'C']);
+    expect(missing.correct).toBe(false);
+    expect(missing.missingPcs).toEqual([2]);
+    expect(missing.extraPcs).toEqual([0]);
+
+    const duplicates = validateTriadNoteNames(7, 'Mayor', ['G', 'G', 'B']);
+    expect(duplicates.correct).toBe(false);
+    expect(duplicates.missingPcs).toEqual([2]);
+
+    const invalid = validateTriadNoteNames(7, 'Mayor', ['G', 'B', 'H']);
+    expect(invalid.correct).toBe(false);
+    expect(invalid.missingPcs).toEqual([2]);
+  });
+
+  it('validates a complete chord answer (root, quality, inversion and notes)', () => {
+    const result = validateChordAnswer(
+      { rootPc: 7, quality: 'Menor', inversion: 1 },
+      { rootPc: 7, quality: 'Menor', inversion: 1, notes: ['D', 'G', 'Bb'] },
+    );
+    expect(result).toMatchObject({
+      chordCorrect: true,
+      inversionCorrect: true,
+      notesCorrect: true,
+      correct: true,
+    });
+
+    const wrongInversion = validateChordAnswer(
+      { rootPc: 7, quality: 'Menor', inversion: 1 },
+      { rootPc: 7, quality: 'Menor', inversion: 0, notes: ['G', 'Bb', 'D'] },
+    );
+    expect(wrongInversion).toMatchObject({
+      chordCorrect: true,
+      inversionCorrect: false,
+      notesCorrect: true,
+      correct: false,
+    });
+  });
+});

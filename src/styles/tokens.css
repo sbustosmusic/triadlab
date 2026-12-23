@@ -1,0 +1,80 @@
+/*
+ * TRIAD LAB — Design tokens
+ * Extracted from the supplied Google Stitch design ("Botanical / Organic Aero").
+ * Values are the originals from the Stitch Tailwind configuration and design system.
+ */
+:root {
+  /* Palette */
+  --color-porcelain: #FAFCF6;
+  --color-white: #FFFFFF;
+  --color-ink: #192720;
+  --color-forest: #315E46;
+  --color-leaf: #78A66A;
+  --color-olive: #B7C96C;
+  --color-amber: #E5B65D;
+  --color-terracotta: #D77F54;
+  --color-sky: #83B9C7;
+  --color-sage: #D8E9DC;
+
+  /* Semantic colors (Stitch light scheme) */
+  --color-primary: #315E46;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #3E7558;
+  --color-secondary: #2B6878;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #E4F2F5;
+  --color-on-secondary-container: #1A4754;
+  --color-tertiary: #A84B24;
+  --color-on-tertiary: #FFFFFF;
+  --color-error: #B91C1C;
+  --color-on-error: #FFFFFF;
+  --color-background: #FAFCF6;
+  --color-on-background: #192720;
+  --color-surface: #FFFFFF;
+  --color-surface-dim: #EEF4EA;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #FAFCF6;
+  --color-surface-container: #F1F6EC;
+  --color-surface-container-high: #E4EDE0;
+  --color-surface-container-highest: #D8E9DC;
+  --color-on-surface: #192720;
+  --color-on-surface-variant: #43574B;
+  --color-outline: #7A9484;
+  --color-outline-variant: #C9DACD;
+
+  /* Typography */
+  --font-primary: "Space Grotesk", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+  --text-display-lg: 42px;
+  --text-display-lg-mobile: 30px;
+  --text-headline-lg: 26px;
+  --text-headline-md: 19px;
+  --text-title-md: 15px;
+  --text-body-md: 14px;
+  --text-body-sm: 13px;
+  --text-label-lg: 14px;
+  --text-label-sm: 12px;
+  --text-mono-md: 13px;
+  --text-mono-lg: 16px;
+
+  /* Spacing */
+  --space-gutter-xs: 4px;
+  --space-gutter-sm: 8px;
+  --space-gutter-md: 16px;
+  --space-gutter-lg: 24px;
+  --space-gutter-xl: 32px;
+  --space-section: 40px;
+  --space-page-margin: 32px;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-default: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --motion-state-change: 100ms ease-out;
+  --motion-surface-enter: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-surface-exit: 120ms cubic-bezier(0.3, 0, 1, 1);
+}
