@@ -132,6 +132,30 @@ export function ConstructionPage() {
     );
   };
 
+  const showSolutionOnBoard = () => {
+    const solution = exercise.voicing;
+    const frettedSolution = solution.frets.filter((fret) => fret > 0);
+    const currentWindowEnd = windowStart + VISIBLE_FRETS - 1;
+    const solutionVisible = frettedSolution.every(
+      (fret) => fret >= windowStart && fret <= currentWindowEnd,
+    );
+
+    if (frettedSolution.length > 0 && !solutionVisible) {
+      const minFret = Math.min(...frettedSolution);
+      const maxFret = Math.max(...frettedSolution);
+      let nextStart = Math.min(
+        MAX_WINDOW_START,
+        Math.max(MIN_WINDOW_START, minFret - 1),
+      );
+      if (maxFret > nextStart + VISIBLE_FRETS - 1) {
+        nextStart = Math.min(MAX_WINDOW_START, maxFret - VISIBLE_FRETS + 1);
+      }
+      setWindowStart(nextStart);
+    }
+
+    setShowSolution(true);
+  };
+
   const handleCheck = () => {
     if (answeredCurrent) return;
 
@@ -159,18 +183,21 @@ export function ConstructionPage() {
         message: `¡Correcto! ${rootDisplay} ${exercise.quality} (${targetInversion}).`,
         notes: expectedNames,
       });
-    } else if (result.chordCorrect && !result.inversionCorrect) {
-      setFeedback({
-        tone: 'incorrect',
-        message: `Notas correctas, pero la inversión no es la solicitada (${inversionCipher}).`,
-        notes: `Esperado: ${expectedNames}`,
-      });
     } else {
-      setFeedback({
-        tone: 'incorrect',
-        message: `Posición incorrecta para ${rootDisplay} ${exercise.quality} (${inversionCipher}).`,
-        notes: `Esperado: ${expectedNames}`,
-      });
+      showSolutionOnBoard();
+      if (result.chordCorrect && !result.inversionCorrect) {
+        setFeedback({
+          tone: 'incorrect',
+          message: `Notas correctas, pero la inversión no es la solicitada (${inversionCipher}).`,
+          notes: `Esperado: ${expectedNames}`,
+        });
+      } else {
+        setFeedback({
+          tone: 'incorrect',
+          message: `Posición incorrecta para ${rootDisplay} ${exercise.quality} (${inversionCipher}).`,
+          notes: `Esperado: ${expectedNames}`,
+        });
+      }
     }
   };
 
@@ -182,26 +209,7 @@ export function ConstructionPage() {
     }
 
     const solution = exercise.voicing;
-    const frettedSolution = solution.frets.filter((fret) => fret > 0);
-    const currentWindowEnd = windowStart + VISIBLE_FRETS - 1;
-    const solutionVisible = frettedSolution.every(
-      (fret) => fret >= windowStart && fret <= currentWindowEnd,
-    );
-
-    if (frettedSolution.length > 0 && !solutionVisible) {
-      const minFret = Math.min(...frettedSolution);
-      const maxFret = Math.max(...frettedSolution);
-      let nextStart = Math.min(
-        MAX_WINDOW_START,
-        Math.max(MIN_WINDOW_START, minFret - 1),
-      );
-      if (maxFret > nextStart + VISIBLE_FRETS - 1) {
-        nextStart = Math.min(MAX_WINDOW_START, maxFret - VISIBLE_FRETS + 1);
-      }
-      setWindowStart(nextStart);
-    }
-
-    setShowSolution(true);
+    showSolutionOnBoard();
     const noteNames = solution.notes.map((note) => nameForPc(note.pc)).join(' – ');
     const frets = solution.frets.join(' - ');
 
