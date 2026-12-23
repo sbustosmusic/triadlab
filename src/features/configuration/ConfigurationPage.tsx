@@ -342,9 +342,6 @@ export function ConfigurationPage() {
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
                 <h3 className="font-title text-title-md text-light-on-surface">Fundamental</h3>
-                <span className="font-mono text-label-sm text-tangerine uppercase truncate">
-                  12 notas · Enarmonía
-                </span>
               </header>
 
               <div
@@ -388,9 +385,6 @@ export function ConfigurationPage() {
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
                   <h3 className="font-title text-title-md text-light-on-surface">Inversión</h3>
-                  <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
-                    Bajo
-                  </span>
                 </header>
                 <div
                   id="inversion-group"
@@ -425,9 +419,6 @@ export function ConfigurationPage() {
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
                   <h3 className="font-title text-title-md text-light-on-surface">Grupo de cuerdas</h3>
-                  <span className="font-mono text-label-sm text-blueberry uppercase">
-                    Set 3 notas
-                  </span>
                 </header>
                 <div
                   id="stringset-group"
@@ -478,9 +469,6 @@ export function ConfigurationPage() {
             <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
                 <h3 className="font-title text-title-md text-light-on-surface">Sistema de notación</h3>
-                <span className="font-mono text-label-sm text-light-primary uppercase">
-                  Nombres de notas
-                </span>
               </header>
               <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3">
                 <NotationMenu variant="card" />

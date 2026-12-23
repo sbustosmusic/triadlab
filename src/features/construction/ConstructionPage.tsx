@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { TrainingHeader } from '../../components/layout/TrainingHeader';
+import { scrollToTopInstant } from '../../components/navigation/ScrollToTop';
 import { BuilderFretboard } from '../../components/fretboard/BuilderFretboard';
 import { FeedbackBanner } from '../../components/feedback/FeedbackBanner';
 import { SessionModal } from '../../components/feedback/SessionModal';
@@ -213,6 +214,7 @@ export function ConstructionPage() {
     setShowSolution(false);
     setAnsweredCurrent(false);
     setFeedback(null);
+    scrollToTopInstant();
   };
 
   return (
