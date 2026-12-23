@@ -413,7 +413,7 @@ export function ConstructionPage() {
                   className="w-3.5 h-3.5 rounded-full bg-tangerine inline-block shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-mono text-label-sm">Tónica (1)</span>
+                <span className="font-mono text-label-sm">Fundamental (1)</span>
               </div>
               <div className="flex items-center gap-2">
                 <span

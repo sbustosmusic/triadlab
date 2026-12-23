@@ -126,7 +126,7 @@ export function ConfigurationPage() {
         ? 'Todas'
         : config.rootPcs.length === 1
           ? getDualNoteName(config.rootPcs[0], notation)
-          : `${config.rootPcs.length} tónicas`;
+          : `${config.rootPcs.length} fundamentales`;
     const qualitySummary =
       config.qualities === 'all'
         ? 'Todas'
@@ -337,7 +337,7 @@ export function ConfigurationPage() {
             {/* Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-title-md text-light-on-surface">Tónica</h3>
+                <h3 className="font-title text-title-md text-light-on-surface">Fundamental</h3>
                 <span className="font-mono text-label-sm text-tangerine uppercase truncate">
                   12 notas · Enarmonía
                 </span>
@@ -347,7 +347,7 @@ export function ConfigurationPage() {
                 id="root-group"
                 className="flex flex-col gap-3"
                 role="group"
-                aria-label="Notas tónicas cromáticas en teclado de piano"
+                aria-label="Notas fundamentales cromáticas en teclado de piano"
               >
                 <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-2.5 sm:p-3">
                   <PianoKeyboard

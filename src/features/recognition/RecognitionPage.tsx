@@ -158,7 +158,7 @@ export function RecognitionPage() {
               </h1>
               <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
                 Observa la disposición de los dedos sobre el grupo de cuerdas activo y selecciona su
-                tónica, especie e inversión.
+                fundamental, especie e inversión.
               </p>
             </div>
 
@@ -182,7 +182,7 @@ export function RecognitionPage() {
           </div>
 
           {/* 6-String SVG Fretboard */}
-          <div className="bg-light-surface-bright/95 border border-light-outline-variant rounded p-2.5 sm:p-4 shadow-inner">
+          <div className="-mx-4 sm:mx-0 bg-light-surface-bright/95 border border-light-outline-variant rounded p-1.5 sm:p-4 shadow-inner">
             <RecognitionFretboard
               voicing={exercise.voicing}
               stringSet={exercise.stringSet}
@@ -201,21 +201,21 @@ export function RecognitionPage() {
                   className="w-3.5 h-3.5 rounded-full bg-tangerine inline-block shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-mono text-label-sm">Tónica (1)</span>
+                <span className="font-mono text-label-sm">1a</span>
               </div>
               <div className="flex items-center gap-2">
                 <span
                   className="w-3.5 h-3.5 rounded-full bg-blueberry inline-block shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-mono text-label-sm">3.ª / Bajo inicial</span>
+                <span className="font-mono text-label-sm">3a/4a</span>
               </div>
               <div className="flex items-center gap-2">
                 <span
                   className="w-3.5 h-3.5 rounded-full bg-accent inline-block shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-mono text-label-sm">5.ª</span>
+                <span className="font-mono text-label-sm">5a</span>
               </div>
             </div>
             <span
@@ -250,13 +250,13 @@ export function RecognitionPage() {
           {/* Root Note Grid */}
           <div className="flex flex-col gap-2.5">
             <span className="font-mono text-label-sm text-tangerine uppercase">
-              1. Tónica (Nota fundamental)
+              1. Fundamental
             </span>
             <div
               id="root-group"
               className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-2.5 sm:p-3"
               role="group"
-              aria-label="Tónica"
+              aria-label="Fundamental"
             >
               <PianoKeyboard
                 notation={notation}

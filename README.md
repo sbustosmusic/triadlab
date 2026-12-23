@@ -98,7 +98,7 @@ src/
 ### Modes
 
 - **Modo 01 — Reconocimiento:** displays a fretboard diagram with hidden note
-  names (`?`). The user selects root (tónica), quality (especie) and inversion.
+  names (`?`). The user selects root (fundamental), quality (especie) and inversion.
   On check, the diagram reveals notes and the feedback distinguishes:
   correct answer; correct chord but wrong inversion; incorrect chord (with the
   correct answer shown).
@@ -111,7 +111,7 @@ src/
   automatically moves the window to show high-position solutions.
 - Both modes support `Comprobar` / `Ver solución` / `Terminar ejercicio`
   (session summary modal) / `Siguiente ejercicio`.
-- Configuration defaults to **Todos** in every parameter (especie, tónica,
+- Configuration defaults to **Todos** in every parameter (especie, fundamental,
   inversión and grupo de cuerdas). Inversion ciphers are shown as rotated
   numeric degrees (`1 · 3 · 5`, `3 · 5 · 1`, `5 · 1 · 3`; `4` appears for Sus4)
   both in configuration and in Modo 02. The header shows the note set of the
