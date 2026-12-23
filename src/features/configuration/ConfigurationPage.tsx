@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
-import { NotationMenu } from '../../components/navigation/NotationMenu';
+import { HeroFretboard } from '../../components/ui/HeroFretboard';
 import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
 import { useNotation } from '../settings/NotationContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -160,16 +160,22 @@ export function ConfigurationPage() {
       <DashboardHeader />
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-[1240px] w-full mx-auto px-6 md:px-8 py-8 flex flex-col gap-8 relative z-10">
-        {/* Main Introduction */}
-        <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-light-outline-variant pb-6">
-          <div className="flex flex-col gap-2 max-w-2xl">
+      <main className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 md:px-8 py-5 sm:py-8 flex flex-col gap-6 sm:gap-8 relative z-10">
+        {/* Main Introduction + Triad Inversion Fretboard */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 lg:items-center gap-4 sm:gap-6 border-b border-light-outline-variant pb-5 sm:pb-6">
+          <div className="flex flex-col gap-1.5 sm:gap-2 max-w-xl">
             <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
               Domina las tríadas.
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
               Entrena el reconocimiento y la construcción de acordes en todo el diapasón.
             </p>
+          </div>
+          <div className="sm:hidden -mr-4 pl-6 select-none" aria-hidden="true">
+            <HeroFretboard variant="mobile" />
+          </div>
+          <div className="hidden sm:block w-full lg:w-[50vw] select-none" aria-hidden="true">
+            <HeroFretboard variant="desktop" />
           </div>
         </section>
 
@@ -208,7 +214,7 @@ export function ConfigurationPage() {
                       selectMode(panel.id);
                     }
                   }}
-                  className={`h-full rounded-md backdrop-blur-md p-5 flex flex-col justify-between gap-3 cursor-pointer transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary ${
+                  className={`h-full rounded-md backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between gap-2 sm:gap-3 cursor-pointer transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary ${
                     selected
                       ? 'aero-mode-active border-2 border-light-secondary'
                       : 'aero-glass border-2 border-light-outline-variant hover:border-light-secondary'
@@ -242,15 +248,15 @@ export function ConfigurationPage() {
           </div>
 
           {/* Primary CTA inside Modo de entrenamiento */}
-          <div className="flex flex-col items-center justify-center gap-3 pt-3 pb-1">
+          <div className="flex flex-col items-center justify-center gap-2.5 sm:gap-3 pt-2 sm:pt-3 pb-1">
             <div className="aero-glass p-1.5 rounded-full border border-white/95 shadow-[0_14px_34px_-6px_rgba(49,94,70,0.28)] backdrop-blur-md w-full sm:w-auto inline-flex justify-center">
               <Link
                 id="btn-start-training"
                 to={startPath}
                 onClick={handleStartClick}
-                className="aero-gel-hero w-full sm:w-auto min-w-[280px] sm:min-w-[380px] inline-flex items-center justify-center gap-3 text-light-on-primary border border-light-primary px-6 sm:px-12 py-4 rounded-full font-body text-title-md font-bold transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+                className="aero-gel-hero w-full sm:w-auto min-w-[280px] sm:min-w-[380px] inline-flex items-center justify-center gap-2.5 sm:gap-3 text-light-on-primary border border-light-primary px-5 sm:px-12 py-3.5 sm:py-4 rounded-full font-body text-title-md font-bold transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
               >
-                <span className="material-symbols-outlined text-[24px] shrink-0" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px] sm:text-[24px] shrink-0" aria-hidden="true">
                   play_arrow
                 </span>
                 <span className="whitespace-nowrap">Comenzar entrenamiento</span>
@@ -276,8 +282,8 @@ export function ConfigurationPage() {
         </section>
 
         {/* Exercise Configuration */}
-        <section aria-labelledby="config-heading" className="flex flex-col gap-5">
-          <div className="flex flex-col gap-5">
+        <section aria-labelledby="config-heading" className="flex flex-col gap-4 sm:gap-5">
+          <div className="flex flex-col gap-4 sm:gap-5">
             <div className="flex items-center justify-between">
               <h2
                 id="config-heading"
@@ -299,7 +305,7 @@ export function ConfigurationPage() {
             </div>
 
             {/* Parameter 1: Chord Qualities (Especie) */}
-            <article className="aero-glass backdrop-blur-md border border-white/90 rounded-md p-5 flex flex-col gap-3">
+            <article className="aero-glass backdrop-blur-md border border-white/90 rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between">
                 <h3 className="font-title text-title-md text-light-on-surface">Especie</h3>
                 <span
@@ -339,18 +345,18 @@ export function ConfigurationPage() {
             </article>
 
             {/* Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) */}
-            <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
                 <h3 className="font-title text-title-md text-light-on-surface">Fundamental</h3>
               </header>
 
               <div
                 id="root-group"
-                className="flex flex-col gap-3"
+                className="flex flex-col gap-2.5 sm:gap-3"
                 role="group"
                 aria-label="Notas fundamentales cromáticas en teclado de piano"
               >
-                <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-2.5 sm:p-3">
+                <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-2 sm:p-3">
                   <PianoKeyboard
                     notation={notation}
                     selectedPcs={selectedRootPcs}
@@ -382,7 +388,7 @@ export function ConfigurationPage() {
             {/* Parameter 3 & 4: Inversions + String Sets */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Inversions */}
-              <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
                   <h3 className="font-title text-title-md text-light-on-surface">Inversión</h3>
                 </header>
@@ -416,7 +422,7 @@ export function ConfigurationPage() {
               </article>
 
               {/* String Sets */}
-              <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
                   <h3 className="font-title text-title-md text-light-on-surface">Grupo de cuerdas</h3>
                 </header>
@@ -464,16 +470,6 @@ export function ConfigurationPage() {
                 </div>
               </article>
             </div>
-
-            {/* Mobile-only Notation */}
-            <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
-              <header className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-title-md text-light-on-surface">Sistema de notación</h3>
-              </header>
-              <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3">
-                <NotationMenu variant="card" />
-              </div>
-            </article>
           </div>
         </section>
 
@@ -484,9 +480,9 @@ export function ConfigurationPage() {
               id="btn-start-training-bottom"
               to={startPath}
               onClick={handleStartClick}
-              className="aero-gel-hero w-full min-w-0 inline-flex items-center justify-center gap-3 text-light-on-primary border border-light-primary px-6 py-4 rounded-full font-body text-title-md font-bold transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              className="aero-gel-hero w-full min-w-0 inline-flex items-center justify-center gap-2.5 text-light-on-primary border border-light-primary px-5 py-3.5 rounded-full font-body text-title-md font-bold transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
             >
-              <span className="material-symbols-outlined text-[24px] shrink-0" aria-hidden="true">
+              <span className="material-symbols-outlined text-[22px] shrink-0" aria-hidden="true">
                 play_arrow
               </span>
               <span className="whitespace-nowrap">Comenzar entrenamiento</span>

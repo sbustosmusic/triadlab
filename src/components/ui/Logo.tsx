@@ -1,4 +1,10 @@
-export function Logo({ variant = 'compact' }: { variant?: 'full' | 'compact' }) {
+export function Logo({
+  variant = 'compact',
+  className = '',
+}: {
+  variant?: 'full' | 'compact';
+  className?: string;
+}) {
   if (variant === 'full') {
     return (
       <svg
@@ -7,7 +13,7 @@ export function Logo({ variant = 'compact' }: { variant?: 'full' | 'compact' }) 
         viewBox="0 0 30 30"
         fill="none"
         aria-hidden="true"
-        className="shrink-0 drop-shadow-sm"
+        className={`shrink-0 drop-shadow-sm ${className}`.trim()}
       >
         <defs>
           <linearGradient id="logoGlass" x1="0" y1="0" x2="0" y2="30" gradientUnits="userSpaceOnUse">
@@ -48,7 +54,7 @@ export function Logo({ variant = 'compact' }: { variant?: 'full' | 'compact' }) 
       viewBox="0 0 30 30"
       fill="none"
       aria-hidden="true"
-      className="shrink-0"
+      className={`shrink-0 ${className}`.trim()}
     >
       <rect x="1" y="1" width="28" height="28" rx="9" stroke="#315E46" strokeWidth="1.5" fill="#FAFCF6" />
       <line x1="7" y1="9" x2="23" y2="9" stroke="#43574B" strokeWidth="1" />

@@ -78,8 +78,8 @@ export function AppBackdrop({
       {children}
 
       {/* Minimal Creator Credit Footer */}
-      <footer className="max-w-[1240px] w-full mx-auto px-6 md:px-8 pb-8 pt-2 relative z-10">
-        <div className="border-t border-light-outline-variant/80 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-light-on-surface-variant">
+      <footer className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 md:px-8 pb-6 sm:pb-8 pt-2 relative z-10">
+        <div className="border-t border-light-outline-variant/80 pt-4 sm:pt-5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1.5 sm:gap-2 text-light-on-surface-variant text-center sm:text-left">
           <span
             data-design-text-token="label-sm"
             className="font-mono text-label-sm uppercase tracking-wide"

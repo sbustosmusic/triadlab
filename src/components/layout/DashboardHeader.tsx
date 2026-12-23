@@ -1,29 +1,54 @@
 import { NotationMenu } from '../navigation/NotationMenu';
+import { HeaderTriadConstellation } from '../ui/HeaderTriadConstellation';
 import { Logo } from '../ui/Logo';
 
 export function DashboardHeader() {
   return (
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-30">
-      <div className="max-w-[1240px] mx-auto px-6 md:px-8 min-h-16 py-3 md:py-0 md:h-16 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6">
-        {/* Brand Wordmark + Subtitle */}
-        <div className="flex items-center gap-3">
-          <Logo variant="full" />
-          <div className="flex items-baseline gap-3">
-            <span className="font-headline text-title-md text-light-on-surface tracking-wide uppercase whitespace-nowrap">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-3.5 md:py-4 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-3">
+        {/* Mobile: compact brand lockup + notation pill */}
+        <div className="flex items-center justify-between gap-3 sm:hidden">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Logo variant="full" className="w-9 h-9" />
+            <div className="flex flex-col items-start min-w-0">
+              <span className="font-headline text-title-md font-bold text-light-on-surface tracking-wider uppercase whitespace-nowrap leading-none">
+                TRIAD LAB
+              </span>
+              <span className="font-mono text-label-sm text-light-on-surface-variant uppercase tracking-wider whitespace-nowrap mt-0.5">
+                GUITAR TRIAD TRAINER
+              </span>
+            </div>
+          </div>
+
+          <nav aria-label="Navegación principal" className="shrink-0">
+            <NotationMenu variant="mobile" />
+          </nav>
+        </div>
+
+        {/* Desktop: left triad constellation */}
+        <div className="hidden sm:flex items-center" aria-hidden="true">
+          <HeaderTriadConstellation />
+        </div>
+
+        {/* Desktop: centered brand lockup */}
+        <div className="hidden sm:flex items-center justify-center gap-3.5">
+          <Logo variant="full" className="w-11 h-11" />
+          <div className="flex flex-col items-start">
+            <span className="font-headline text-headline-md font-bold text-light-on-surface tracking-wider uppercase whitespace-nowrap leading-none">
               TRIAD LAB
             </span>
-            <span className="font-mono text-label-sm text-light-on-surface-variant uppercase whitespace-nowrap">
+            <span className="font-mono text-label-sm text-light-on-surface-variant uppercase tracking-widest whitespace-nowrap mt-1">
               GUITAR TRIAD TRAINER
             </span>
           </div>
         </div>
 
-        {/* Minimal Navigation (desktop only; on mobile notation lives in Configuración) */}
-        <nav aria-label="Navegación principal" className="hidden sm:block min-w-0">
-          <div className="flex items-center">
-            <NotationMenu />
-          </div>
-        </nav>
+        {/* Desktop: right notation navigation */}
+        <div className="hidden sm:flex justify-end">
+          <nav aria-label="Navegación principal" className="min-w-0">
+            <NotationMenu variant="desktop" />
+          </nav>
+        </div>
       </div>
     </header>
   );
