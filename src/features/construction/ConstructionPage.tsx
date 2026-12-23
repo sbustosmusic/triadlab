@@ -6,6 +6,7 @@ import { scrollToTopInstant } from '../../components/navigation/ScrollToTop';
 import { BuilderFretboard } from '../../components/fretboard/BuilderFretboard';
 import { FeedbackBanner } from '../../components/feedback/FeedbackBanner';
 import { SessionModal } from '../../components/feedback/SessionModal';
+import { useLanguage } from '../settings/LanguageContext';
 import { useNotation } from '../settings/NotationContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { loadTrainingFilter } from '../../services/trainingConfig';
@@ -13,7 +14,7 @@ import { recordAnswer } from '../statistics/statsStorage';
 import { generateExercise } from '../../engine/exerciseGenerator';
 import { validateConstructionAnswer } from '../../engine/answerValidation';
 import { createTriadSpelling, getChordToneNameMap } from '../../engine/chords';
-import { INVERSION_NAMES, getInversionCipher } from '../../engine/inversions';
+import { getInversionCipher } from '../../engine/inversions';
 import { getQualityDefinition } from '../../engine/intervals';
 import { getSimpleNoteName, localizeNoteName } from '../../engine/notes';
 import { DEFAULT_MAX_FRET, STRING_SETS, getPcAt } from '../../engine/fretboard';
@@ -30,7 +31,8 @@ const MIN_WINDOW_START = 1;
 const MAX_WINDOW_START = DEFAULT_MAX_FRET - VISIBLE_FRETS + 1;
 
 export function ConstructionPage() {
-  useDocumentTitle('TRIAD LAB — Modo 02: Construcción');
+  const { t, qualityLabel, inversionLabel, stringSetLabel } = useLanguage();
+  useDocumentTitle(t('title.construction'));
   const location = useLocation();
   const { notation } = useNotation();
 
@@ -55,7 +57,7 @@ export function ConstructionPage() {
 
   const definition = getQualityDefinition(exercise.quality);
   const stringSetDef = STRING_SETS[exercise.stringSet];
-  const targetInversion = INVERSION_NAMES[exercise.inversion];
+  const targetInversion = inversionLabel(exercise.inversion);
   const inversionCipher = getInversionCipher(exercise.quality, exercise.inversion);
 
   const spelling = useMemo(
@@ -68,7 +70,7 @@ export function ConstructionPage() {
   );
 
   const rootDisplay = localizeNoteName(spelling.rootName, notation);
-  const promptTitle = `${rootDisplay} ${exercise.quality}`;
+  const promptTitle = `${rootDisplay} ${qualityLabel(exercise.quality)}`;
 
   const nameForPc = (pc: number): string =>
     noteNameMap.get(pc) ?? getSimpleNoteName(pc, notation, exercise.preferFlat);
@@ -78,7 +80,7 @@ export function ConstructionPage() {
     .map((stringNumber) => {
       const fret = placed[stringNumber] as number;
       const noteName = nameForPc(getPcAt(stringNumber, fret));
-      return `${stringNumber}.ª: traste ${fret} (${noteName})`;
+      return t('construction.placedEntry', { string: stringNumber, fret, note: noteName });
     });
 
   const placedCount = placedEntries.length;
@@ -143,7 +145,7 @@ export function ConstructionPage() {
     if (!result.complete) {
       setFeedback({
         tone: 'incorrect',
-        message: 'Coloca una nota en cada una de las 3 cuerdas activas antes de comprobar.',
+        message: t('construction.feedback.incomplete'),
         notes: '',
       });
       return;
@@ -159,7 +161,11 @@ export function ConstructionPage() {
     if (result.correct) {
       setFeedback({
         tone: 'correct',
-        message: `¡Correcto! ${rootDisplay} ${exercise.quality} (${targetInversion}).`,
+        message: t('construction.feedback.correct', {
+          root: rootDisplay,
+          quality: qualityLabel(exercise.quality),
+          inversion: targetInversion,
+        }),
         notes: expectedNames,
       });
     } else {
@@ -167,14 +173,18 @@ export function ConstructionPage() {
       if (result.chordCorrect && !result.inversionCorrect) {
         setFeedback({
           tone: 'incorrect',
-          message: `Notas correctas, pero la inversión no es la solicitada (${inversionCipher}).`,
-          notes: `Esperado: ${expectedNames}`,
+          message: t('construction.feedback.wrongInversion', { cipher: inversionCipher }),
+          notes: t('construction.feedback.expected', { notes: expectedNames }),
         });
       } else {
         setFeedback({
           tone: 'incorrect',
-          message: `Posición incorrecta para ${rootDisplay} ${exercise.quality} (${inversionCipher}).`,
-          notes: `Esperado: ${expectedNames}`,
+          message: t('construction.feedback.wrongPosition', {
+            root: rootDisplay,
+            quality: qualityLabel(exercise.quality),
+            cipher: inversionCipher,
+          }),
+          notes: t('construction.feedback.expected', { notes: expectedNames }),
         });
       }
     }
@@ -194,7 +204,7 @@ export function ConstructionPage() {
 
     setFeedback({
       tone: 'correct',
-      message: `Solución mostrada · Trastes ${frets}`,
+      message: t('construction.feedback.solution', { frets }),
       notes: noteNames,
     });
   };
@@ -229,7 +239,7 @@ export function ConstructionPage() {
         >
           <div className="flex flex-col gap-2">
             <span className="font-mono text-label-sm text-light-primary uppercase">
-              Construye en el diapasón
+              {t('construction.kicker')}
             </span>
             <h1
               id="prompt-heading"
@@ -238,19 +248,21 @@ export function ConstructionPage() {
               {promptTitle}
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-              Coloca las 3 notas de la tríada sobre el grupo de cuerdas activo.
+              {t('construction.description')}
             </p>
           </div>
 
           {/* Target Spec Pills */}
           <div className="grid grid-cols-3 gap-1.5 sm:gap-3 w-full sm:w-auto sm:shrink-0">
             <div className="aero-pill-idle border border-light-outline-variant rounded px-1.5 py-2 sm:p-3.5 flex flex-col gap-0.5 sm:gap-1 min-w-0">
-              <span className="font-mono text-[10px] sm:text-label-sm font-bold text-tangerine uppercase leading-tight">Especie</span>
+              <span className="font-mono text-[10px] sm:text-label-sm font-bold text-tangerine uppercase leading-tight">
+                {t('construction.param.quality')}
+              </span>
               <span
                 id="target-quality"
                 className="flex-1 font-title text-[12px] sm:text-title-md font-bold text-light-on-surface leading-tight break-words"
               >
-                {exercise.quality}
+                {qualityLabel(exercise.quality)}
               </span>
               <span
                 id="target-formula"
@@ -260,7 +272,9 @@ export function ConstructionPage() {
               </span>
             </div>
             <div className="aero-pill-idle border border-light-outline-variant rounded px-1.5 py-2 sm:p-3.5 flex flex-col gap-0.5 sm:gap-1 min-w-0">
-              <span className="font-mono text-[10px] sm:text-label-sm font-bold text-blueberry uppercase leading-tight">Inversión</span>
+              <span className="font-mono text-[10px] sm:text-label-sm font-bold text-blueberry uppercase leading-tight">
+                {t('construction.param.inversion')}
+              </span>
               <span
                 id="target-inversion"
                 className="flex-1 font-title text-[12px] sm:text-title-md font-bold text-light-on-surface leading-tight break-words"
@@ -275,18 +289,20 @@ export function ConstructionPage() {
               </span>
             </div>
             <div className="aero-pill-idle border border-light-outline-variant rounded px-1.5 py-2 sm:p-3.5 flex flex-col gap-0.5 sm:gap-1 min-w-0">
-              <span className="font-mono text-[10px] sm:text-label-sm font-bold text-light-secondary uppercase leading-tight">Cuerdas</span>
+              <span className="font-mono text-[10px] sm:text-label-sm font-bold text-light-secondary uppercase leading-tight">
+                {t('construction.param.strings')}
+              </span>
               <span
                 id="target-stringset"
                 className="flex-1 font-title text-[12px] sm:text-title-md font-bold text-light-on-surface leading-tight break-words"
               >
-                {stringSetDef.label}
+                {stringSetLabel(exercise.stringSet)}
               </span>
               <span
                 id="target-string-nums"
                 className="font-mono text-[10px] sm:text-label-sm font-bold text-light-secondary tabular-nums leading-tight break-words"
               >
-                Set {stringSetDef.range}
+                {t('common.setRange', { range: stringSetDef.range })}
               </span>
             </div>
           </div>
@@ -302,7 +318,7 @@ export function ConstructionPage() {
               id="board-heading"
               className="font-headline text-headline-md text-light-on-surface text-balance"
             >
-              Diapasón interactivo
+              {t('construction.board.heading')}
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div className="flex h-24 sm:h-28 min-w-0 flex-col justify-between gap-2">
@@ -312,7 +328,7 @@ export function ConstructionPage() {
                     type="button"
                     onClick={() => shiftWindow(-1)}
                     disabled={windowStart <= MIN_WINDOW_START}
-                    aria-label="Desplazar el diapasón a trastes más graves"
+                    aria-label={t('construction.board.prevAria')}
                     className={`aero-pill-idle inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
                       windowStart <= MIN_WINDOW_START
                         ? 'opacity-50 cursor-not-allowed'
@@ -335,7 +351,7 @@ export function ConstructionPage() {
                     type="button"
                     onClick={() => shiftWindow(1)}
                     disabled={windowStart >= MAX_WINDOW_START}
-                    aria-label="Desplazar el diapasón a trastes más agudos"
+                    aria-label={t('construction.board.nextAria')}
                     className={`aero-pill-idle inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
                       windowStart >= MAX_WINDOW_START
                         ? 'opacity-50 cursor-not-allowed'
@@ -356,13 +372,13 @@ export function ConstructionPage() {
                   <span className="material-symbols-outlined text-[15px] sm:text-[16px]" aria-hidden="true">
                     restart_alt
                   </span>
-                  <span className="whitespace-nowrap">Limpiar notas</span>
+                  <span className="whitespace-nowrap">{t('common.clearNotes')}</span>
                 </button>
               </div>
 
               <div className="h-24 sm:h-28 min-w-0 overflow-y-auto rounded-md border border-light-outline-variant bg-light-surface-container-highest/55 px-3 py-2 flex flex-col gap-1">
                 <span className="font-mono text-[10px] sm:text-label-sm font-semibold uppercase leading-tight text-light-on-surface-variant">
-                  Notas colocadas
+                  {t('common.placedNotes')}
                 </span>
                 {placedCount === 0 ? (
                   <span
@@ -404,21 +420,21 @@ export function ConstructionPage() {
                 className="w-3.5 h-3.5 rounded-full bg-tangerine inline-block shrink-0"
                 aria-hidden="true"
               />
-              <span className="font-mono text-label-sm">1a</span>
+              <span className="font-mono text-label-sm">{t('common.legend1')}</span>
             </div>
             <div className="flex items-center gap-2">
               <span
                 className="w-3.5 h-3.5 rounded-full bg-blueberry inline-block shrink-0"
                 aria-hidden="true"
               />
-              <span className="font-mono text-label-sm">3a/4a</span>
+              <span className="font-mono text-label-sm">{t('common.legend3')}</span>
             </div>
             <div className="flex items-center gap-2">
               <span
                 className="w-3.5 h-3.5 rounded-full bg-accent inline-block shrink-0"
                 aria-hidden="true"
               />
-              <span className="font-mono text-label-sm">5a</span>
+              <span className="font-mono text-label-sm">{t('common.legend5')}</span>
             </div>
           </div>
 
@@ -446,7 +462,7 @@ export function ConstructionPage() {
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   check_circle
                 </span>
-                <span>Comprobar tríada</span>
+                <span>{t('common.checkTriad')}</span>
               </button>
 
               <button
@@ -458,7 +474,7 @@ export function ConstructionPage() {
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   visibility
                 </span>
-                <span>Ver solución</span>
+                <span>{t('common.showSolution')}</span>
               </button>
             </div>
 
@@ -472,7 +488,7 @@ export function ConstructionPage() {
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   flag
                 </span>
-                <span>Terminar ejercicio</span>
+                <span>{t('common.finishExercise')}</span>
               </button>
 
               <button
@@ -481,7 +497,7 @@ export function ConstructionPage() {
                 onClick={handleNext}
                 className="aero-pill-idle w-full sm:w-auto inline-flex items-center justify-center gap-2 text-light-primary border border-light-outline px-5 py-3 rounded-full font-body text-label-lg hover:border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
               >
-                <span>Siguiente ejercicio</span>
+                <span>{t('common.nextExercise')}</span>
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   arrow_forward
                 </span>

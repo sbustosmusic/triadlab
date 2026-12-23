@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useLanguage } from '../../features/settings/LanguageContext';
 
 export function AppBackdrop({
   children,
@@ -6,6 +7,8 @@ export function AppBackdrop({
   variant?: 'dashboard' | 'training';
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
+
   return (
     <div className="aero-backdrop min-h-[1024px] flex flex-col relative overflow-x-clip">
       {/* Background Texture: Harmonic Triad Triangle Lattice */}
@@ -94,7 +97,7 @@ export function AppBackdrop({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 font-mono text-label-sm text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
           >
-            <span>Creado por</span>
+            <span>{t('footer.createdBy')}</span>
             <span className="font-semibold text-light-on-surface">@wenasea</span>
           </a>
         </div>

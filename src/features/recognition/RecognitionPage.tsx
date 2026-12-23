@@ -7,6 +7,7 @@ import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
 import { RecognitionFretboard } from '../../components/fretboard/RecognitionFretboard';
 import { FeedbackBanner } from '../../components/feedback/FeedbackBanner';
 import { SessionModal } from '../../components/feedback/SessionModal';
+import { useLanguage } from '../settings/LanguageContext';
 import { useNotation } from '../settings/NotationContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { loadTrainingFilter } from '../../services/trainingConfig';
@@ -14,7 +15,6 @@ import { recordAnswer } from '../statistics/statsStorage';
 import { generateExercise } from '../../engine/exerciseGenerator';
 import { validateRecognitionAnswer } from '../../engine/answerValidation';
 import { createTriadSpelling } from '../../engine/chords';
-import { INVERSION_NAMES } from '../../engine/inversions';
 import { TRIAD_QUALITIES } from '../../engine/intervals';
 import { localizeNoteName } from '../../engine/notes';
 import { STRING_SETS } from '../../engine/fretboard';
@@ -27,7 +27,8 @@ type FeedbackState = {
 };
 
 export function RecognitionPage() {
-  useDocumentTitle('TRIAD LAB — Modo 01: Reconocimiento');
+  const { t, qualityLabel, inversionLabel } = useLanguage();
+  useDocumentTitle(t('title.recognition'));
   const location = useLocation();
   const { notation } = useNotation();
 
@@ -64,13 +65,22 @@ export function RecognitionPage() {
     createTriadSpelling(selectedRootPc, selectedQuality).rootName,
     notation,
   );
-  const selectedSummary = `${selectedRootName} · ${selectedQuality} · ${INVERSION_NAMES[selectedInversion]}`;
+  const selectedSummary = `${selectedRootName} · ${qualityLabel(selectedQuality)} · ${inversionLabel(selectedInversion)}`;
 
-  const stringSetMeta = `${exercise.stringSet}.ª cuerda (${STRING_SETS[exercise.stringSet].range})`;
-  const fretsMeta = `Trastes: ${exercise.voicing.frets.join(' - ')}`;
+  const stringSetMeta = t('stringset.meta', {
+    id: exercise.stringSet,
+    range: STRING_SETS[exercise.stringSet].range,
+  });
+  const fretsMeta = t('recognition.context.frets', {
+    frets: exercise.voicing.frets.join(' - '),
+  });
   const revealHint = revealed
-    ? `Solución visible: ${rootDisplay} ${exercise.quality} (${INVERSION_NAMES[exercise.inversion]})`
-    : 'Nombres de notas ocultos hasta comprobar';
+    ? t('recognition.reveal.visible', {
+        root: rootDisplay,
+        quality: qualityLabel(exercise.quality),
+        inversion: inversionLabel(exercise.inversion),
+      })
+    : t('recognition.reveal.hidden');
 
   const handleCheck = () => {
     if (answeredCurrent) return;
@@ -90,19 +100,29 @@ export function RecognitionPage() {
     if (result.correct) {
       setFeedback({
         tone: 'correct',
-        message: `¡Correcto! ${rootDisplay} ${exercise.quality} en ${INVERSION_NAMES[exercise.inversion]}.`,
+        message: t('recognition.feedback.correct', {
+          root: rootDisplay,
+          quality: qualityLabel(exercise.quality),
+          inversion: inversionLabel(exercise.inversion),
+        }),
         notes: chordNotes,
       });
     } else if (result.chordCorrect && !result.inversionCorrect) {
       setFeedback({
         tone: 'incorrect',
-        message: `Acorde correcto, pero la inversión no es la correcta. Debería ser ${INVERSION_NAMES[exercise.inversion]}.`,
+        message: t('recognition.feedback.wrongInversion', {
+          inversion: inversionLabel(exercise.inversion),
+        }),
         notes: chordNotes,
       });
     } else {
       setFeedback({
         tone: 'incorrect',
-        message: `Respuesta correcta: ${rootDisplay} ${exercise.quality} (${INVERSION_NAMES[exercise.inversion]}).`,
+        message: t('recognition.feedback.wrongChord', {
+          root: rootDisplay,
+          quality: qualityLabel(exercise.quality),
+          inversion: inversionLabel(exercise.inversion),
+        }),
         notes: chordNotes,
       });
     }
@@ -117,7 +137,11 @@ export function RecognitionPage() {
     setRevealed(true);
     setFeedback({
       tone: 'correct',
-      message: `Solución: ${rootDisplay} ${exercise.quality} · ${INVERSION_NAMES[exercise.inversion]}.`,
+      message: t('recognition.feedback.solution', {
+        root: rootDisplay,
+        quality: qualityLabel(exercise.quality),
+        inversion: inversionLabel(exercise.inversion),
+      }),
       notes: chordNotes,
     });
   };
@@ -150,23 +174,22 @@ export function RecognitionPage() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-light-outline-variant/80 pb-4">
             <div className="flex flex-col gap-1.5 max-w-2xl">
               <span className="font-mono text-label-sm text-light-primary uppercase">
-                Identifica el acorde e inversión
+                {t('recognition.kicker')}
               </span>
               <h1
                 id="recog-heading"
                 className="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance"
               >
-                ¿Qué tríada ves en el diapasón?
+                {t('recognition.heading')}
               </h1>
               <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                Observa la disposición de los dedos sobre el grupo de cuerdas activo y selecciona su
-                fundamental, especie e inversión.
+                {t('recognition.description')}
               </p>
             </div>
 
             <div className="hidden sm:flex aero-pill-idle border border-light-outline-variant rounded p-3.5 flex-col gap-1 shrink-0 min-w-[200px]">
               <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
-                Contexto del diagrama
+                {t('recognition.context')}
               </span>
               <span
                 id="diagram-stringset-meta"
@@ -203,21 +226,21 @@ export function RecognitionPage() {
                   className="w-3.5 h-3.5 rounded-full bg-tangerine inline-block shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-mono text-label-sm">1a</span>
+                <span className="font-mono text-label-sm">{t('common.legend1')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span
                   className="w-3.5 h-3.5 rounded-full bg-blueberry inline-block shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-mono text-label-sm">3a/4a</span>
+                <span className="font-mono text-label-sm">{t('common.legend3')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span
                   className="w-3.5 h-3.5 rounded-full bg-accent inline-block shrink-0"
                   aria-hidden="true"
                 />
-                <span className="font-mono text-label-sm">5a</span>
+                <span className="font-mono text-label-sm">{t('common.legend5')}</span>
               </div>
             </div>
             <span
@@ -239,7 +262,7 @@ export function RecognitionPage() {
               id="answer-heading"
               className="font-headline text-headline-md text-light-on-surface"
             >
-              Tu respuesta
+              {t('recognition.answer')}
             </h2>
             <span
               id="selected-summary"
@@ -252,13 +275,13 @@ export function RecognitionPage() {
           {/* Root Note Grid */}
           <div className="flex flex-col gap-2.5">
             <span className="font-mono text-label-sm text-tangerine uppercase">
-              1. Fundamental
+              {t('recognition.step.root')}
             </span>
             <div
               id="root-group"
               className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-2.5 sm:p-3"
               role="group"
-              aria-label="Fundamental"
+              aria-label={t('recognition.rootAria')}
             >
               <PianoKeyboard
                 notation={notation}
@@ -272,13 +295,13 @@ export function RecognitionPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 flex flex-col gap-2.5">
               <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
-                2. Especie del acorde
+                {t('recognition.step.quality')}
               </span>
               <div
                 id="quality-group"
                 className="flex flex-wrap gap-2"
                 role="group"
-                aria-label="Especie del acorde"
+                aria-label={t('recognition.qualityAria')}
               >
                 {TRIAD_QUALITIES.map((quality) => {
                   const selected = selectedQuality === quality;
@@ -295,7 +318,7 @@ export function RecognitionPage() {
                           : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-outline'
                       }`}
                     >
-                      {quality}
+                      {qualityLabel(quality)}
                     </button>
                   );
                 })}
@@ -303,12 +326,14 @@ export function RecognitionPage() {
             </div>
 
             <div className="lg:col-span-5 flex flex-col gap-2.5">
-              <span className="font-mono text-label-sm text-blueberry uppercase">3. Inversión</span>
+              <span className="font-mono text-label-sm text-blueberry uppercase">
+                {t('recognition.step.inversion')}
+              </span>
               <div
                 id="inversion-group"
                 className="flex flex-wrap gap-2"
                 role="group"
-                aria-label="Inversión"
+                aria-label={t('recognition.inversionAria')}
               >
                 {([0, 1, 2] as const).map((inversion) => {
                   const selected = selectedInversion === inversion;
@@ -325,7 +350,7 @@ export function RecognitionPage() {
                           : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-outline'
                       }`}
                     >
-                      {INVERSION_NAMES[inversion]}
+                      {inversionLabel(inversion)}
                     </button>
                   );
                 })}
@@ -357,7 +382,7 @@ export function RecognitionPage() {
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   check_circle
                 </span>
-                <span>Comprobar respuesta</span>
+                <span>{t('common.checkAnswer')}</span>
               </button>
               <button
                 id="btn-reveal"
@@ -368,7 +393,7 @@ export function RecognitionPage() {
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   visibility
                 </span>
-                <span>Ver solución</span>
+                <span>{t('common.showSolution')}</span>
               </button>
             </div>
 
@@ -382,7 +407,7 @@ export function RecognitionPage() {
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   flag
                 </span>
-                <span>Terminar ejercicio</span>
+                <span>{t('common.finishExercise')}</span>
               </button>
               <button
                 id="btn-next"
@@ -390,7 +415,7 @@ export function RecognitionPage() {
                 onClick={handleNext}
                 className="aero-pill-idle w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-light-outline-variant text-light-on-surface font-body text-label-lg hover:border-light-primary transition-all duration-state-change"
               >
-                <span>Siguiente ejercicio</span>
+                <span>{t('common.nextExercise')}</span>
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   arrow_forward
                 </span>

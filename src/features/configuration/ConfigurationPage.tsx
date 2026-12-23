@@ -5,13 +5,14 @@ import { DashboardHeader } from '../../components/layout/DashboardHeader';
 import { NotationMenu } from '../../components/navigation/NotationMenu';
 import { HeroFretboard } from '../../components/ui/HeroFretboard';
 import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
+import { useLanguage } from '../settings/LanguageContext';
 import { useNotation } from '../settings/NotationContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import type { Inversion, StringSetId, TriadQuality } from '../../types/music';
 import { QUALITY_DEFINITIONS, TRIAD_QUALITIES } from '../../engine/intervals';
 import { INVERSION_BASS_LABELS, formatInversionCipher } from '../../engine/inversions';
 import { getDualNoteName } from '../../engine/notes';
-import { STRING_SETS, STRING_SET_IDS } from '../../engine/fretboard';
+import { STRING_SET_IDS } from '../../engine/fretboard';
 import {
   buildTrainingPath,
   cloneDefaultConfig,
@@ -39,18 +40,17 @@ function isSelectedValue<T>(selection: readonly T[] | 'all', value: T | 'all'): 
 
 const QUALITY_OPTIONS = [...TRIAD_QUALITIES, 'Todos'] as const;
 
-const INVERSION_DEFINITIONS: ReadonlyArray<{
-  value: Inversion | 'all';
-  label: string;
-}> = [
-  { value: 0, label: 'Estado fundamental' },
-  { value: 1, label: 'Primera inversión' },
-  { value: 2, label: 'Segunda inversión' },
-  { value: 'all', label: 'Todos' },
+const INVERSION_DEFINITIONS: ReadonlyArray<{ value: Inversion | 'all' }> = [
+  { value: 0 },
+  { value: 1 },
+  { value: 2 },
+  { value: 'all' },
 ];
 
 export function ConfigurationPage() {
-  useDocumentTitle('TRIAD LAB — Guitar Triad Trainer');
+  const { t, qualityLabel, inversionLabel, stringSetLabel, stringSetDescription } =
+    useLanguage();
+  useDocumentTitle(t('title.home'));
   const { notation } = useNotation();
   const [config, setConfig] = useState<StoredTrainingConfig>(() => loadStoredConfig());
   const [launchStatus, setLaunchStatus] = useState<string | null>(null);
@@ -60,15 +60,16 @@ export function ConfigurationPage() {
   }, [config]);
 
   const mode = config.mode;
-  const activeModeBadge = mode === 'reconocimiento' ? 'Activo: Modo 01' : 'Activo: Modo 02';
+  const activeModeBadge =
+    mode === 'reconocimiento' ? t('home.mode.activeRecognition') : t('home.mode.activeConstruction');
   const startPath = buildTrainingPath(mode, config);
 
   const qualityFormulaBadge =
     config.qualities === 'all'
-      ? 'Todas las especies'
+      ? t('quality.all')
       : config.qualities.length === 1
         ? QUALITY_DEFINITIONS[config.qualities[0]].formula
-        : `${config.qualities.length} especies seleccionadas`;
+        : t('quality.count', { count: config.qualities.length });
 
   const selectedRootPcs = config.rootPcs === 'all' ? [] : config.rootPcs;
   const selectedQuality =
@@ -78,9 +79,10 @@ export function ConfigurationPage() {
     : INVERSION_BASS_LABELS;
   const inversionOptions = INVERSION_DEFINITIONS.map((option) => ({
     ...option,
+    label: option.value === 'all' ? t('common.all') : inversionLabel(option.value),
     bass:
       option.value === 'all'
-        ? 'Cualquier inversión'
+        ? t('common.anyInversion')
         : formatInversionCipher(inversionDegreeLabels, option.value),
   }));
 
@@ -125,18 +127,21 @@ export function ConfigurationPage() {
     saveStoredConfig(config);
     const rootSummary =
       config.rootPcs === 'all'
-        ? 'Todas'
+        ? t('common.allFeminine')
         : config.rootPcs.length === 1
           ? getDualNoteName(config.rootPcs[0], notation)
-          : `${config.rootPcs.length} fundamentales`;
+          : t('root.count', { count: config.rootPcs.length });
     const qualitySummary =
       config.qualities === 'all'
-        ? 'Todas'
+        ? t('common.allFeminine')
         : config.qualities.length === 1
-          ? config.qualities[0]
-          : `${config.qualities.length} especies`;
-    const modeLabel = mode === 'reconocimiento' ? 'Modo 01 — Reconocimiento' : 'Modo 02 — Construcción';
-    setLaunchStatus(`${modeLabel}: ${rootSummary} · ${qualitySummary}`);
+          ? qualityLabel(config.qualities[0])
+          : t('quality.countShort', { count: config.qualities.length });
+    const modeLabel =
+      mode === 'reconocimiento'
+        ? t('header.modeRecognitionTitle')
+        : t('header.modeConstructionTitle');
+    setLaunchStatus(t('home.launch.status', { mode: modeLabel, roots: rootSummary, qualities: qualitySummary }));
   };
 
   const modePanels: Array<{
@@ -146,13 +151,13 @@ export function ConfigurationPage() {
   }> = [
     {
       id: 'reconocimiento',
-      title: 'MODO 01 — RECONOCIMIENTO',
-      description: 'Identifica el acorde y su inversión a partir de un diagrama del diapasón.',
+      title: t('home.mode.recognitionTitle'),
+      description: t('home.mode.recognitionDescription'),
     },
     {
       id: 'construccion',
-      title: 'MODO 02 — CONSTRUCCIÓN',
-      description: 'Construye el acorde a partir de su especie, inversión y grupo de cuerdas.',
+      title: t('home.mode.constructionTitle'),
+      description: t('home.mode.constructionDescription'),
     },
   ];
 
@@ -166,10 +171,10 @@ export function ConfigurationPage() {
         <section className="grid grid-cols-1 lg:grid-cols-2 lg:items-center gap-4 sm:gap-6 border-b border-light-outline-variant pb-5 sm:pb-6">
           <div className="flex flex-col gap-1.5 sm:gap-2 max-w-xl">
             <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
-              Domina las tríadas.
+              {t('home.hero.title')}
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-              Entrena el reconocimiento y la construcción de acordes en todo el diapasón.
+              {t('home.hero.subtitle')}
             </p>
           </div>
           <div className="sm:hidden -mr-4 pl-6 select-none" aria-hidden="true">
@@ -187,7 +192,7 @@ export function ConfigurationPage() {
               id="mode-heading"
               className="font-mono text-label-sm text-light-on-surface-variant uppercase"
             >
-              Modo de entrenamiento
+              {t('home.mode.heading')}
             </h2>
             <span
               id="active-mode-badge"
@@ -260,7 +265,7 @@ export function ConfigurationPage() {
                 <span className="material-symbols-outlined text-[22px] sm:text-[24px] shrink-0" aria-hidden="true">
                   play_arrow
                 </span>
-                <span className="whitespace-nowrap">Comenzar entrenamiento</span>
+                <span className="whitespace-nowrap">{t('common.startTraining')}</span>
               </Link>
             </div>
 
@@ -273,10 +278,10 @@ export function ConfigurationPage() {
                 id="launch-status-text"
                 className="font-mono text-mono-md text-light-on-secondary-container"
               >
-                {launchStatus ?? 'Iniciando Modo 01 — Reconocimiento...'}
+                {launchStatus ?? t('home.launch.starting')}
               </span>
               <span className="font-mono text-label-sm text-light-on-secondary-container uppercase">
-                Listo
+                {t('common.ready')}
               </span>
             </div>
           </div>
@@ -290,7 +295,7 @@ export function ConfigurationPage() {
                 id="config-heading"
                 className="font-mono text-label-sm text-light-on-surface-variant uppercase"
               >
-                Configuración del ejercicio
+                {t('home.config.heading')}
               </h2>
               <button
                 id="btn-reset-config"
@@ -301,14 +306,16 @@ export function ConfigurationPage() {
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   restart_alt
                 </span>
-                <span className="whitespace-nowrap">Restablecer selección</span>
+                <span className="whitespace-nowrap">{t('common.resetSelection')}</span>
               </button>
             </div>
 
             {/* Parameter 1: Chord Qualities (Especie) */}
             <article className="aero-glass backdrop-blur-md border border-white/90 rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between">
-                <h3 className="font-title text-title-md text-light-on-surface">Especie</h3>
+                <h3 className="font-title text-title-md text-light-on-surface">
+                  {t('home.config.quality')}
+                </h3>
                 <span
                   id="quality-formula-badge"
                   className="font-mono text-label-sm text-light-on-surface-variant tabular-nums"
@@ -320,7 +327,7 @@ export function ConfigurationPage() {
                 id="quality-group"
                 className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
                 role="group"
-                aria-label="Especie de acorde"
+                aria-label={t('home.config.qualityAria')}
               >
                 {QUALITY_OPTIONS.map((option) => {
                   const value: TriadQuality | 'all' = option === 'Todos' ? 'all' : option;
@@ -338,7 +345,9 @@ export function ConfigurationPage() {
                           : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-light-outline hover:text-light-on-surface'
                       }`}
                     >
-                      <span>{option}</span>
+                      <span>
+                        {option === 'Todos' ? t('common.all') : qualityLabel(option)}
+                      </span>
                     </button>
                   );
                 })}
@@ -348,14 +357,16 @@ export function ConfigurationPage() {
             {/* Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-title-md text-light-on-surface">Fundamental</h3>
+                <h3 className="font-title text-title-md text-light-on-surface">
+                  {t('home.config.root')}
+                </h3>
               </header>
 
               <div
                 id="root-group"
                 className="flex flex-col gap-2.5 sm:gap-3"
                 role="group"
-                aria-label="Notas fundamentales cromáticas en teclado de piano"
+                aria-label={t('home.config.rootAria')}
               >
                 <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-2 sm:p-3">
                   <PianoKeyboard
@@ -381,7 +392,7 @@ export function ConfigurationPage() {
                       : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-tangerine hover:text-light-on-surface'
                   }`}
                 >
-                  <span>Todos (12 notas cromáticas)</span>
+                  <span>{t('home.config.allRoots')}</span>
                 </button>
               </div>
             </article>
@@ -391,13 +402,15 @@ export function ConfigurationPage() {
               {/* Inversions */}
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
-                  <h3 className="font-title text-title-md text-light-on-surface">Inversión</h3>
+                  <h3 className="font-title text-title-md text-light-on-surface">
+                    {t('home.config.inversion')}
+                  </h3>
                 </header>
                 <div
                   id="inversion-group"
                   className="flex flex-col gap-2"
                   role="group"
-                  aria-label="Inversiones"
+                  aria-label={t('home.config.inversionsAria')}
                 >
                   {inversionOptions.map((option) => {
                     const selected = isSelectedValue(config.inversions, option.value);
@@ -425,13 +438,15 @@ export function ConfigurationPage() {
               {/* String Sets */}
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
-                  <h3 className="font-title text-title-md text-light-on-surface">Grupo de cuerdas</h3>
+                  <h3 className="font-title text-title-md text-light-on-surface">
+                    {t('home.config.stringSet')}
+                  </h3>
                 </header>
                 <div
                   id="stringset-group"
                   className="grid grid-cols-2 gap-2"
                   role="group"
-                  aria-label="Grupos de cuerdas"
+                  aria-label={t('home.config.stringSetsAria')}
                 >
                   {STRING_SET_IDS.map((stringSet) => {
                     const selected = isSelectedValue(config.stringSets, stringSet);
@@ -448,8 +463,10 @@ export function ConfigurationPage() {
                             : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-blueberry hover:text-light-on-surface'
                         }`}
                       >
-                        <span>{STRING_SETS[stringSet].label}</span>
-                        <span className="font-mono text-label-sm">{STRING_SETS[stringSet].description}</span>
+                        <span>{stringSetLabel(stringSet)}</span>
+                        <span className="font-mono text-label-sm">
+                          {stringSetDescription(stringSet)}
+                        </span>
                       </button>
                     );
                   })}
@@ -465,8 +482,8 @@ export function ConfigurationPage() {
                         : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-blueberry hover:text-light-on-surface'
                     }`}
                   >
-                    <span>Todos</span>
-                    <span className="font-mono text-label-sm">Cualquier grupo</span>
+                    <span>{t('common.all')}</span>
+                    <span className="font-mono text-label-sm">{t('common.anyGroup')}</span>
                   </button>
                 </div>
               </article>
@@ -475,7 +492,9 @@ export function ConfigurationPage() {
             {/* Mobile-only Notation */}
             <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-title-md text-light-on-surface">Sistema de notación</h3>
+                <h3 className="font-title text-title-md text-light-on-surface">
+                  {t('home.config.notation')}
+                </h3>
               </header>
               <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3">
                 <NotationMenu variant="card" />
@@ -496,7 +515,7 @@ export function ConfigurationPage() {
               <span className="material-symbols-outlined text-[22px] shrink-0" aria-hidden="true">
                 play_arrow
               </span>
-              <span className="whitespace-nowrap">Comenzar entrenamiento</span>
+              <span className="whitespace-nowrap">{t('common.startTraining')}</span>
             </Link>
           </div>
         </div>

@@ -14,6 +14,7 @@ import {
   indexToStringNumber,
 } from '../../engine/fretboard';
 import { getSimpleNoteName, localizeNoteName } from '../../engine/notes';
+import { useLanguage } from '../../features/settings/LanguageContext';
 
 const WIDTH = 920;
 const HEIGHT = 250;
@@ -47,6 +48,7 @@ export function BuilderFretboard({
   startFret,
   onTogglePlace,
 }: BuilderFretboardProps) {
+  const { t } = useLanguage();
   const windowStart = Math.min(Math.max(1, Math.trunc(startFret)), MAX_WINDOW_START);
   const windowEnd = windowStart + NUM_FRETS - 1;
   const isFretVisible = (fret: number): boolean =>
@@ -375,7 +377,7 @@ export function BuilderFretboard({
       viewBox="0 0 920 250"
       className="w-full h-auto min-w-[700px] touch-pan-x"
       role="img"
-      aria-label={`Diapasón interactivo de 12 trastes para construir tríadas, trastes ${windowStart} a ${windowEnd}`}
+      aria-label={t('construction.fretboardAria', { start: windowStart, end: windowEnd })}
     >
       {elements}
     </svg>

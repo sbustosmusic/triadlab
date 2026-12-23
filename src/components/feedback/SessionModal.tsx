@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import type { TrainingMode } from '../../types/music';
+import { useLanguage } from '../../features/settings/LanguageContext';
 
 interface SessionModalProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface SessionModalProps {
 
 export function SessionModal({ open, mode, attempts, score, onClose }: SessionModalProps) {
   const isRecognition = mode === 'reconocimiento';
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -44,20 +46,20 @@ export function SessionModal({ open, mode, attempts, score, onClose }: SessionMo
               isRecognition ? 'text-light-secondary' : 'text-blueberry'
             }`}
           >
-            {isRecognition ? 'Modo 01 — Reconocimiento' : 'Modo 02 — Construcción'}
+            {isRecognition ? t('header.modeRecognitionTitle') : t('header.modeConstructionTitle')}
           </span>
           <h2
             id="session-modal-title"
             className="font-headline text-headline-md text-light-on-surface"
           >
-            Resultado de la sesión
+            {t('session.title')}
           </h2>
         </div>
 
         <div className="grid grid-cols-3 gap-3">
           <div className="aero-pill-idle border border-light-outline-variant rounded p-3 flex flex-col gap-0.5 text-center">
             <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
-              Ejercicios
+              {t('session.exercises')}
             </span>
             <span
               id="summary-attempts"
@@ -67,7 +69,9 @@ export function SessionModal({ open, mode, attempts, score, onClose }: SessionMo
             </span>
           </div>
           <div className="aero-pill-idle border border-light-outline-variant rounded p-3 flex flex-col gap-0.5 text-center">
-            <span className="font-mono text-label-sm text-light-primary uppercase">Aciertos</span>
+            <span className="font-mono text-label-sm text-light-primary uppercase">
+              {t('session.score')}
+            </span>
             <span
               id="summary-score"
               className="font-headline text-headline-md text-light-primary tabular-nums"
@@ -76,7 +80,9 @@ export function SessionModal({ open, mode, attempts, score, onClose }: SessionMo
             </span>
           </div>
           <div className="aero-pill-idle border border-light-outline-variant rounded p-3 flex flex-col gap-0.5 text-center">
-            <span className="font-mono text-label-sm text-blueberry uppercase">Precisión</span>
+            <span className="font-mono text-label-sm text-blueberry uppercase">
+              {t('session.accuracy')}
+            </span>
             <span
               id="summary-accuracy"
               className="font-headline text-headline-md text-blueberry tabular-nums"
@@ -91,7 +97,7 @@ export function SessionModal({ open, mode, attempts, score, onClose }: SessionMo
             id="summary-empty-note"
             className="font-body text-body-md text-light-on-surface-variant text-center"
           >
-            Aún no comprobaste ningún ejercicio en esta sesión.
+            {t('session.empty')}
           </p>
         )}
 
@@ -102,7 +108,7 @@ export function SessionModal({ open, mode, attempts, score, onClose }: SessionMo
             onClick={onClose}
             className="aero-pill-idle inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-light-outline-variant text-light-on-surface font-body text-label-lg hover:border-light-primary transition-all duration-state-change"
           >
-            <span>Seguir practicando</span>
+            <span>{t('session.continue')}</span>
           </button>
           <Link
             to="/"
@@ -111,7 +117,7 @@ export function SessionModal({ open, mode, attempts, score, onClose }: SessionMo
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               home
             </span>
-            <span>Volver al menú</span>
+            <span>{t('session.back')}</span>
           </Link>
         </div>
       </div>

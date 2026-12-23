@@ -3,6 +3,7 @@ import type { Notation, StringSetId, TriadQuality, Voicing } from '../../types/m
 import { createTriadSpelling } from '../../engine/chords';
 import { getStringLegendLabel, indexToStringNumber, STRING_SETS } from '../../engine/fretboard';
 import { getSimpleNoteName, localizeNoteName } from '../../engine/notes';
+import { useLanguage } from '../../features/settings/LanguageContext';
 
 interface FretboardLayout {
   width: number;
@@ -79,6 +80,7 @@ export function RecognitionFretboard({
   rootPc,
   quality,
 }: RecognitionFretboardProps) {
+  const { t } = useLanguage();
   const compact = useCompactLayout();
   const layout = compact ? COMPACT_LAYOUT : DESKTOP_LAYOUT;
   const {
@@ -320,7 +322,7 @@ export function RecognitionFretboard({
       viewBox={`0 0 ${width} ${height}`}
       className="w-full h-auto"
       role="img"
-      aria-label="Diagrama de tríada para reconocer en el diapasón"
+      aria-label={t('recognition.fretboardAria')}
     >
       {elements}
     </svg>

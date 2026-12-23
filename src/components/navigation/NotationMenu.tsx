@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../../features/settings/LanguageContext';
 import { useNotation } from '../../features/settings/NotationContext';
 import type { Notation } from '../../types/music';
 
@@ -27,6 +28,7 @@ export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
         dropdown: 'notation-dropdown',
       };
   const { notation, setNotation } = useNotation();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -64,7 +66,7 @@ export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
     <div
       id={ids.wrapper}
       ref={wrapperRef}
-      className={isCard ? 'relative w-full' : 'relative w-[260px] max-w-full'}
+      className={isCard ? 'relative w-full' : 'relative w-auto lg:w-[260px] max-w-full'}
     >
       <div
         className={
@@ -98,14 +100,16 @@ export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
                 : 'border-transparent text-light-on-surface-variant'
           }`}
         >
-          <span>Notación</span>
+          <span>{t('notation.button')}</span>
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             expand_more
           </span>
         </button>
         <span
           id={ids.notes}
-          className="font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap"
+          className={`font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap ${
+            isCard ? '' : 'hidden lg:block'
+          }`}
         >
           {NOTE_SET_LABELS[notation]}
         </span>
@@ -132,7 +136,7 @@ export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
               : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-on-surface'
           }`}
         >
-          <span className="font-body text-label-lg font-bold">Clave americana</span>
+          <span className="font-body text-label-lg font-bold">{t('notation.american')}</span>
           <span className={`font-mono text-label-sm ${notation === 'american' ? 'opacity-90' : 'opacity-85'}`}>
             {NOTE_SET_LABELS.american}
           </span>
@@ -150,7 +154,7 @@ export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
               : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-on-surface'
           }`}
         >
-          <span className="font-body text-label-lg font-bold">Latina</span>
+          <span className="font-body text-label-lg font-bold">{t('notation.latin')}</span>
           <span className={`font-mono text-label-sm ${notation === 'latin' ? 'opacity-90' : 'opacity-85'}`}>
             {NOTE_SET_LABELS.latin}
           </span>

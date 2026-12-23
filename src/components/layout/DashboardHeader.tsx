@@ -1,13 +1,18 @@
+import { LanguageMenu } from '../navigation/LanguageMenu';
 import { NotationMenu } from '../navigation/NotationMenu';
 import { HeaderTriadConstellation } from '../ui/HeaderTriadConstellation';
 import { Logo } from '../ui/Logo';
+import { useLanguage } from '../../features/settings/LanguageContext';
 
 export function DashboardHeader() {
+  const { t } = useLanguage();
+
   return (
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-30">
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-3.5 md:py-4 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-3">
-        {/* Mobile: compact brand lockup */}
-        <div className="flex items-center justify-center gap-3 sm:hidden">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-3.5 md:py-4 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        {/* Mobile: compact brand lockup + compact language selector */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:hidden">
+          <div aria-hidden="true" />
           <div className="flex items-center gap-2.5 min-w-0">
             <Logo variant="full" className="w-9 h-9" />
             <div className="flex flex-col items-start min-w-0">
@@ -18,6 +23,9 @@ export function DashboardHeader() {
                 GUITAR TRIAD TRAINER
               </span>
             </div>
+          </div>
+          <div className="justify-self-end">
+            <LanguageMenu />
           </div>
         </div>
 
@@ -39,11 +47,12 @@ export function DashboardHeader() {
           </div>
         </div>
 
-        {/* Desktop: right notation navigation */}
-        <div className="hidden sm:flex justify-end">
-          <nav aria-label="Navegación principal" className="min-w-0">
+        {/* Desktop: right notation navigation + language selector */}
+        <div className="hidden sm:flex items-center justify-end gap-2 lg:gap-4">
+          <nav aria-label={t('nav.main')} className="min-w-0">
             <NotationMenu />
           </nav>
+          <LanguageMenu compactUntilLg />
         </div>
       </div>
     </header>
