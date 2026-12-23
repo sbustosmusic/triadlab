@@ -164,7 +164,7 @@ export function RecognitionPage() {
               </p>
             </div>
 
-            <div className="aero-pill-idle border border-light-outline-variant rounded p-3.5 flex flex-col gap-1 shrink-0 min-w-[200px]">
+            <div className="hidden sm:flex aero-pill-idle border border-light-outline-variant rounded p-3.5 flex-col gap-1 shrink-0 min-w-[200px]">
               <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
                 Contexto del diagrama
               </span>

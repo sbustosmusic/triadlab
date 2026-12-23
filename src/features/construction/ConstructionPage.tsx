@@ -87,11 +87,6 @@ export function ConstructionPage() {
       ? 'Notas colocadas: -'
       : `Notas colocadas: ${placedEntries.join(' · ')}`;
 
-  const tuningLegend =
-    notation === 'latin'
-      ? 'AFINACIÓN ESTÁNDAR · Mi La Re Sol Si Mi'
-      : 'AFINACIÓN ESTÁNDAR · E A D G B E';
-
   const handleTogglePlace = (stringNumber: StringNumber, fret: number) => {
     setPlaced((previous) => {
       const next: PlacedFrets = { ...previous };
@@ -244,48 +239,48 @@ export function ConstructionPage() {
           </div>
 
           {/* Target Spec Pills */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
-            <div className="aero-pill-idle border border-light-outline-variant rounded p-3.5 flex flex-col gap-1 min-w-[155px]">
-              <span className="font-mono text-label-sm text-tangerine uppercase">Especie</span>
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-3 w-full sm:w-auto sm:shrink-0">
+            <div className="aero-pill-idle border border-light-outline-variant rounded px-1.5 py-2 sm:p-3.5 flex flex-col gap-0.5 sm:gap-1 min-w-0">
+              <span className="font-mono text-[10px] sm:text-label-sm text-tangerine uppercase leading-tight">Especie</span>
               <span
                 id="target-quality"
-                className="font-title text-title-md text-light-on-surface"
+                className="font-title text-body-sm sm:text-title-md text-light-on-surface leading-tight break-words"
               >
                 {exercise.quality}
               </span>
               <span
                 id="target-formula"
-                className="font-mono text-label-sm text-light-primary tabular-nums"
+                className="font-mono text-[10px] sm:text-label-sm text-light-primary tabular-nums leading-tight"
               >
                 {definition.formula}
               </span>
             </div>
-            <div className="aero-pill-idle border border-light-outline-variant rounded p-3.5 flex flex-col gap-1 min-w-[175px]">
-              <span className="font-mono text-label-sm text-blueberry uppercase">Inversión</span>
+            <div className="aero-pill-idle border border-light-outline-variant rounded px-1.5 py-2 sm:p-3.5 flex flex-col gap-0.5 sm:gap-1 min-w-0">
+              <span className="font-mono text-[10px] sm:text-label-sm text-blueberry uppercase leading-tight">Inversión</span>
               <span
                 id="target-inversion"
-                className="font-title text-title-md text-light-on-surface"
+                className="font-title text-body-sm sm:text-title-md text-light-on-surface leading-tight break-words"
               >
                 {targetInversion}
               </span>
               <span
                 id="target-bass"
-                className="font-mono text-label-sm text-blueberry tabular-nums"
+                className="font-mono text-[10px] sm:text-label-sm text-blueberry tabular-nums leading-tight break-words"
               >
                 {inversionCipher}
               </span>
             </div>
-            <div className="aero-pill-idle border border-light-outline-variant rounded p-3.5 flex flex-col gap-1 min-w-[155px]">
-              <span className="font-mono text-label-sm text-light-secondary uppercase">Cuerdas</span>
+            <div className="aero-pill-idle border border-light-outline-variant rounded px-1.5 py-2 sm:p-3.5 flex flex-col gap-0.5 sm:gap-1 min-w-0">
+              <span className="font-mono text-[10px] sm:text-label-sm text-light-secondary uppercase leading-tight">Cuerdas</span>
               <span
                 id="target-stringset"
-                className="font-title text-title-md text-light-on-surface"
+                className="font-title text-body-sm sm:text-title-md text-light-on-surface leading-tight break-words"
               >
                 {stringSetDef.label}
               </span>
               <span
                 id="target-string-nums"
-                className="font-mono text-label-sm text-light-secondary tabular-nums"
+                className="font-mono text-[10px] sm:text-label-sm text-light-secondary tabular-nums leading-tight break-words"
               >
                 Set {stringSetDef.range}
               </span>
@@ -299,7 +294,7 @@ export function ConstructionPage() {
           className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-6 flex flex-col gap-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-col gap-0.5">
+            <div className="flex min-w-0 max-w-full flex-col gap-0.5">
               <h2
                 id="board-heading"
                 className="font-headline text-headline-md text-light-on-surface text-balance"
@@ -308,7 +303,7 @@ export function ConstructionPage() {
               </h2>
               <span
                 id="placed-readout"
-                className="font-mono text-mono-md text-light-on-surface-variant tabular-nums"
+                className="block max-w-full overflow-x-auto whitespace-nowrap font-mono text-mono-md text-light-on-surface-variant tabular-nums"
               >
                 {placedReadout}
               </span>
@@ -318,7 +313,7 @@ export function ConstructionPage() {
               id="btn-clear-board"
               type="button"
               onClick={handleClear}
-              className="aero-pill-idle inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant text-light-on-surface-variant font-body text-body-sm hover:border-light-secondary hover:text-light-on-surface transition-colors duration-state-change"
+              className="aero-pill-idle shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant text-light-on-surface-variant font-body text-body-sm hover:border-light-secondary hover:text-light-on-surface transition-colors duration-state-change"
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 restart_alt
@@ -401,44 +396,28 @@ export function ConstructionPage() {
           </div>
 
           {/* Legend & Feedback Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-5 text-light-on-surface-variant">
-              <div className="flex items-center gap-2">
-                <span
-                  className="w-3.5 h-3.5 rounded-full bg-light-secondary inline-block shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-label-sm">Tu selección</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className="w-3.5 h-3.5 rounded-full bg-tangerine inline-block shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-label-sm">Fundamental (1)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className="w-3.5 h-3.5 rounded-full bg-blueberry inline-block shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-label-sm">3.ª / 4.ª</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className="w-3.5 h-3.5 rounded-full bg-accent inline-block shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-label-sm">5.ª</span>
-              </div>
+          <div className="flex flex-wrap items-center gap-5 text-light-on-surface-variant">
+            <div className="flex items-center gap-2">
+              <span
+                className="w-3.5 h-3.5 rounded-full bg-tangerine inline-block shrink-0"
+                aria-hidden="true"
+              />
+              <span className="font-mono text-label-sm">1a</span>
             </div>
-
-            <span
-              id="tuning-legend"
-              className="font-mono text-label-sm text-light-on-surface-variant"
-            >
-              {tuningLegend}
-            </span>
+            <div className="flex items-center gap-2">
+              <span
+                className="w-3.5 h-3.5 rounded-full bg-blueberry inline-block shrink-0"
+                aria-hidden="true"
+              />
+              <span className="font-mono text-label-sm">3a/4a</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className="w-3.5 h-3.5 rounded-full bg-accent inline-block shrink-0"
+                aria-hidden="true"
+              />
+              <span className="font-mono text-label-sm">5a</span>
+            </div>
           </div>
 
           <FeedbackBanner
