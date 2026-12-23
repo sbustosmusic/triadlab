@@ -210,7 +210,7 @@ export function ConfigurationPage() {
                   className={`h-full rounded-md backdrop-blur-md p-5 flex flex-col justify-between gap-3 cursor-pointer transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary ${
                     selected
                       ? 'aero-mode-active border-2 border-light-secondary'
-                      : 'aero-glass border border-light-outline-variant hover:border-light-secondary'
+                      : 'aero-glass border-2 border-light-outline-variant hover:border-light-secondary'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-4">
@@ -288,9 +288,12 @@ export function ConfigurationPage() {
                 id="btn-reset-config"
                 type="button"
                 onClick={handleReset}
-                className="font-mono text-label-sm text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change uppercase"
+                className="aero-pill-idle inline-flex shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant text-light-on-surface-variant font-body text-body-sm hover:border-light-secondary hover:text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
               >
-                <span>Restablecer selección</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  restart_alt
+                </span>
+                <span className="whitespace-nowrap">Restablecer selección</span>
               </button>
             </div>
 

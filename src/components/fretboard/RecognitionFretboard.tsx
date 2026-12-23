@@ -289,7 +289,7 @@ export function RecognitionFretboard({
       else if (note.degree === 2) fill = 'url(#recogFifthBead)';
       else fill = 'url(#recogThirdBead)';
     } else {
-      fill = note.isBass ? 'url(#recogThirdBead)' : 'url(#recogMysteryBead)';
+      fill = 'url(#recogMysteryBead)';
     }
 
     const label = revealed
