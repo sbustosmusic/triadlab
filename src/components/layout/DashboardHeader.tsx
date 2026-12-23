@@ -7,7 +7,7 @@ export function DashboardHeader() {
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-30">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-3.5 md:py-4 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-3">
         {/* Mobile: compact brand lockup */}
-        <div className="flex items-center gap-3 sm:hidden">
+        <div className="flex items-center justify-center gap-3 sm:hidden">
           <div className="flex items-center gap-2.5 min-w-0">
             <Logo variant="full" className="w-9 h-9" />
             <div className="flex flex-col items-start min-w-0">

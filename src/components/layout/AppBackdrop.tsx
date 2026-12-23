@@ -17,7 +17,7 @@ export function AppBackdrop({
           fill="none"
         >
           {/* Upper-Right Triad Geometry */}
-          <g transform="translate(1210, 210)">
+          <g transform="translate(1210, 560)">
             <polygon
               points="0,-160 145,95 -145,95"
               fill="#E4F2F5"
@@ -72,6 +72,8 @@ export function AppBackdrop({
               strokeLinejoin="round"
             />
             <circle cx="0" cy="-65" r="4.5" fill="#E5B65D" fillOpacity="0.40" />
+            <circle cx="58" cy="38" r="4" fill="#2B6878" fillOpacity="0.30" />
+            <circle cx="-58" cy="38" r="4" fill="#A84B24" fillOpacity="0.28" />
           </g>
         </svg>
       </div>
