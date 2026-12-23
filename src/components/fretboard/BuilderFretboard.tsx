@@ -61,6 +61,12 @@ export function BuilderFretboard({
   const chordToneNames = new Map<number, string>(
     spelling.notes.map((note) => [note.pc, localizeNoteName(note.name, notation)]),
   );
+  const solutionTones = new Map(exercise.voicing.notes.map((note) => [note.pc, note]));
+  const solutionFill = (note: (typeof exercise.voicing.notes)[number]): string => {
+    if (note.isRoot) return 'url(#solRootOrb)';
+    if (note.degree === 2) return 'url(#solFifthOrb)';
+    return 'url(#solThirdOrb)';
+  };
 
   const nameForPc = (pc: number): string =>
     chordToneNames.get(pc) ?? getSimpleNoteName(pc, notation, exercise.preferFlat);
@@ -294,14 +300,16 @@ export function BuilderFretboard({
     const x = fretCenterX(fret);
     const pc = getPcAt(stringNumber, fret);
     const noteText = nameForPc(pc);
+    const matchingTone = showSolution ? solutionTones.get(pc) : undefined;
+    const isCorrectTone = matchingTone !== undefined;
 
     elements.push(
       <g key={`user-note-${stringNumber}`}>
         <circle
           cx={x}
           cy={y}
-          r="12"
-          fill="url(#userOrb)"
+          r={isCorrectTone ? 13 : 12}
+          fill={matchingTone ? solutionFill(matchingTone) : 'url(#userOrb)'}
           stroke="#FFFFFF"
           strokeWidth="1.8"
           className="pointer-events-none"
@@ -326,15 +334,11 @@ export function BuilderFretboard({
   if (showSolution) {
     for (const note of exercise.voicing.notes) {
       if (!isFretVisible(note.fret)) continue;
+      if (placed[note.stringNumber] === note.fret) continue;
       const row = 5 - note.stringIndex;
       const y = TOP_PAD + row * STRING_GAP;
       const x = fretCenterX(note.fret);
-
-      let fill: string;
-      if (note.isRoot) fill = 'url(#solRootOrb)';
-      else if (note.degree === 2) fill = 'url(#solFifthOrb)';
-      else fill = 'url(#solThirdOrb)';
-
+      const fill = solutionFill(note);
       const noteText = nameForPc(note.pc);
 
       elements.push(

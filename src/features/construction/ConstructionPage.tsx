@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { TrainingHeader } from '../../components/layout/TrainingHeader';
@@ -29,25 +29,8 @@ const VISIBLE_FRETS = 12;
 const MIN_WINDOW_START = 1;
 const MAX_WINDOW_START = DEFAULT_MAX_FRET - VISIBLE_FRETS + 1;
 
-function useIsMobileViewport(): boolean {
-  const [isMobile, setIsMobile] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
-  );
-
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 639px)');
-    const handleChange = () => setIsMobile(query.matches);
-    handleChange();
-    query.addEventListener('change', handleChange);
-    return () => query.removeEventListener('change', handleChange);
-  }, []);
-
-  return isMobile;
-}
-
 export function ConstructionPage() {
   useDocumentTitle('TRIAD LAB — Modo 02: Construcción');
-  const isMobile = useIsMobileViewport();
   const location = useLocation();
   const { notation } = useNotation();
 
@@ -99,10 +82,6 @@ export function ConstructionPage() {
     });
 
   const placedCount = placedEntries.length;
-  const placedReadout =
-    placedCount === 0
-      ? 'Notas colocadas: -'
-      : `Notas colocadas: ${placedEntries.join(' · ')}`;
 
   const handleTogglePlace = (stringNumber: StringNumber, fret: number) => {
     setPlaced((previous) => {
@@ -318,161 +297,38 @@ export function ConstructionPage() {
           aria-labelledby="board-heading"
           className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-6 flex flex-col gap-4 sm:gap-5"
         >
-          {isMobile ? (
-            <div className="flex flex-col gap-3">
-              <h2
-                id="board-heading"
-                className="font-headline text-headline-md text-light-on-surface text-balance"
-              >
-                Diapasón interactivo
-              </h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex h-24 min-w-0 flex-col justify-between gap-2">
-                  <div className="aero-pill-idle border border-light-outline-variant rounded-full p-1 flex items-center justify-between gap-1">
-                    <button
-                      id="btn-fretboard-prev"
-                      type="button"
-                      onClick={() => shiftWindow(-1)}
-                      disabled={windowStart <= MIN_WINDOW_START}
-                      aria-label="Desplazar el diapasón a trastes más graves"
-                      className={`aero-pill-idle inline-flex items-center justify-center w-7 h-7 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                        windowStart <= MIN_WINDOW_START
-                          ? 'opacity-50 cursor-not-allowed'
-                          : 'hover:border-light-primary'
-                      }`}
-                    >
-                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                        chevron_left
-                      </span>
-                    </button>
-                    <span
-                      id="fretboard-window-label"
-                      className="flex-1 min-w-0 text-center font-mono text-[11px] text-light-on-surface tabular-nums whitespace-nowrap"
-                      aria-live="polite"
-                    >
-                      {`${windowStart} – ${windowStart + VISIBLE_FRETS - 1}`}
-                    </span>
-                    <button
-                      id="btn-fretboard-next"
-                      type="button"
-                      onClick={() => shiftWindow(1)}
-                      disabled={windowStart >= MAX_WINDOW_START}
-                      aria-label="Desplazar el diapasón a trastes más agudos"
-                      className={`aero-pill-idle inline-flex items-center justify-center w-7 h-7 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                        windowStart >= MAX_WINDOW_START
-                          ? 'opacity-50 cursor-not-allowed'
-                          : 'hover:border-light-primary'
-                      }`}
-                    >
-                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                        chevron_right
-                      </span>
-                    </button>
-                  </div>
-                  <button
-                    id="btn-clear-board"
-                    type="button"
-                    onClick={handleClear}
-                    className="aero-pill-idle w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border border-light-outline-variant text-light-on-surface-variant font-body text-body-sm hover:border-light-secondary hover:text-light-on-surface transition-colors duration-state-change"
-                  >
-                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                      restart_alt
-                    </span>
-                    <span className="whitespace-nowrap">Limpiar notas</span>
-                  </button>
-                </div>
-
-                <div className="h-24 min-w-0 overflow-y-auto rounded-md border border-light-outline-variant bg-light-surface-container-highest/55 px-3 py-2 flex flex-col gap-1">
-                  <span className="font-mono text-[10px] font-semibold uppercase leading-tight text-light-on-surface-variant">
-                    Notas colocadas
-                  </span>
-                  {placedCount === 0 ? (
-                    <span
-                      id="placed-readout"
-                      className="font-mono text-mono-md text-light-on-surface-variant"
-                    >
-                      -
-                    </span>
-                  ) : (
-                    <ul
-                      id="placed-readout"
-                      className="flex flex-col gap-0.5 font-mono text-[11px] leading-snug text-light-on-surface-variant tabular-nums"
-                    >
-                      {placedEntries.map((entry) => (
-                        <li key={entry}>{entry}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex min-w-0 max-w-full flex-col gap-0.5">
-                  <h2
-                    id="board-heading"
-                    className="font-headline text-headline-md text-light-on-surface text-balance"
-                  >
-                    Diapasón interactivo
-                  </h2>
-                  <span
-                    id="placed-readout"
-                    className="block max-w-full overflow-x-auto whitespace-nowrap font-mono text-mono-md text-light-on-surface-variant tabular-nums"
-                  >
-                    {placedReadout}
-                  </span>
-                </div>
-
-                <button
-                  id="btn-clear-board"
-                  type="button"
-                  onClick={handleClear}
-                  className="aero-pill-idle shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant text-light-on-surface-variant font-body text-body-sm hover:border-light-secondary hover:text-light-on-surface transition-colors duration-state-change"
-                >
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    restart_alt
-                  </span>
-                  <span>Limpiar notas</span>
-                </button>
-              </div>
-
-              {/* Fretboard window shifter (frets 0–24, 12 frets visible at once) */}
-              <div className="aero-pill-idle border border-light-outline-variant rounded-full px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="material-symbols-outlined text-[18px] text-light-secondary"
-                    aria-hidden="true"
-                  >
-                    swap_horiz
-                  </span>
-                  <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
-                    Desplazar diapasón
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-3">
+            <h2
+              id="board-heading"
+              className="font-headline text-headline-md text-light-on-surface text-balance"
+            >
+              Diapasón interactivo
+            </h2>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="flex h-24 sm:h-28 min-w-0 flex-col justify-between gap-2">
+                <div className="aero-pill-idle border border-light-outline-variant rounded-full p-1 sm:p-1.5 flex items-center justify-between gap-1 sm:gap-2">
                   <button
                     id="btn-fretboard-prev"
                     type="button"
                     onClick={() => shiftWindow(-1)}
                     disabled={windowStart <= MIN_WINDOW_START}
                     aria-label="Desplazar el diapasón a trastes más graves"
-                    className={`aero-pill-idle inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+                    className={`aero-pill-idle inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
                       windowStart <= MIN_WINDOW_START
                         ? 'opacity-50 cursor-not-allowed'
                         : 'hover:border-light-primary'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    <span className="material-symbols-outlined text-[16px] sm:text-[20px]" aria-hidden="true">
                       chevron_left
                     </span>
                   </button>
                   <span
                     id="fretboard-window-label"
-                    className="font-mono text-label-sm text-light-on-surface tabular-nums min-w-[132px] text-center"
+                    className="flex-1 min-w-0 text-center font-mono text-[11px] sm:text-label-sm text-light-on-surface tabular-nums whitespace-nowrap"
                     aria-live="polite"
                   >
-                    {`Trastes ${windowStart} – ${windowStart + VISIBLE_FRETS - 1}`}
+                    {`${windowStart} – ${windowStart + VISIBLE_FRETS - 1}`}
                   </span>
                   <button
                     id="btn-fretboard-next"
@@ -480,20 +336,54 @@ export function ConstructionPage() {
                     onClick={() => shiftWindow(1)}
                     disabled={windowStart >= MAX_WINDOW_START}
                     aria-label="Desplazar el diapasón a trastes más agudos"
-                    className={`aero-pill-idle inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+                    className={`aero-pill-idle inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full border border-light-outline-variant text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
                       windowStart >= MAX_WINDOW_START
                         ? 'opacity-50 cursor-not-allowed'
                         : 'hover:border-light-primary'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    <span className="material-symbols-outlined text-[16px] sm:text-[20px]" aria-hidden="true">
                       chevron_right
                     </span>
                   </button>
                 </div>
+                <button
+                  id="btn-clear-board"
+                  type="button"
+                  onClick={handleClear}
+                  className="aero-pill-idle w-full inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-light-outline-variant text-light-on-surface-variant font-body text-body-sm hover:border-light-secondary hover:text-light-on-surface transition-colors duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-[15px] sm:text-[16px]" aria-hidden="true">
+                    restart_alt
+                  </span>
+                  <span className="whitespace-nowrap">Limpiar notas</span>
+                </button>
               </div>
-            </>
-          )}
+
+              <div className="h-24 sm:h-28 min-w-0 overflow-y-auto rounded-md border border-light-outline-variant bg-light-surface-container-highest/55 px-3 py-2 flex flex-col gap-1">
+                <span className="font-mono text-[10px] sm:text-label-sm font-semibold uppercase leading-tight text-light-on-surface-variant">
+                  Notas colocadas
+                </span>
+                {placedCount === 0 ? (
+                  <span
+                    id="placed-readout"
+                    className="font-mono text-mono-md text-light-on-surface-variant"
+                  >
+                    -
+                  </span>
+                ) : (
+                  <ul
+                    id="placed-readout"
+                    className="flex flex-col gap-0.5 font-mono text-[11px] sm:text-label-sm leading-snug text-light-on-surface-variant tabular-nums"
+                  >
+                    {placedEntries.map((entry) => (
+                      <li key={entry}>{entry}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </div>
 
           {/* 6-String Interactive SVG (movable 12-fret window) */}
           <div className="bg-light-surface-bright border border-light-outline-variant rounded p-3 sm:p-4 overflow-x-auto shadow-inner">
