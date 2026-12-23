@@ -49,10 +49,10 @@ export function DashboardHeader() {
 
         {/* Desktop: right notation navigation + language selector */}
         <div className="hidden sm:flex items-center justify-end gap-2 lg:gap-4">
+          <LanguageMenu compactUntilLg />
           <nav aria-label={t('nav.main')} className="min-w-0">
             <NotationMenu />
           </nav>
-          <LanguageMenu compactUntilLg />
         </div>
       </div>
     </header>
