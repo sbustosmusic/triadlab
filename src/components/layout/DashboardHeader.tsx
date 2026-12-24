@@ -57,12 +57,12 @@ export function DashboardHeader() {
             <LanguageMenu compactUntil="lg" />
           </span>
           <div className="relative flex items-center">
+            <div className="hidden md:flex mr-2 lg:mr-0 lg:absolute lg:left-[94px] lg:top-1/2 lg:-translate-y-1/2">
+              <AlterationControl />
+            </div>
             <nav aria-label={t('nav.main')} className="min-w-0">
               <NotationMenu />
             </nav>
-            <div className="hidden lg:flex absolute left-[94px] top-1/2 -translate-y-1/2">
-              <AlterationControl />
-            </div>
           </div>
         </div>
       </div>
