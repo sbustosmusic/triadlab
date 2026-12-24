@@ -74,20 +74,24 @@ export function ConstructionPage() {
 
   const rootDisplay = localizeNoteName(spelling.rootName, notation);
   const promptTitle = `${rootDisplay} ${qualityLabel(exercise.quality)}`;
-  const susSolutions = getEquivalentSusSolutions(exercise).map((solution, index) => ({
-    ...solution,
-    rootName: localizeNoteName(spelling.notes[index].name, notation),
-  }));
-  const susSolutionsText = susSolutions
+  const susAlternativesText = getEquivalentSusSolutions(exercise)
+    .map((solution, index) => ({
+      ...solution,
+      rootName: localizeNoteName(spelling.notes[index].name, notation),
+    }))
+    .filter(
+      (solution) =>
+        !(
+          solution.rootPc === exercise.rootPc &&
+          solution.quality === exercise.quality &&
+          solution.inversion === exercise.inversion
+        ),
+    )
     .map(
       (solution) =>
         `${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
     )
     .join(' · ');
-  const withEquivalenceInfo = (message: string) =>
-    susSolutionsText
-      ? `${message} ${t('construction.equivalences', { solutions: susSolutionsText })}`
-      : message;
 
   const nameForPc = (pc: number): string =>
     noteNameMap.get(pc) ?? getSimpleNoteName(pc, notation, exercise.preferFlat);
@@ -176,15 +180,16 @@ export function ConstructionPage() {
     const expectedNames = result.expectedPcs.map((pc) => nameForPc(pc)).join(' – ');
 
     if (result.correct) {
+      const baseMessage = t('construction.feedback.correct', {
+        root: rootDisplay,
+        quality: qualityLabel(exercise.quality),
+        inversion: targetInversion,
+      });
       setFeedback({
         tone: 'correct',
-        message: withEquivalenceInfo(
-          t('construction.feedback.correct', {
-            root: rootDisplay,
-            quality: qualityLabel(exercise.quality),
-            inversion: targetInversion,
-          }),
-        ),
+        message: susAlternativesText
+          ? `${baseMessage} ${t('equivalence.note', { solutions: susAlternativesText })}`
+          : baseMessage,
         notes: expectedNames,
       });
     } else {
@@ -192,21 +197,17 @@ export function ConstructionPage() {
       if (result.chordCorrect && !result.inversionCorrect) {
         setFeedback({
           tone: 'incorrect',
-          message: withEquivalenceInfo(
-            t('construction.feedback.wrongInversion', { cipher: inversionCipher }),
-          ),
+          message: t('construction.feedback.wrongInversion', { cipher: inversionCipher }),
           notes: t('construction.feedback.expected', { notes: expectedNames }),
         });
       } else {
         setFeedback({
           tone: 'incorrect',
-          message: withEquivalenceInfo(
-            t('construction.feedback.wrongPosition', {
-              root: rootDisplay,
-              quality: qualityLabel(exercise.quality),
-              cipher: inversionCipher,
-            }),
-          ),
+          message: t('construction.feedback.wrongPosition', {
+            root: rootDisplay,
+            quality: qualityLabel(exercise.quality),
+            cipher: inversionCipher,
+          }),
           notes: t('construction.feedback.expected', { notes: expectedNames }),
         });
       }
@@ -227,7 +228,7 @@ export function ConstructionPage() {
 
     setFeedback({
       tone: 'correct',
-      message: withEquivalenceInfo(t('construction.feedback.solution', { frets })),
+      message: t('construction.feedback.solution', { frets }),
       notes: noteNames,
     });
   };

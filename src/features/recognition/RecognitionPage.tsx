@@ -15,7 +15,7 @@ import { recordAnswer } from '../statistics/statsStorage';
 import { generateExercise } from '../../engine/exerciseGenerator';
 import {
   getEquivalentRecognitionSolutions,
-  isSusFamilyQuality,
+  getEquivalentSusSolutions,
   validateRecognitionAnswer,
 } from '../../engine/answerValidation';
 import { createTriadSpelling } from '../../engine/chords';
@@ -77,11 +77,24 @@ export function RecognitionPage() {
         `${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
     )
     .join(' · ');
-  const hasSusEquivalence = isSusFamilyQuality(exercise.quality);
-  const withSusEquivalenceInfo = (message: string) =>
-    hasSusEquivalence
-      ? `${message} ${t('recognition.feedback.equivalences', { solutions: solutionsText })}`
-      : message;
+  const susAlternativesText = getEquivalentSusSolutions(exercise)
+    .map((solution, index) => ({
+      ...solution,
+      rootName: localizeNoteName(spelling.notes[index].name, notation),
+    }))
+    .filter(
+      (solution) =>
+        !(
+          solution.rootPc === exercise.rootPc &&
+          solution.quality === exercise.quality &&
+          solution.inversion === exercise.inversion
+        ),
+    )
+    .map(
+      (solution) =>
+        `${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
+    )
+    .join(' · ');
 
   const selectedRootName = localizeNoteName(
     createTriadSpelling(selectedRootPc, selectedQuality).rootName,
@@ -122,17 +135,21 @@ export function RecognitionPage() {
     recordAnswer('reconocimiento', result.correct);
 
     if (result.correct) {
+      const baseMessage = hasAlternativeReadings
+        ? t('recognition.feedback.correctEquivalent', {
+            solutions: solutionsText,
+          })
+        : t('recognition.feedback.correct', {
+            root: rootDisplay,
+            quality: qualityLabel(exercise.quality),
+            inversion: inversionLabel(exercise.inversion),
+          });
+      const message = !hasAlternativeReadings && susAlternativesText
+        ? `${baseMessage} ${t('equivalence.note', { solutions: susAlternativesText })}`
+        : baseMessage;
       setFeedback({
         tone: 'correct',
-        message: hasAlternativeReadings
-          ? t('recognition.feedback.correctEquivalent', {
-              solutions: solutionsText,
-            })
-          : t('recognition.feedback.correct', {
-              root: rootDisplay,
-              quality: qualityLabel(exercise.quality),
-              inversion: inversionLabel(exercise.inversion),
-            }),
+        message,
         notes: chordNotes,
       });
     } else if (result.chordCorrect && !result.inversionCorrect) {
@@ -142,23 +159,19 @@ export function RecognitionPage() {
       );
       setFeedback({
         tone: 'incorrect',
-        message: withSusEquivalenceInfo(
-          t('recognition.feedback.wrongInversion', {
-            inversion: inversionLabel(matchedReading?.inversion ?? exercise.inversion),
-          }),
-        ),
+        message: t('recognition.feedback.wrongInversion', {
+          inversion: inversionLabel(matchedReading?.inversion ?? exercise.inversion),
+        }),
         notes: chordNotes,
       });
     } else {
       setFeedback({
         tone: 'incorrect',
-        message: withSusEquivalenceInfo(
-          t('recognition.feedback.wrongChord', {
-            root: rootDisplay,
-            quality: qualityLabel(exercise.quality),
-            inversion: inversionLabel(exercise.inversion),
-          }),
-        ),
+        message: t('recognition.feedback.wrongChord', {
+          root: rootDisplay,
+          quality: qualityLabel(exercise.quality),
+          inversion: inversionLabel(exercise.inversion),
+        }),
         notes: chordNotes,
       });
     }

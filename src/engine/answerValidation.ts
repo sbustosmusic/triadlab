@@ -96,8 +96,7 @@ export function getEquivalentSusSolutions(
 
 /**
  * All recognition readings accepted for a given exercise: the three symmetric
- * readings of augmented triads, the three Sus4/Sus2/Cuartal readings, or the
- * single canonical solution for every other quality.
+ * readings of augmented triads, or the single canonical solution otherwise.
  */
 export function getEquivalentRecognitionSolutions(
   exercise: Pick<Exercise, 'rootPc' | 'quality' | 'inversion'>,
@@ -107,9 +106,6 @@ export function getEquivalentRecognitionSolutions(
       ...solution,
       quality: 'Aumentado' as const,
     }));
-  }
-  if (isSusFamilyQuality(exercise.quality)) {
-    return getEquivalentSusSolutions(exercise);
   }
   return [
     {
@@ -130,16 +126,25 @@ export function validateRecognitionAnswer(
   const expectedRoot = normalizePc(exercise.rootPc);
   const answerRoot = normalizePc(answer.rootPc);
   const answerInversion = normalizeInversion(answer.inversion);
+  const qualityCorrect = answer.quality === exercise.quality;
   const expectedInversion = normalizeInversion(exercise.inversion);
-  const chordMatch = getEquivalentRecognitionSolutions(exercise).find(
-    (solution) => solution.rootPc === answerRoot && solution.quality === answer.quality,
-  );
-  const rootCorrect = answerRoot === expectedRoot || Boolean(chordMatch);
-  const qualityCorrect = answer.quality === exercise.quality || Boolean(chordMatch);
-  const chordCorrect = Boolean(chordMatch);
-  const inversionCorrect = chordMatch
-    ? answerInversion === chordMatch.inversion
-    : answerInversion === expectedInversion;
+  let rootCorrect = answerRoot === expectedRoot;
+  let inversionCorrect = answerInversion === expectedInversion;
+
+  // Augmented triads are symmetrical: each chord tone can be understood as the
+  // root of an equivalent augmented triad. Accept those equivalent roots when
+  // the inversion is adjusted accordingly for the chosen root.
+  if (!rootCorrect && qualityCorrect && exercise.quality === 'Aumentado') {
+    const equivalent = getEquivalentAugmentedSolutions(exercise).find(
+      (solution) => solution.rootPc === answerRoot,
+    );
+    if (equivalent) {
+      rootCorrect = true;
+      inversionCorrect = answerInversion === equivalent.inversion;
+    }
+  }
+
+  const chordCorrect = rootCorrect && qualityCorrect;
 
   return {
     correct: chordCorrect && inversionCorrect,
