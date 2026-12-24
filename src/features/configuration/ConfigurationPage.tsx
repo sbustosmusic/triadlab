@@ -325,7 +325,7 @@ export function ConfigurationPage() {
               </header>
               <div
                 id="quality-group"
-                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
+                className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"
                 role="group"
                 aria-label={t('home.config.qualityAria')}
               >

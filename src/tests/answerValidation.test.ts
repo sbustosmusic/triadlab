@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   getEquivalentAugmentedSolutions,
+  getEquivalentSusSolutions,
   validateChordAnswer,
   validateConstructionAnswer,
   validateRecognitionAnswer,
@@ -113,6 +114,36 @@ describe('recognition answer validation', () => {
         { rootPc: 4, quality: 'Mayor', inversion: 0 },
       ).rootCorrect,
     ).toBe(false);
+  });
+
+  it('accepts Sus4, Sus2 and Cuartal as equivalent readings of the same chord', () => {
+    // C Sus4 root position = F Sus2 second inversion = G Cuartal first inversion.
+    const sus4 = { rootPc: 0, quality: 'Sus4' as const, inversion: 0 as const };
+
+    expect(getEquivalentSusSolutions(sus4)).toEqual([
+      { rootPc: 0, quality: 'Sus4', inversion: 0 },
+      { rootPc: 5, quality: 'Sus2', inversion: 2 },
+      { rootPc: 7, quality: 'Cuartal', inversion: 1 },
+    ]);
+    expect(
+      validateRecognitionAnswer(sus4, { rootPc: 5, quality: 'Sus2', inversion: 2 }),
+    ).toMatchObject({ correct: true, chordCorrect: true, inversionCorrect: true });
+    expect(
+      validateRecognitionAnswer(sus4, { rootPc: 7, quality: 'Cuartal', inversion: 1 }),
+    ).toMatchObject({ correct: true, chordCorrect: true, inversionCorrect: true });
+  });
+
+  it('rejects an equivalent Sus-family reading with the wrong inversion', () => {
+    const sus4 = { rootPc: 0, quality: 'Sus4' as const, inversion: 0 as const };
+    expect(
+      validateRecognitionAnswer(sus4, { rootPc: 5, quality: 'Sus2', inversion: 0 }),
+    ).toEqual({
+      correct: false,
+      rootCorrect: true,
+      qualityCorrect: true,
+      chordCorrect: true,
+      inversionCorrect: false,
+    });
   });
 });
 

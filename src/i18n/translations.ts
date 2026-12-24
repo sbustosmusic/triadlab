@@ -25,6 +25,8 @@ const es = {
   'quality.Mayor': 'Mayor',
   'quality.Menor': 'Menor',
   'quality.Sus4': 'Sus4',
+  'quality.Sus2': 'Sus2',
+  'quality.Cuartal': 'Cuartal',
   'quality.Disminuido': 'Disminuido',
   'quality.Aumentado': 'Aumentado',
   'quality.all': 'Todas las especies',
@@ -106,6 +108,7 @@ const es = {
   'recognition.context.frets': 'Trastes: {frets}',
   'recognition.reveal.visible': 'Solución visible: {root} {quality} ({inversion})',
   'recognition.reveal.augmented': '3 soluciones posibles: {roots} como fundamental',
+  'recognition.reveal.equivalent': '3 soluciones posibles: {solutions}',
   'recognition.reveal.hidden': 'Nombres de notas ocultos hasta comprobar',
   'recognition.answer': 'Tu respuesta',
   'recognition.step.root': '1. Fundamental',
@@ -117,12 +120,16 @@ const es = {
   'recognition.feedback.correct': '¡Correcto! {root} {quality} en {inversion}.',
   'recognition.feedback.correctAugmented':
     '¡Correcto! Ingresaste una de las 3 soluciones posibles: {solutions}.',
+  'recognition.feedback.correctEquivalent':
+    '¡Correcto! Ingresaste una de las 3 soluciones posibles: {solutions}.',
+  'recognition.feedback.equivalences': 'Lecturas equivalentes: {solutions}.',
   'recognition.feedback.wrongInversion':
     'Acorde correcto, pero la inversión no es la correcta. Debería ser {inversion}.',
   'recognition.feedback.wrongChord':
     'Respuesta correcta: {root} {quality} ({inversion}).',
   'recognition.feedback.solution': 'Solución: {root} {quality} · {inversion}.',
   'recognition.feedback.solutionAugmented': '3 soluciones posibles: {solutions}.',
+  'recognition.feedback.solutionEquivalent': '3 soluciones posibles: {solutions}.',
   'recognition.fretboardAria': 'Diagrama de tríada para reconocer en el diapasón',
 
   'construction.kicker': 'Construye en el diapasón',
@@ -145,6 +152,7 @@ const es = {
     'Posición incorrecta para {root} {quality} ({cipher}).',
   'construction.feedback.expected': 'Esperado: {notes}',
   'construction.feedback.solution': 'Solución mostrada · Trastes {frets}',
+  'construction.equivalences': 'También puede verse como: {solutions}.',
   'construction.fretboardAria':
     'Diapasón interactivo de 12 trastes para construir tríadas, trastes {start} a {end}',
 
@@ -183,6 +191,8 @@ const en: Record<TranslationKey, string> = {
   'quality.Mayor': 'Major',
   'quality.Menor': 'Minor',
   'quality.Sus4': 'Sus4',
+  'quality.Sus2': 'Sus2',
+  'quality.Cuartal': 'Quartal',
   'quality.Disminuido': 'Diminished',
   'quality.Aumentado': 'Augmented',
   'quality.all': 'All qualities',
@@ -264,6 +274,7 @@ const en: Record<TranslationKey, string> = {
   'recognition.context.frets': 'Frets: {frets}',
   'recognition.reveal.visible': 'Solution visible: {root} {quality} ({inversion})',
   'recognition.reveal.augmented': '3 possible solutions: {roots} as root',
+  'recognition.reveal.equivalent': '3 possible solutions: {solutions}',
   'recognition.reveal.hidden': 'Note names hidden until checked',
   'recognition.answer': 'Your answer',
   'recognition.step.root': '1. Root',
@@ -275,12 +286,16 @@ const en: Record<TranslationKey, string> = {
   'recognition.feedback.correct': 'Correct! {root} {quality} | {inversion}.',
   'recognition.feedback.correctAugmented':
     'Correct! You entered one of the 3 possible solutions: {solutions}.',
+  'recognition.feedback.correctEquivalent':
+    'Correct! You entered one of the 3 possible solutions: {solutions}.',
+  'recognition.feedback.equivalences': 'Equivalent readings: {solutions}.',
   'recognition.feedback.wrongInversion':
     'Chord is correct, but the inversion is not. It should be {inversion}.',
   'recognition.feedback.wrongChord':
     'Correct answer: {root} {quality} ({inversion}).',
   'recognition.feedback.solution': 'Solution: {root} {quality} · {inversion}.',
   'recognition.feedback.solutionAugmented': '3 possible solutions: {solutions}.',
+  'recognition.feedback.solutionEquivalent': '3 possible solutions: {solutions}.',
   'recognition.fretboardAria': 'Triad diagram to recognize on the fretboard',
 
   'construction.kicker': 'Build on the fretboard',
@@ -303,6 +318,7 @@ const en: Record<TranslationKey, string> = {
     'Incorrect position for {root} {quality} ({cipher}).',
   'construction.feedback.expected': 'Expected: {notes}',
   'construction.feedback.solution': 'Solution shown · Frets {frets}',
+  'construction.equivalences': 'It can also be read as: {solutions}.',
   'construction.fretboardAria':
     'Interactive 12-fret fretboard for building triads, frets {start} to {end}',
 

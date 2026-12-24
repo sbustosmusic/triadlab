@@ -4,6 +4,8 @@ export const TRIAD_QUALITIES: readonly TriadQuality[] = [
   'Mayor',
   'Menor',
   'Sus4',
+  'Sus2',
+  'Cuartal',
   'Disminuido',
   'Aumentado',
 ];
@@ -40,6 +42,20 @@ export const QUALITY_DEFINITIONS: Record<TriadQuality, TriadQualityDefinition> =
     degreeLabels: ['1', '4', '5'],
     formula: '1 · 4 · 5',
     letterSteps: [0, 3, 4],
+  },
+  Sus2: {
+    quality: 'Sus2',
+    intervals: [0, 2, 7],
+    degreeLabels: ['1', '2', '5'],
+    formula: '1 · 2 · 5',
+    letterSteps: [0, 1, 4],
+  },
+  Cuartal: {
+    quality: 'Cuartal',
+    intervals: [0, 5, 10],
+    degreeLabels: ['1', '4', 'b7'],
+    formula: '1 · 4 · b7',
+    letterSteps: [0, 3, 6],
   },
   Disminuido: {
     quality: 'Disminuido',

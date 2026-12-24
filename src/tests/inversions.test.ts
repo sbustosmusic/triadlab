@@ -40,6 +40,8 @@ describe('inversion definitions', () => {
     expect(getInversionBassLabel('Menor', 1)).toBe('b3');
     expect(getInversionBassLabel('Sus4', 1)).toBe('4');
     expect(getInversionBassLabel('Sus4', 0)).toBe('1');
+    expect(getInversionBassLabel('Sus2', 1)).toBe('2');
+    expect(getInversionBassLabel('Cuartal', 2)).toBe('b7');
     expect(getInversionBassLabel('Aumentado', 2)).toBe('#5');
   });
 

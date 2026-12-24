@@ -14,16 +14,20 @@ const EXPECTED_INTERVALS: Record<string, [number, number, number]> = {
   Mayor: [0, 4, 7],
   Menor: [0, 3, 7],
   Sus4: [0, 5, 7],
+  Sus2: [0, 2, 7],
+  Cuartal: [0, 5, 10],
   Disminuido: [0, 3, 6],
   Aumentado: [0, 4, 8],
 };
 
 describe('triad generation', () => {
-  it('defines the five triad qualities with the correct interval structures', () => {
+  it('defines the seven triad qualities with the correct interval structures', () => {
     expect([...TRIAD_QUALITIES]).toEqual([
       'Mayor',
       'Menor',
       'Sus4',
+      'Sus2',
+      'Cuartal',
       'Disminuido',
       'Aumentado',
     ]);
@@ -49,6 +53,8 @@ describe('triad generation', () => {
     expect(getTriadPitchClasses(0, 'Mayor')).toEqual([0, 4, 7]);
     expect(getTriadPitchClasses(0, 'Menor')).toEqual([0, 3, 7]);
     expect(getTriadPitchClasses(0, 'Sus4')).toEqual([0, 5, 7]);
+    expect(getTriadPitchClasses(0, 'Sus2')).toEqual([0, 2, 7]);
+    expect(getTriadPitchClasses(0, 'Cuartal')).toEqual([0, 5, 10]);
     expect(getTriadPitchClasses(0, 'Disminuido')).toEqual([0, 3, 6]);
     expect(getTriadPitchClasses(0, 'Aumentado')).toEqual([0, 4, 8]);
     expect(getTriadPitchClasses(7, 'Menor')).toEqual([7, 10, 2]);
@@ -79,6 +85,16 @@ describe('triad generation', () => {
       'C',
       'E',
       'G#',
+    ]);
+    expect(createTriadSpelling(0, 'Sus2').notes.map((note) => note.name)).toEqual([
+      'C',
+      'D',
+      'G',
+    ]);
+    expect(createTriadSpelling(0, 'Cuartal').notes.map((note) => note.name)).toEqual([
+      'C',
+      'F',
+      'Bb',
     ]);
     expect(createTriadSpelling(6, 'Mayor').notes.map((note) => note.name)).toEqual([
       'F#',
@@ -127,6 +143,11 @@ describe('chord identification from notes', () => {
     expect(identifyTriadFromPcs([10, 2, 7])).toEqual({ rootPc: 7, quality: 'Menor' });
     expect(identifyTriadFromPcs([8, 0, 5])).toEqual({ rootPc: 5, quality: 'Menor' });
     expect(identifyTriadFromPcs([0, 5, 7])).toEqual({ rootPc: 0, quality: 'Sus4' });
+    expect(identifyTriadsFromPcs([0, 5, 7])).toEqual([
+      { rootPc: 0, quality: 'Sus4' },
+      { rootPc: 5, quality: 'Sus2' },
+      { rootPc: 7, quality: 'Cuartal' },
+    ]);
     expect(identifyTriadFromPcs([0, 3, 6])).toEqual({ rootPc: 0, quality: 'Disminuido' });
   });
 

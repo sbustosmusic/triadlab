@@ -12,7 +12,10 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { loadTrainingFilter } from '../../services/trainingConfig';
 import { recordAnswer } from '../statistics/statsStorage';
 import { generateExercise } from '../../engine/exerciseGenerator';
-import { validateConstructionAnswer } from '../../engine/answerValidation';
+import {
+  getEquivalentSusSolutions,
+  validateConstructionAnswer,
+} from '../../engine/answerValidation';
 import { createTriadSpelling, getChordToneNameMap } from '../../engine/chords';
 import { getInversionCipher } from '../../engine/inversions';
 import { getQualityDefinition } from '../../engine/intervals';
@@ -71,6 +74,20 @@ export function ConstructionPage() {
 
   const rootDisplay = localizeNoteName(spelling.rootName, notation);
   const promptTitle = `${rootDisplay} ${qualityLabel(exercise.quality)}`;
+  const susSolutions = getEquivalentSusSolutions(exercise).map((solution, index) => ({
+    ...solution,
+    rootName: localizeNoteName(spelling.notes[index].name, notation),
+  }));
+  const susSolutionsText = susSolutions
+    .map(
+      (solution) =>
+        `${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
+    )
+    .join(' · ');
+  const withEquivalenceInfo = (message: string) =>
+    susSolutionsText
+      ? `${message} ${t('construction.equivalences', { solutions: susSolutionsText })}`
+      : message;
 
   const nameForPc = (pc: number): string =>
     noteNameMap.get(pc) ?? getSimpleNoteName(pc, notation, exercise.preferFlat);
@@ -161,11 +178,13 @@ export function ConstructionPage() {
     if (result.correct) {
       setFeedback({
         tone: 'correct',
-        message: t('construction.feedback.correct', {
-          root: rootDisplay,
-          quality: qualityLabel(exercise.quality),
-          inversion: targetInversion,
-        }),
+        message: withEquivalenceInfo(
+          t('construction.feedback.correct', {
+            root: rootDisplay,
+            quality: qualityLabel(exercise.quality),
+            inversion: targetInversion,
+          }),
+        ),
         notes: expectedNames,
       });
     } else {
@@ -173,17 +192,21 @@ export function ConstructionPage() {
       if (result.chordCorrect && !result.inversionCorrect) {
         setFeedback({
           tone: 'incorrect',
-          message: t('construction.feedback.wrongInversion', { cipher: inversionCipher }),
+          message: withEquivalenceInfo(
+            t('construction.feedback.wrongInversion', { cipher: inversionCipher }),
+          ),
           notes: t('construction.feedback.expected', { notes: expectedNames }),
         });
       } else {
         setFeedback({
           tone: 'incorrect',
-          message: t('construction.feedback.wrongPosition', {
-            root: rootDisplay,
-            quality: qualityLabel(exercise.quality),
-            cipher: inversionCipher,
-          }),
+          message: withEquivalenceInfo(
+            t('construction.feedback.wrongPosition', {
+              root: rootDisplay,
+              quality: qualityLabel(exercise.quality),
+              cipher: inversionCipher,
+            }),
+          ),
           notes: t('construction.feedback.expected', { notes: expectedNames }),
         });
       }
@@ -204,7 +227,7 @@ export function ConstructionPage() {
 
     setFeedback({
       tone: 'correct',
-      message: t('construction.feedback.solution', { frets }),
+      message: withEquivalenceInfo(t('construction.feedback.solution', { frets })),
       notes: noteNames,
     });
   };

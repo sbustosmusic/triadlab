@@ -24,6 +24,18 @@ export interface EquivalentAugmentedSolution {
   inversion: Inversion;
 }
 
+export interface EquivalentRecognitionSolution {
+  rootPc: number;
+  quality: TriadQuality;
+  inversion: Inversion;
+}
+
+const SUS_FAMILY_QUALITIES: ReadonlyArray<TriadQuality> = ['Sus4', 'Sus2', 'Cuartal'];
+
+export function isSusFamilyQuality(quality: TriadQuality): boolean {
+  return SUS_FAMILY_QUALITIES.includes(quality);
+}
+
 /**
  * Returns the three equivalent root/inversion readings of an augmented triad.
  * For other qualities it returns the single canonical solution.
@@ -42,6 +54,73 @@ export function getEquivalentAugmentedSolutions(
 }
 
 /**
+ * Returns the same sounding Sus4/Sus2/Cuartal chord read from each of its
+ * three chord tones as root, with the inversion that matches the same bass.
+ */
+export function getEquivalentSusSolutions(
+  exercise: Pick<Exercise, 'rootPc' | 'quality' | 'inversion'>,
+): EquivalentRecognitionSolution[] {
+  if (!isSusFamilyQuality(exercise.quality)) return [];
+
+  const basePcs = getTriadPitchClasses(exercise.rootPc, exercise.quality);
+  const bassPc = basePcs[normalizeInversion(exercise.inversion)];
+  const solutions: EquivalentRecognitionSolution[] = [];
+
+  for (const candidateRoot of basePcs) {
+    const relative = basePcs.map((pc) => normalizePc(pc - candidateRoot));
+    const has = (interval: number) => relative.includes(interval);
+    const candidateQuality: TriadQuality | null =
+      has(2) && has(7)
+        ? 'Sus2'
+        : has(5) && has(7)
+          ? 'Sus4'
+          : has(5) && has(10)
+            ? 'Cuartal'
+            : null;
+
+    if (!candidateQuality) continue;
+
+    const candidatePcs = getTriadPitchClasses(candidateRoot, candidateQuality);
+    const bassDegree = candidatePcs.indexOf(bassPc);
+    if (bassDegree !== -1) {
+      solutions.push({
+        rootPc: candidateRoot,
+        quality: candidateQuality,
+        inversion: bassDegree as Inversion,
+      });
+    }
+  }
+
+  return solutions;
+}
+
+/**
+ * All recognition readings accepted for a given exercise: the three symmetric
+ * readings of augmented triads, the three Sus4/Sus2/Cuartal readings, or the
+ * single canonical solution for every other quality.
+ */
+export function getEquivalentRecognitionSolutions(
+  exercise: Pick<Exercise, 'rootPc' | 'quality' | 'inversion'>,
+): EquivalentRecognitionSolution[] {
+  if (exercise.quality === 'Aumentado') {
+    return getEquivalentAugmentedSolutions(exercise).map((solution) => ({
+      ...solution,
+      quality: 'Aumentado' as const,
+    }));
+  }
+  if (isSusFamilyQuality(exercise.quality)) {
+    return getEquivalentSusSolutions(exercise);
+  }
+  return [
+    {
+      rootPc: normalizePc(exercise.rootPc),
+      quality: exercise.quality,
+      inversion: normalizeInversion(exercise.inversion),
+    },
+  ];
+}
+
+/**
  * Recognition mode: validates chord root, quality and inversion.
  */
 export function validateRecognitionAnswer(
@@ -51,25 +130,16 @@ export function validateRecognitionAnswer(
   const expectedRoot = normalizePc(exercise.rootPc);
   const answerRoot = normalizePc(answer.rootPc);
   const answerInversion = normalizeInversion(answer.inversion);
-  const qualityCorrect = answer.quality === exercise.quality;
   const expectedInversion = normalizeInversion(exercise.inversion);
-  let rootCorrect = answerRoot === expectedRoot;
-  let inversionCorrect = answerInversion === expectedInversion;
-
-  // Augmented triads are symmetrical: each chord tone can be understood as the
-  // root of an equivalent augmented triad. Accept those equivalent roots when
-  // the inversion is adjusted accordingly for the chosen root.
-  if (!rootCorrect && qualityCorrect && exercise.quality === 'Aumentado') {
-    const equivalent = getEquivalentAugmentedSolutions(exercise).find(
-      (solution) => solution.rootPc === answerRoot,
-    );
-    if (equivalent) {
-      rootCorrect = true;
-      inversionCorrect = answerInversion === equivalent.inversion;
-    }
-  }
-
-  const chordCorrect = rootCorrect && qualityCorrect;
+  const chordMatch = getEquivalentRecognitionSolutions(exercise).find(
+    (solution) => solution.rootPc === answerRoot && solution.quality === answer.quality,
+  );
+  const rootCorrect = answerRoot === expectedRoot || Boolean(chordMatch);
+  const qualityCorrect = answer.quality === exercise.quality || Boolean(chordMatch);
+  const chordCorrect = Boolean(chordMatch);
+  const inversionCorrect = chordMatch
+    ? answerInversion === chordMatch.inversion
+    : answerInversion === expectedInversion;
 
   return {
     correct: chordCorrect && inversionCorrect,

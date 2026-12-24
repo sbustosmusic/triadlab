@@ -14,7 +14,8 @@ import { loadTrainingFilter } from '../../services/trainingConfig';
 import { recordAnswer } from '../statistics/statsStorage';
 import { generateExercise } from '../../engine/exerciseGenerator';
 import {
-  getEquivalentAugmentedSolutions,
+  getEquivalentRecognitionSolutions,
+  isSusFamilyQuality,
   validateRecognitionAnswer,
 } from '../../engine/answerValidation';
 import { createTriadSpelling } from '../../engine/chords';
@@ -63,20 +64,24 @@ export function RecognitionPage() {
   const chordNotes = spelling.notes
     .map((note) => localizeNoteName(note.name, notation))
     .join(' · ');
-  const augmentedSolutions =
-    exercise.quality === 'Aumentado'
-      ? getEquivalentAugmentedSolutions(exercise).map((solution, index) => ({
-          ...solution,
-          rootName: localizeNoteName(spelling.notes[index].name, notation),
-        }))
-      : [];
-  const augmentedRootsText = augmentedSolutions.map((solution) => solution.rootName).join(', ');
-  const augmentedSolutionsText = augmentedSolutions
+  const equivalentSolutions = getEquivalentRecognitionSolutions(exercise).map(
+    (solution, index) => ({
+      ...solution,
+      rootName: localizeNoteName(spelling.notes[index].name, notation),
+    }),
+  );
+  const hasAlternativeReadings = equivalentSolutions.length > 1;
+  const solutionsText = equivalentSolutions
     .map(
       (solution) =>
-        `${solution.rootName} ${qualityLabel('Aumentado')} (${inversionLabel(solution.inversion)})`,
+        `${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
     )
     .join(' · ');
+  const hasSusEquivalence = isSusFamilyQuality(exercise.quality);
+  const withSusEquivalenceInfo = (message: string) =>
+    hasSusEquivalence
+      ? `${message} ${t('recognition.feedback.equivalences', { solutions: solutionsText })}`
+      : message;
 
   const selectedRootName = localizeNoteName(
     createTriadSpelling(selectedRootPc, selectedQuality).rootName,
@@ -92,8 +97,8 @@ export function RecognitionPage() {
     frets: exercise.voicing.frets.join(' - '),
   });
   const revealHint = revealed
-    ? exercise.quality === 'Aumentado'
-      ? t('recognition.reveal.augmented', { roots: augmentedRootsText })
+    ? hasAlternativeReadings
+      ? t('recognition.reveal.equivalent', { solutions: solutionsText })
       : t('recognition.reveal.visible', {
           root: rootDisplay,
           quality: qualityLabel(exercise.quality),
@@ -119,34 +124,41 @@ export function RecognitionPage() {
     if (result.correct) {
       setFeedback({
         tone: 'correct',
-        message:
-          exercise.quality === 'Aumentado'
-            ? t('recognition.feedback.correctAugmented', {
-                solutions: augmentedSolutionsText,
-              })
-            : t('recognition.feedback.correct', {
-                root: rootDisplay,
-                quality: qualityLabel(exercise.quality),
-                inversion: inversionLabel(exercise.inversion),
-              }),
+        message: hasAlternativeReadings
+          ? t('recognition.feedback.correctEquivalent', {
+              solutions: solutionsText,
+            })
+          : t('recognition.feedback.correct', {
+              root: rootDisplay,
+              quality: qualityLabel(exercise.quality),
+              inversion: inversionLabel(exercise.inversion),
+            }),
         notes: chordNotes,
       });
     } else if (result.chordCorrect && !result.inversionCorrect) {
+      const matchedReading = equivalentSolutions.find(
+        (solution) =>
+          solution.rootPc === selectedRootPc && solution.quality === selectedQuality,
+      );
       setFeedback({
         tone: 'incorrect',
-        message: t('recognition.feedback.wrongInversion', {
-          inversion: inversionLabel(exercise.inversion),
-        }),
+        message: withSusEquivalenceInfo(
+          t('recognition.feedback.wrongInversion', {
+            inversion: inversionLabel(matchedReading?.inversion ?? exercise.inversion),
+          }),
+        ),
         notes: chordNotes,
       });
     } else {
       setFeedback({
         tone: 'incorrect',
-        message: t('recognition.feedback.wrongChord', {
-          root: rootDisplay,
-          quality: qualityLabel(exercise.quality),
-          inversion: inversionLabel(exercise.inversion),
-        }),
+        message: withSusEquivalenceInfo(
+          t('recognition.feedback.wrongChord', {
+            root: rootDisplay,
+            quality: qualityLabel(exercise.quality),
+            inversion: inversionLabel(exercise.inversion),
+          }),
+        ),
         notes: chordNotes,
       });
     }
@@ -161,16 +173,15 @@ export function RecognitionPage() {
     setRevealed(true);
     setFeedback({
       tone: 'correct',
-      message:
-        exercise.quality === 'Aumentado'
-          ? t('recognition.feedback.solutionAugmented', {
-              solutions: augmentedSolutionsText,
-            })
-          : t('recognition.feedback.solution', {
-              root: rootDisplay,
-              quality: qualityLabel(exercise.quality),
-              inversion: inversionLabel(exercise.inversion),
-            }),
+      message: hasAlternativeReadings
+        ? t('recognition.feedback.solutionEquivalent', {
+            solutions: solutionsText,
+          })
+        : t('recognition.feedback.solution', {
+            root: rootDisplay,
+            quality: qualityLabel(exercise.quality),
+            inversion: inversionLabel(exercise.inversion),
+          }),
       notes: chordNotes,
     });
   };

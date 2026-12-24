@@ -1,6 +1,13 @@
 export type Notation = 'american' | 'latin';
 
-export type TriadQuality = 'Mayor' | 'Menor' | 'Sus4' | 'Disminuido' | 'Aumentado';
+export type TriadQuality =
+  | 'Mayor'
+  | 'Menor'
+  | 'Sus4'
+  | 'Sus2'
+  | 'Cuartal'
+  | 'Disminuido'
+  | 'Aumentado';
 
 /** 0 = root position (root in bass), 1 = first inversion, 2 = second inversion. */
 export type Inversion = 0 | 1 | 2;

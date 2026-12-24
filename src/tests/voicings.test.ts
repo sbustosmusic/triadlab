@@ -136,8 +136,8 @@ describe('voicing generation', () => {
       }
     }
 
-    expect(validCount).toBe(720);
-    expect(compactCount).toBe(720);
+    expect(validCount).toBe(1008);
+    expect(compactCount).toBe(1008);
   });
 
   it('rejects invalid voicing objects', () => {

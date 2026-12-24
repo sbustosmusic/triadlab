@@ -54,6 +54,8 @@ const QUALITIES: readonly QualityDefinition[] = [
   { intervals: [0, 4, 7], labels: ['1', '3', '5'] }, // Mayor
   { intervals: [0, 3, 7], labels: ['1', 'b3', '5'] }, // Menor
   { intervals: [0, 5, 7], labels: ['1', '4', '5'] }, // Sus4
+  { intervals: [0, 2, 7], labels: ['1', '2', '5'] }, // Sus2
+  { intervals: [0, 5, 10], labels: ['1', '4', 'b7'] }, // Cuartal
   { intervals: [0, 3, 6], labels: ['1', 'b3', 'b5'] }, // Disminuido
   { intervals: [0, 4, 8], labels: ['1', '3', '#5'] }, // Aumentado
 ];
