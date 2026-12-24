@@ -41,18 +41,33 @@ export function RecognitionPage() {
     () => new URLSearchParams(location.search).get('seed'),
     [location.search],
   );
+  const availableRoots =
+    filterInfo.filter.rootPcs === 'all' ? null : filterInfo.filter.rootPcs;
+  const availableQualities =
+    filterInfo.filter.qualities === 'all' ? null : filterInfo.filter.qualities;
+  const availableInversions =
+    filterInfo.filter.inversions === 'all' ? null : filterInfo.filter.inversions;
   const singleRootPc =
-    filterInfo.filter.rootPcs !== 'all' && filterInfo.filter.rootPcs.length === 1
-      ? filterInfo.filter.rootPcs[0]
-      : null;
+    availableRoots && availableRoots.length === 1 ? availableRoots[0] : null;
   const singleQuality =
-    filterInfo.filter.qualities !== 'all' && filterInfo.filter.qualities.length === 1
-      ? filterInfo.filter.qualities[0]
-      : null;
+    availableQualities && availableQualities.length === 1 ? availableQualities[0] : null;
   const singleInversion =
-    filterInfo.filter.inversions !== 'all' && filterInfo.filter.inversions.length === 1
-      ? filterInfo.filter.inversions[0]
-      : null;
+    availableInversions && availableInversions.length === 1 ? availableInversions[0] : null;
+  const defaultRootPc = availableRoots
+    ? availableRoots.includes(0)
+      ? 0
+      : availableRoots[0]
+    : 0;
+  const defaultQuality: TriadQuality = availableQualities
+    ? availableQualities.includes('Mayor')
+      ? 'Mayor'
+      : availableQualities[0]
+    : 'Mayor';
+  const defaultInversion: Inversion = availableInversions
+    ? availableInversions.includes(0)
+      ? 0
+      : availableInversions[0]
+    : 0;
 
   const [exercise, setExercise] = useState<Exercise>(() =>
     generateExercise(filterInfo.filter, seedParam ? { seed: seedParam } : undefined),
@@ -62,12 +77,12 @@ export function RecognitionPage() {
   const [attempted, setAttempted] = useState(0);
   const [answeredCurrent, setAnsweredCurrent] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [selectedRootPc, setSelectedRootPc] = useState<number>(() => singleRootPc ?? 0);
+  const [selectedRootPc, setSelectedRootPc] = useState<number>(() => defaultRootPc);
   const [selectedQuality, setSelectedQuality] = useState<TriadQuality>(
-    () => singleQuality ?? 'Mayor',
+    () => defaultQuality,
   );
   const [selectedInversion, setSelectedInversion] = useState<Inversion>(
-    () => singleInversion ?? 0,
+    () => defaultInversion,
   );
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -345,6 +360,7 @@ export function RecognitionPage() {
                 notation={notation}
                 selectedPcs={[selectedRootPc]}
                 onSelect={(pc) => setSelectedRootPc(pc)}
+                enabledPcs={availableRoots ?? undefined}
               />
             </div>
           </div>
@@ -363,17 +379,22 @@ export function RecognitionPage() {
               >
                 {TRIAD_QUALITIES.map((quality) => {
                   const selected = selectedQuality === quality;
+                  const enabled = !availableQualities || availableQualities.includes(quality);
                   return (
                     <button
                       key={quality}
                       type="button"
                       data-quality={quality}
+                      disabled={!enabled}
+                      aria-disabled={!enabled}
                       aria-pressed={selected}
                       onClick={() => setSelectedQuality(quality)}
                       className={`qual-chip px-4 py-2 rounded-full border font-body text-label-lg transition-all duration-state-change ${
-                        selected
-                          ? 'aero-pill-amber border-light-outline text-light-on-surface'
-                          : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-outline'
+                        !enabled
+                          ? 'border-light-outline-variant bg-light-surface-container-high/60 text-light-on-surface-variant opacity-40 saturate-50 cursor-not-allowed'
+                          : selected
+                            ? 'aero-pill-amber border-light-outline text-light-on-surface'
+                            : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-outline'
                       }`}
                     >
                       {qualityLabel(quality)}
@@ -395,17 +416,23 @@ export function RecognitionPage() {
               >
                 {([0, 1, 2] as const).map((inversion) => {
                   const selected = selectedInversion === inversion;
+                  const enabled =
+                    !availableInversions || availableInversions.includes(inversion);
                   return (
                     <button
                       key={inversion}
                       type="button"
                       data-inversion={inversion}
+                      disabled={!enabled}
+                      aria-disabled={!enabled}
                       aria-pressed={selected}
                       onClick={() => setSelectedInversion(inversion)}
                       className={`inv-chip px-4 py-2 rounded-full border font-body text-label-lg transition-all duration-state-change ${
-                        selected
-                          ? 'aero-pill-olive border-light-outline text-light-on-surface'
-                          : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-outline'
+                        !enabled
+                          ? 'border-light-outline-variant bg-light-surface-container-high/60 text-light-on-surface-variant opacity-40 saturate-50 cursor-not-allowed'
+                          : selected
+                            ? 'aero-pill-olive border-light-outline text-light-on-surface'
+                            : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-outline'
                       }`}
                     >
                       {inversionLabel(inversion)}

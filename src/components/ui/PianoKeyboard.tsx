@@ -15,13 +15,20 @@ interface PianoKeyboardProps {
   notation: Notation;
   selectedPcs: readonly number[];
   onSelect: (pc: number) => void;
+  /** When provided, pitch classes not listed here are greyed out and disabled. */
+  enabledPcs?: readonly number[];
 }
 
 /**
  * Chromatic 12-note keyboard with enharmonic black keys.
  * Structure and classes match the Stitch component exactly.
  */
-export function PianoKeyboard({ notation, selectedPcs, onSelect }: PianoKeyboardProps) {
+export function PianoKeyboard({
+  notation,
+  selectedPcs,
+  onSelect,
+  enabledPcs,
+}: PianoKeyboardProps) {
   const table = NOTE_NAMES[notation];
 
   return (
@@ -30,6 +37,7 @@ export function PianoKeyboard({ notation, selectedPcs, onSelect }: PianoKeyboard
       <div className="grid grid-cols-7 gap-1 sm:gap-1.5 h-full">
         {WHITE_KEY_PCS.map((pc) => {
           const selected = selectedPcs.includes(pc);
+          const enabled = !enabledPcs || enabledPcs.includes(pc);
           const label = getSimpleNoteName(pc, notation, false);
           return (
             <button
@@ -37,13 +45,17 @@ export function PianoKeyboard({ notation, selectedPcs, onSelect }: PianoKeyboard
               type="button"
               data-pc={pc}
               data-key-type="white"
+              disabled={!enabled}
+              aria-disabled={!enabled}
               aria-pressed={selected}
               aria-label={label}
               onClick={() => onSelect(pc)}
               className={`root-chip h-full pb-2.5 rounded-t-sm rounded-b border font-mono text-title-md sm:text-headline-md font-semibold tabular-nums flex flex-col items-center justify-end transition-all duration-state-change ${
-                selected
-                  ? 'aero-pill-tangerine text-light-on-tertiary border-tangerine'
-                  : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-tangerine hover:text-light-on-surface'
+                !enabled
+                  ? 'aero-pill-idle opacity-35 saturate-50 cursor-not-allowed border-light-outline-variant text-light-on-surface-variant'
+                  : selected
+                    ? 'aero-pill-tangerine text-light-on-tertiary border-tangerine'
+                    : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-tangerine hover:text-light-on-surface'
               }`}
             >
               <span>{label}</span>
@@ -55,6 +67,7 @@ export function PianoKeyboard({ notation, selectedPcs, onSelect }: PianoKeyboard
       {/* Black Keys (5 sharps/flats) */}
       {BLACK_KEYS.map(({ pc, left }) => {
         const selected = selectedPcs.includes(pc);
+        const enabled = !enabledPcs || enabledPcs.includes(pc);
         const sharpLabel = table.sharp[pc];
         const flatLabel = table.flat[pc];
         return (
@@ -63,14 +76,18 @@ export function PianoKeyboard({ notation, selectedPcs, onSelect }: PianoKeyboard
             type="button"
             data-pc={pc}
             data-key-type="black"
+            disabled={!enabled}
+            aria-disabled={!enabled}
             aria-pressed={selected}
             aria-label={`${sharpLabel} / ${flatLabel}`}
             onClick={() => onSelect(pc)}
             style={{ left }}
             className={`root-chip absolute top-0 -translate-x-1/2 z-10 w-[10.5%] sm:w-[9%] h-20 sm:h-24 pb-2 rounded-t-sm rounded-b border font-mono text-label-sm sm:text-mono-md font-semibold tabular-nums flex flex-col items-center justify-end gap-1 transition-all duration-state-change ${
-              selected
-                ? 'aero-pill-tangerine text-light-on-primary border-tangerine'
-                : 'piano-black-idle text-light-on-primary border-light-on-surface hover:border-tangerine'
+              !enabled
+                ? 'piano-black-idle opacity-30 saturate-50 cursor-not-allowed text-light-on-primary border-light-outline-variant'
+                : selected
+                  ? 'aero-pill-tangerine text-light-on-primary border-tangerine'
+                  : 'piano-black-idle text-light-on-primary border-light-on-surface hover:border-tangerine'
             }`}
           >
             <span className="leading-tight">{sharpLabel}</span>
