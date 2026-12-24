@@ -18,37 +18,37 @@ export function LanguageMenu({ compactUntil = 'sm' }: LanguageMenuProps) {
   const fullBreakpoint = compactUntil;
   const buttonSizeClasses =
     fullBreakpoint === 'wide'
-      ? 'min-[1400px]:h-10 min-[1400px]:gap-1.5 min-[1400px]:px-3.5'
+      ? 'min-[1500px]:h-10 min-[1500px]:gap-1.5 min-[1500px]:px-3.5'
       : fullBreakpoint === 'lg'
         ? 'lg:h-10 lg:gap-1.5 lg:px-3.5'
         : 'sm:h-10 sm:gap-1.5 sm:px-3.5';
   const iconClasses =
     fullBreakpoint === 'wide'
-      ? 'hidden min-[1400px]:inline'
+      ? 'hidden min-[1500px]:inline'
       : fullBreakpoint === 'lg'
         ? 'hidden lg:inline'
         : 'hidden sm:inline';
   const compactLabelClasses =
     fullBreakpoint === 'wide'
-      ? 'min-[1400px]:hidden'
+      ? 'min-[1500px]:hidden'
       : fullBreakpoint === 'lg'
         ? 'lg:hidden'
         : 'sm:hidden';
   const fullLabelClasses =
     fullBreakpoint === 'wide'
-      ? 'hidden min-[1400px]:inline'
+      ? 'hidden min-[1500px]:inline'
       : fullBreakpoint === 'lg'
         ? 'hidden lg:inline'
         : 'hidden sm:inline';
   const expandIconClasses =
     fullBreakpoint === 'wide'
-      ? 'min-[1400px]:text-[18px]'
+      ? 'min-[1500px]:text-[18px]'
       : fullBreakpoint === 'lg'
         ? 'lg:text-[18px]'
         : 'sm:text-[18px]';
   const dropdownWidthClasses =
     fullBreakpoint === 'wide'
-      ? 'w-36 min-[1400px]:w-44'
+      ? 'w-36 min-[1500px]:w-44'
       : fullBreakpoint === 'lg'
         ? 'w-36 lg:w-44'
         : 'w-36 sm:w-44';

@@ -8,6 +8,11 @@ const NOTE_SET_LABELS: Record<Notation, string> = {
   latin: 'Do · Re · Mi · Fa · Sol · La · Si',
 };
 
+const NOTATION_TRIAD_LABELS: Record<Notation, string> = {
+  american: 'C · E · G',
+  latin: 'Do · Mi · Sol',
+};
+
 interface NotationMenuProps {
   variant?: 'header' | 'card';
 }
@@ -111,7 +116,7 @@ export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
             isCard ? '' : 'hidden lg:block'
           }`}
         >
-          {NOTE_SET_LABELS[notation]}
+          {NOTATION_TRIAD_LABELS[notation]}
         </span>
       </div>
 

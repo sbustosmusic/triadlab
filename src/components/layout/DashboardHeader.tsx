@@ -10,7 +10,7 @@ export function DashboardHeader() {
 
   return (
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-30">
-      <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
+      <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 min-[1340px]:block">
         <LanguageMenu compactUntil="wide" />
       </div>
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-3.5 md:py-4 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
@@ -53,11 +53,11 @@ export function DashboardHeader() {
 
         {/* Desktop: right notation navigation */}
         <div className="hidden sm:flex items-center justify-end gap-2">
-          <span className="lg:hidden">
-            <LanguageMenu compactUntil="lg" />
+          <span className="min-[1340px]:hidden">
+            <LanguageMenu compactUntil="wide" />
           </span>
           <div className="relative flex items-center">
-            <div className="hidden md:flex mr-2 lg:mr-0 lg:absolute lg:left-[94px] lg:top-1/2 lg:-translate-y-1/2">
+            <div className="hidden md:flex z-20 mr-2 lg:mr-0 lg:absolute lg:right-0 lg:top-1/2 lg:-translate-y-1/2">
               <AlterationControl />
             </div>
             <nav aria-label={t('nav.main')} className="min-w-0">

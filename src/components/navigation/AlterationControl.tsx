@@ -63,7 +63,7 @@ export function AlterationControl({ variant = 'header' }: AlterationControlProps
 
   const currentOption =
     ALTERATION_OPTIONS.find((option) => option.value === alteration) ?? ALTERATION_OPTIONS[0];
-  const currentLabel = `${currentOption.symbol} ${t(currentOption.labelKey)}`;
+  const currentLabel = `${t(currentOption.labelKey)} ${currentOption.symbol}`;
 
   return (
     <div
@@ -103,9 +103,6 @@ export function AlterationControl({ variant = 'header' }: AlterationControlProps
           }`}
         >
           <span>{t('alteration.button')}</span>
-          <span className="font-mono text-label-sm font-semibold" aria-hidden="true">
-            {currentOption.symbol}
-          </span>
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             expand_more
           </span>
@@ -113,7 +110,7 @@ export function AlterationControl({ variant = 'header' }: AlterationControlProps
         <span
           id={ids.current}
           className={`font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap ${
-            isCard ? '' : 'hidden lg:block invisible'
+            isCard ? '' : 'hidden lg:block'
           }`}
         >
           {currentLabel}
