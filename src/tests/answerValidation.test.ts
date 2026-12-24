@@ -145,6 +145,24 @@ describe('recognition answer validation', () => {
       inversionCorrect: false,
     });
   });
+
+  it('accepts the three symmetric readings of every Cuartal inversion', () => {
+    for (const inversion of [0, 1, 2] as const) {
+      const cuartal = { rootPc: 0, quality: 'Cuartal' as const, inversion };
+      const solutions = getEquivalentSusSolutions(cuartal);
+
+      expect(solutions).toHaveLength(3);
+      for (const solution of solutions) {
+        expect(validateRecognitionAnswer(cuartal, solution)).toMatchObject({
+          correct: true,
+          rootCorrect: true,
+          qualityCorrect: true,
+          chordCorrect: true,
+          inversionCorrect: true,
+        });
+      }
+    }
+  });
 });
 
 describe('construction answer validation', () => {
