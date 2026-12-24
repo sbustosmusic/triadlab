@@ -29,7 +29,7 @@ export function FeedbackBanner({
 
   return (
     <div id="feedback-banner" hidden={!visible} className={className}>
-      <span id="feedback-text" className="font-body text-body-md">
+      <span id="feedback-text" className="font-body text-body-md whitespace-pre-line text-left">
         {message}
       </span>
       <span id="feedback-notes" className="font-mono text-mono-md tabular-nums">

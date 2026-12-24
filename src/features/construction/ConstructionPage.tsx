@@ -13,6 +13,7 @@ import { loadTrainingFilter } from '../../services/trainingConfig';
 import { recordAnswer } from '../statistics/statsStorage';
 import { generateExercise } from '../../engine/exerciseGenerator';
 import {
+  getEquivalentRecognitionSolutions,
   getEquivalentSusSolutions,
   validateConstructionAnswer,
 } from '../../engine/answerValidation';
@@ -74,7 +75,11 @@ export function ConstructionPage() {
 
   const rootDisplay = localizeNoteName(spelling.rootName, notation);
   const promptTitle = `${rootDisplay} ${qualityLabel(exercise.quality)}`;
-  const susAlternativesText = getEquivalentSusSolutions(exercise)
+  const alternativeReadingsText = (
+    exercise.quality === 'Aumentado'
+      ? getEquivalentRecognitionSolutions(exercise)
+      : getEquivalentSusSolutions(exercise)
+  )
     .map((solution, index) => ({
       ...solution,
       rootName: localizeNoteName(spelling.notes[index].name, notation),
@@ -89,9 +94,9 @@ export function ConstructionPage() {
     )
     .map(
       (solution) =>
-        `${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
+        `• ${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
     )
-    .join(' · ');
+    .join('\n');
 
   const nameForPc = (pc: number): string =>
     noteNameMap.get(pc) ?? getSimpleNoteName(pc, notation, exercise.preferFlat);
@@ -187,8 +192,8 @@ export function ConstructionPage() {
       });
       setFeedback({
         tone: 'correct',
-        message: susAlternativesText
-          ? `${baseMessage} ${t('equivalence.note', { solutions: susAlternativesText })}`
+        message: alternativeReadingsText
+          ? `${baseMessage}\n${t('equivalence.note', { solutions: alternativeReadingsText })}`
           : baseMessage,
         notes: expectedNames,
       });

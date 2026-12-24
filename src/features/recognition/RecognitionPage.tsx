@@ -20,7 +20,7 @@ import {
 } from '../../engine/answerValidation';
 import { createTriadSpelling } from '../../engine/chords';
 import { TRIAD_QUALITIES } from '../../engine/intervals';
-import { localizeNoteName } from '../../engine/notes';
+import { localizeNoteName, normalizePc } from '../../engine/notes';
 import { STRING_SETS } from '../../engine/fretboard';
 import type { Exercise, Inversion, TriadQuality } from '../../types/music';
 
@@ -41,6 +41,18 @@ export function RecognitionPage() {
     () => new URLSearchParams(location.search).get('seed'),
     [location.search],
   );
+  const singleRootPc =
+    filterInfo.filter.rootPcs !== 'all' && filterInfo.filter.rootPcs.length === 1
+      ? filterInfo.filter.rootPcs[0]
+      : null;
+  const singleQuality =
+    filterInfo.filter.qualities !== 'all' && filterInfo.filter.qualities.length === 1
+      ? filterInfo.filter.qualities[0]
+      : null;
+  const singleInversion =
+    filterInfo.filter.inversions !== 'all' && filterInfo.filter.inversions.length === 1
+      ? filterInfo.filter.inversions[0]
+      : null;
 
   const [exercise, setExercise] = useState<Exercise>(() =>
     generateExercise(filterInfo.filter, seedParam ? { seed: seedParam } : undefined),
@@ -50,9 +62,13 @@ export function RecognitionPage() {
   const [attempted, setAttempted] = useState(0);
   const [answeredCurrent, setAnsweredCurrent] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [selectedRootPc, setSelectedRootPc] = useState(0);
-  const [selectedQuality, setSelectedQuality] = useState<TriadQuality>('Mayor');
-  const [selectedInversion, setSelectedInversion] = useState<Inversion>(0);
+  const [selectedRootPc, setSelectedRootPc] = useState<number>(() => singleRootPc ?? 0);
+  const [selectedQuality, setSelectedQuality] = useState<TriadQuality>(
+    () => singleQuality ?? 'Mayor',
+  );
+  const [selectedInversion, setSelectedInversion] = useState<Inversion>(
+    () => singleInversion ?? 0,
+  );
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -64,43 +80,34 @@ export function RecognitionPage() {
   const chordNotes = spelling.notes
     .map((note) => localizeNoteName(note.name, notation))
     .join(' · ');
-  const equivalentSolutions = getEquivalentRecognitionSolutions(exercise).map(
-    (solution, index) => ({
-      ...solution,
-      rootName: localizeNoteName(spelling.notes[index].name, notation),
-    }),
-  );
-  const hasAlternativeReadings = equivalentSolutions.length > 1;
-  const solutionsText = equivalentSolutions
-    .map(
-      (solution) =>
-        `${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
-    )
-    .join(' · ');
-  const susAlternativesText = getEquivalentSusSolutions(exercise)
-    .map((solution, index) => ({
-      ...solution,
-      rootName: localizeNoteName(spelling.notes[index].name, notation),
-    }))
-    .filter(
-      (solution) =>
-        !(
-          solution.rootPc === exercise.rootPc &&
-          solution.quality === exercise.quality &&
-          solution.inversion === exercise.inversion
-        ),
-    )
-    .map(
-      (solution) =>
-        `${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
-    )
-    .join(' · ');
+  const readingSolutions = (
+    exercise.quality === 'Aumentado'
+      ? getEquivalentRecognitionSolutions(exercise)
+      : getEquivalentSusSolutions(exercise)
+  ).map((solution, index) => ({
+    ...solution,
+    rootName: localizeNoteName(spelling.notes[index].name, notation),
+  }));
 
   const selectedRootName = localizeNoteName(
     createTriadSpelling(selectedRootPc, selectedQuality).rootName,
     notation,
   );
   const selectedSummary = `${selectedRootName} · ${qualityLabel(selectedQuality)} · ${inversionLabel(selectedInversion)}`;
+  const alternativeReadingsText = readingSolutions
+    .filter(
+      (solution) =>
+        !(
+          solution.rootPc === normalizePc(selectedRootPc) &&
+          solution.quality === selectedQuality &&
+          solution.inversion === selectedInversion
+        ),
+    )
+    .map(
+      (solution) =>
+        `• ${solution.rootName} ${qualityLabel(solution.quality)} (${inversionLabel(solution.inversion)})`,
+    )
+    .join('\n');
 
   const stringSetMeta = t('stringset.meta', {
     id: exercise.stringSet,
@@ -110,13 +117,11 @@ export function RecognitionPage() {
     frets: exercise.voicing.frets.join(' - '),
   });
   const revealHint = revealed
-    ? hasAlternativeReadings
-      ? t('recognition.reveal.equivalent', { solutions: solutionsText })
-      : t('recognition.reveal.visible', {
-          root: rootDisplay,
-          quality: qualityLabel(exercise.quality),
-          inversion: inversionLabel(exercise.inversion),
-        })
+    ? t('recognition.reveal.visible', {
+        root: rootDisplay,
+        quality: qualityLabel(exercise.quality),
+        inversion: inversionLabel(exercise.inversion),
+      })
     : t('recognition.reveal.hidden');
 
   const handleCheck = () => {
@@ -135,17 +140,13 @@ export function RecognitionPage() {
     recordAnswer('reconocimiento', result.correct);
 
     if (result.correct) {
-      const baseMessage = hasAlternativeReadings
-        ? t('recognition.feedback.correctEquivalent', {
-            solutions: solutionsText,
-          })
-        : t('recognition.feedback.correct', {
-            root: rootDisplay,
-            quality: qualityLabel(exercise.quality),
-            inversion: inversionLabel(exercise.inversion),
-          });
-      const message = !hasAlternativeReadings && susAlternativesText
-        ? `${baseMessage} ${t('equivalence.note', { solutions: susAlternativesText })}`
+      const baseMessage = t('recognition.feedback.correct', {
+        root: selectedRootName,
+        quality: qualityLabel(selectedQuality),
+        inversion: inversionLabel(selectedInversion),
+      });
+      const message = alternativeReadingsText
+        ? `${baseMessage}\n${t('equivalence.note', { solutions: alternativeReadingsText })}`
         : baseMessage;
       setFeedback({
         tone: 'correct',
@@ -153,9 +154,10 @@ export function RecognitionPage() {
         notes: chordNotes,
       });
     } else if (result.chordCorrect && !result.inversionCorrect) {
-      const matchedReading = equivalentSolutions.find(
+      const matchedReading = readingSolutions.find(
         (solution) =>
-          solution.rootPc === selectedRootPc && solution.quality === selectedQuality,
+          solution.rootPc === normalizePc(selectedRootPc) &&
+          solution.quality === selectedQuality,
       );
       setFeedback({
         tone: 'incorrect',
@@ -186,15 +188,11 @@ export function RecognitionPage() {
     setRevealed(true);
     setFeedback({
       tone: 'correct',
-      message: hasAlternativeReadings
-        ? t('recognition.feedback.solutionEquivalent', {
-            solutions: solutionsText,
-          })
-        : t('recognition.feedback.solution', {
-            root: rootDisplay,
-            quality: qualityLabel(exercise.quality),
-            inversion: inversionLabel(exercise.inversion),
-          }),
+      message: t('recognition.feedback.solution', {
+        root: rootDisplay,
+        quality: qualityLabel(exercise.quality),
+        inversion: inversionLabel(exercise.inversion),
+      }),
       notes: chordNotes,
     });
   };
@@ -210,6 +208,9 @@ export function RecognitionPage() {
     setAnsweredCurrent(false);
     setRevealed(false);
     setFeedback(null);
+    if (singleRootPc !== null) setSelectedRootPc(singleRootPc);
+    if (singleQuality !== null) setSelectedQuality(singleQuality);
+    if (singleInversion !== null) setSelectedInversion(singleInversion);
     scrollToTopInstant();
   };
 
