@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type {
+  Alteration,
   Exercise,
   Notation,
   PlacedFrets,
@@ -13,7 +14,7 @@ import {
   getStringLegendLabel,
   indexToStringNumber,
 } from '../../engine/fretboard';
-import { getSimpleNoteName, localizeNoteName } from '../../engine/notes';
+import { getSimpleNoteName, localizeAlteredNoteName } from '../../engine/notes';
 import { useLanguage } from '../../features/settings/LanguageContext';
 
 const WIDTH = 920;
@@ -36,6 +37,7 @@ interface BuilderFretboardProps {
   placed: PlacedFrets;
   showSolution: boolean;
   notation: Notation;
+  alteration: Alteration;
   startFret: number;
   onTogglePlace: (stringNumber: StringNumber, fret: number) => void;
 }
@@ -45,6 +47,7 @@ export function BuilderFretboard({
   placed,
   showSolution,
   notation,
+  alteration,
   startFret,
   onTogglePlace,
 }: BuilderFretboardProps) {
@@ -61,7 +64,10 @@ export function BuilderFretboard({
   const activeStrings = STRING_SETS[exercise.stringSet].stringNumbers;
   const spelling = createTriadSpelling(exercise.rootPc, exercise.quality);
   const chordToneNames = new Map<number, string>(
-    spelling.notes.map((note) => [note.pc, localizeNoteName(note.name, notation)]),
+    spelling.notes.map((note) => [
+      note.pc,
+      localizeAlteredNoteName(note.name, notation, alteration),
+    ]),
   );
   const solutionTones = new Map(exercise.voicing.notes.map((note) => [note.pc, note]));
   const solutionFill = (note: (typeof exercise.voicing.notes)[number]): string => {
@@ -71,7 +77,7 @@ export function BuilderFretboard({
   };
 
   const nameForPc = (pc: number): string =>
-    chordToneNames.get(pc) ?? getSimpleNoteName(pc, notation, exercise.preferFlat);
+    chordToneNames.get(pc) ?? getSimpleNoteName(pc, notation, alteration === 'flat');
 
   const elements: ReactNode[] = [];
 

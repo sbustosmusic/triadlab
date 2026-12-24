@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { Notation, StringSetId, TriadQuality, Voicing } from '../../types/music';
+import type { Alteration, Notation, StringSetId, TriadQuality, Voicing } from '../../types/music';
 import { createTriadSpelling } from '../../engine/chords';
 import { getStringLegendLabel, indexToStringNumber, STRING_SETS } from '../../engine/fretboard';
-import { getSimpleNoteName, localizeNoteName } from '../../engine/notes';
+import { getSimpleNoteName, localizeAlteredNoteName } from '../../engine/notes';
 import { useLanguage } from '../../features/settings/LanguageContext';
 
 interface FretboardLayout {
@@ -68,6 +68,7 @@ interface RecognitionFretboardProps {
   stringSet: StringSetId;
   revealed: boolean;
   notation: Notation;
+  alteration: Alteration;
   rootPc: number;
   quality: TriadQuality;
 }
@@ -77,6 +78,7 @@ export function RecognitionFretboard({
   stringSet,
   revealed,
   notation,
+  alteration,
   rootPc,
   quality,
 }: RecognitionFretboardProps) {
@@ -118,7 +120,10 @@ export function RecognitionFretboard({
 
   const spelling = createTriadSpelling(rootPc, quality);
   const chordToneNames = new Map<number, string>(
-    spelling.notes.map((note) => [note.pc, localizeNoteName(note.name, notation)]),
+    spelling.notes.map((note) => [
+      note.pc,
+      localizeAlteredNoteName(note.name, notation, alteration),
+    ]),
   );
   const activeIndices = STRING_SETS[stringSet].indices;
 
@@ -295,7 +300,7 @@ export function RecognitionFretboard({
     }
 
     const label = revealed
-      ? chordToneNames.get(note.pc) ?? getSimpleNoteName(note.pc, notation, false)
+      ? chordToneNames.get(note.pc) ?? getSimpleNoteName(note.pc, notation, alteration === 'flat')
       : '?';
 
     elements.push(

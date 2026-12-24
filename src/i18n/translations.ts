@@ -67,6 +67,10 @@ const es = {
   'notation.button': 'Notación',
   'notation.american': 'Clave americana',
   'notation.latin': 'Latina',
+  'alteration.button': 'Alteración',
+  'alteration.aria': 'Alteración de las notas',
+  'alteration.sharp': 'Sostenido',
+  'alteration.flat': 'Bemol',
 
   'footer.createdBy': 'Creado por',
   'footer.inspiredBy': 'Inspirado por',
@@ -234,6 +238,10 @@ const en: Record<TranslationKey, string> = {
   'notation.button': 'Notation',
   'notation.american': 'American notation',
   'notation.latin': 'Latin notation',
+  'alteration.button': 'Alteration',
+  'alteration.aria': 'Note accidental spelling',
+  'alteration.sharp': 'Sharp',
+  'alteration.flat': 'Flat',
 
   'footer.createdBy': 'Created by',
   'footer.inspiredBy': 'Inspired by',

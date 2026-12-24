@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
+import { AlterationControl } from '../../components/navigation/AlterationControl';
 import { NotationMenu } from '../../components/navigation/NotationMenu';
 import { HeroFretboard } from '../../components/ui/HeroFretboard';
 import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
@@ -513,8 +514,9 @@ export function ConfigurationPage() {
                   {t('home.config.notation')}
                 </h3>
               </header>
-              <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3">
+              <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3 flex flex-col gap-3">
                 <NotationMenu variant="card" />
+                <AlterationControl variant="card" />
               </div>
             </article>
           </div>

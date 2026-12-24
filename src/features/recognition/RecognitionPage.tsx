@@ -20,7 +20,7 @@ import {
 } from '../../engine/answerValidation';
 import { createTriadSpelling } from '../../engine/chords';
 import { TRIAD_QUALITIES } from '../../engine/intervals';
-import { localizeNoteName, normalizePc } from '../../engine/notes';
+import { localizeAlteredNoteName, normalizePc } from '../../engine/notes';
 import { STRING_SETS } from '../../engine/fretboard';
 import type { Exercise, Inversion, TriadQuality } from '../../types/music';
 
@@ -34,7 +34,7 @@ export function RecognitionPage() {
   const { t, qualityLabel, inversionLabel } = useLanguage();
   useDocumentTitle(t('title.recognition'));
   const location = useLocation();
-  const { notation } = useNotation();
+  const { notation, alteration } = useNotation();
 
   const filterInfo = useMemo(() => loadTrainingFilter(location.search), [location.search]);
   const seedParam = useMemo(
@@ -91,9 +91,9 @@ export function RecognitionPage() {
     () => createTriadSpelling(exercise.rootPc, exercise.quality),
     [exercise.rootPc, exercise.quality],
   );
-  const rootDisplay = localizeNoteName(spelling.rootName, notation);
+  const rootDisplay = localizeAlteredNoteName(spelling.rootName, notation, alteration);
   const chordNotes = spelling.notes
-    .map((note) => localizeNoteName(note.name, notation))
+    .map((note) => localizeAlteredNoteName(note.name, notation, alteration))
     .join(' · ');
   const readingSolutions = (
     exercise.quality === 'Aumentado'
@@ -101,12 +101,13 @@ export function RecognitionPage() {
       : getEquivalentSusSolutions(exercise)
   ).map((solution, index) => ({
     ...solution,
-    rootName: localizeNoteName(spelling.notes[index].name, notation),
+    rootName: localizeAlteredNoteName(spelling.notes[index].name, notation, alteration),
   }));
 
-  const selectedRootName = localizeNoteName(
+  const selectedRootName = localizeAlteredNoteName(
     createTriadSpelling(selectedRootPc, selectedQuality).rootName,
     notation,
+    alteration,
   );
   const selectedSummary = `${selectedRootName} · ${qualityLabel(selectedQuality)} · ${inversionLabel(selectedInversion)}`;
   const alternativeReadingsText = readingSolutions
@@ -286,6 +287,7 @@ export function RecognitionPage() {
               stringSet={exercise.stringSet}
               revealed={revealed}
               notation={notation}
+              alteration={alteration}
               rootPc={exercise.rootPc}
               quality={exercise.quality}
             />

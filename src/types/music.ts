@@ -1,5 +1,7 @@
 export type Notation = 'american' | 'latin';
 
+export type Alteration = 'sharp' | 'flat';
+
 export type TriadQuality =
   | 'Mayor'
   | 'Menor'

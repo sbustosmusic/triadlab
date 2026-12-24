@@ -1,4 +1,4 @@
-import type { Notation } from '../types/music';
+import type { Alteration, Notation } from '../types/music';
 
 export const PITCH_CLASS_COUNT = 12;
 
@@ -96,6 +96,20 @@ export function localizeNoteName(name: string, notation: Notation): string {
   const match = /^([A-G])([#b]{0,2})$/.exec(name);
   if (!match) return name;
   return `${SOLFEGE_BY_LETTER[match[1]]}${match[2]}`;
+}
+
+/**
+ * Converts a note spelling to the selected notation and accidental preference.
+ * "Bb" becomes "A#" in sharp mode and "F#" becomes "Gb" in flat mode.
+ */
+export function localizeAlteredNoteName(
+  name: string,
+  notation: Notation,
+  alteration: Alteration,
+): string {
+  const pc = parseNoteNameToPc(name);
+  if (pc === null) return localizeNoteName(name, notation);
+  return getSimpleNoteName(pc, notation, alteration === 'flat');
 }
 
 /**

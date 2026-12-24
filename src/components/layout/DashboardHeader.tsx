@@ -1,3 +1,4 @@
+import { AlterationControl } from '../navigation/AlterationControl';
 import { LanguageMenu } from '../navigation/LanguageMenu';
 import { NotationMenu } from '../navigation/NotationMenu';
 import { HeaderTriadConstellation } from '../ui/HeaderTriadConstellation';
@@ -54,6 +55,9 @@ export function DashboardHeader() {
         <div className="hidden sm:flex items-center justify-end gap-2">
           <span className="lg:hidden">
             <LanguageMenu compactUntil="lg" />
+          </span>
+          <span className="hidden lg:flex">
+            <AlterationControl />
           </span>
           <nav aria-label={t('nav.main')} className="min-w-0">
             <NotationMenu />
