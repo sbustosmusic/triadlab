@@ -328,7 +328,7 @@ export function ConfigurationPage() {
             </div>
 
             {/* Parameter 1: Chord Qualities (Especie) */}
-            <article className="aero-glass backdrop-blur-md border border-white/90 rounded-md p-4 sm:p-5 flex flex-col gap-3">
+            <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between">
                 <h3 className="font-title text-title-md text-light-on-surface">
                   {t('home.config.quality')}
