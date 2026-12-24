@@ -56,7 +56,7 @@ export function DashboardHeader() {
           <span className="lg:hidden">
             <LanguageMenu compactUntil="lg" />
           </span>
-          <span className="hidden lg:flex">
+          <span className="hidden md:flex">
             <AlterationControl />
           </span>
           <nav aria-label={t('nav.main')} className="min-w-0">
