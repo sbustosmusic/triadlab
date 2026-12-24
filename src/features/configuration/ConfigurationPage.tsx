@@ -371,8 +371,6 @@ export function ConfigurationPage() {
               </div>
             </article>
 
-            <ToolDivider className="-my-1" />
-
             {/* Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
@@ -415,8 +413,6 @@ export function ConfigurationPage() {
                 </button>
               </div>
             </article>
-
-            <ToolDivider className="-my-1" />
 
             {/* Parameter 3 & 4: Inversions + String Sets */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -509,8 +505,6 @@ export function ConfigurationPage() {
                 </div>
               </article>
             </div>
-
-            <ToolDivider className="-my-1 sm:hidden" />
 
             {/* Mobile-only Notation */}
             <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
