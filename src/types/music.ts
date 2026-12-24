@@ -9,7 +9,8 @@ export type TriadQuality =
   | 'Sus2'
   | 'Cuartal'
   | 'Disminuido'
-  | 'Aumentado';
+  | 'Aumentado'
+  | 'MayorB5';
 
 /** 0 = root position (root in bass), 1 = first inversion, 2 = second inversion. */
 export type Inversion = 0 | 1 | 2;

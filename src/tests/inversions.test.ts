@@ -43,6 +43,7 @@ describe('inversion definitions', () => {
     expect(getInversionBassLabel('Sus2', 1)).toBe('2');
     expect(getInversionBassLabel('Cuartal', 2)).toBe('b7');
     expect(getInversionBassLabel('Aumentado', 2)).toBe('#5');
+    expect(getInversionBassLabel('MayorB5', 2)).toBe('b5');
   });
 
   it('formats numeric inversion ciphers as rotated degrees (1 · 3 · 5 format)', () => {
@@ -57,6 +58,7 @@ describe('inversion definitions', () => {
     expect(getInversionCipher('Sus4', 2)).toBe('5 · 1 · 4');
     expect(getInversionCipher('Disminuido', 2)).toBe('b5 · 1 · b3');
     expect(getInversionCipher('Aumentado', 1)).toBe('3 · #5 · 1');
+    expect(getInversionCipher('MayorB5', 1)).toBe('3 · b5 · 1');
     expect(formatInversionCipher(['1', '3', '5'], 1)).toBe('3 · 5 · 1');
   });
 });

@@ -18,10 +18,11 @@ const EXPECTED_INTERVALS: Record<string, [number, number, number]> = {
   Cuartal: [0, 5, 10],
   Disminuido: [0, 3, 6],
   Aumentado: [0, 4, 8],
+  MayorB5: [0, 4, 6],
 };
 
 describe('triad generation', () => {
-  it('defines the seven triad qualities with the correct interval structures', () => {
+  it('defines the eight triad qualities with the correct interval structures', () => {
     expect([...TRIAD_QUALITIES]).toEqual([
       'Mayor',
       'Menor',
@@ -30,6 +31,7 @@ describe('triad generation', () => {
       'Cuartal',
       'Disminuido',
       'Aumentado',
+      'MayorB5',
     ]);
     for (const quality of TRIAD_QUALITIES) {
       expect(QUALITY_DEFINITIONS[quality].intervals).toEqual(EXPECTED_INTERVALS[quality]);
@@ -57,6 +59,7 @@ describe('triad generation', () => {
     expect(getTriadPitchClasses(0, 'Cuartal')).toEqual([0, 5, 10]);
     expect(getTriadPitchClasses(0, 'Disminuido')).toEqual([0, 3, 6]);
     expect(getTriadPitchClasses(0, 'Aumentado')).toEqual([0, 4, 8]);
+    expect(getTriadPitchClasses(0, 'MayorB5')).toEqual([0, 4, 6]);
     expect(getTriadPitchClasses(7, 'Menor')).toEqual([7, 10, 2]);
   });
 
@@ -85,6 +88,16 @@ describe('triad generation', () => {
       'C',
       'E',
       'G#',
+    ]);
+    expect(createTriadSpelling(0, 'MayorB5').notes.map((note) => note.name)).toEqual([
+      'C',
+      'E',
+      'Gb',
+    ]);
+    expect(createTriadSpelling(7, 'MayorB5').notes.map((note) => note.name)).toEqual([
+      'G',
+      'B',
+      'Db',
     ]);
     expect(createTriadSpelling(0, 'Sus2').notes.map((note) => note.name)).toEqual([
       'C',
@@ -149,6 +162,7 @@ describe('chord identification from notes', () => {
       { rootPc: 7, quality: 'Cuartal' },
     ]);
     expect(identifyTriadFromPcs([0, 3, 6])).toEqual({ rootPc: 0, quality: 'Disminuido' });
+    expect(identifyTriadsFromPcs([0, 4, 6])).toEqual([{ rootPc: 0, quality: 'MayorB5' }]);
   });
 
   it('reports the enharmonic ambiguity of symmetrical augmented triads', () => {

@@ -8,6 +8,7 @@ export const TRIAD_QUALITIES: readonly TriadQuality[] = [
   'Cuartal',
   'Disminuido',
   'Aumentado',
+  'MayorB5',
 ];
 
 export interface TriadQualityDefinition {
@@ -69,6 +70,13 @@ export const QUALITY_DEFINITIONS: Record<TriadQuality, TriadQualityDefinition> =
     intervals: [0, 4, 8],
     degreeLabels: ['1', '3', '#5'],
     formula: '1 · 3 · #5',
+    letterSteps: [0, 2, 4],
+  },
+  MayorB5: {
+    quality: 'MayorB5',
+    intervals: [0, 4, 6],
+    degreeLabels: ['1', '3', 'b5'],
+    formula: '1 · 3 · b5',
     letterSteps: [0, 2, 4],
   },
 };

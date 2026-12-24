@@ -125,6 +125,17 @@ describe('recognition answer validation', () => {
     ]);
   });
 
+  it('validates Major b5 without applying equivalence rules', () => {
+    const exercise = { rootPc: 0, quality: 'MayorB5' as const, inversion: 1 as const };
+    expect(
+      validateRecognitionAnswer(exercise, { rootPc: 0, quality: 'MayorB5', inversion: 1 }),
+    ).toMatchObject({ correct: true, chordCorrect: true, inversionCorrect: true });
+    expect(
+      validateRecognitionAnswer(exercise, { rootPc: 0, quality: 'Aumentado', inversion: 1 }).correct,
+    ).toBe(false);
+    expect(getEquivalentSusSolutions(exercise)).toEqual([]);
+  });
+
   it('accepts only one Sus-family answer when only one of them is selected', () => {
     const sus4 = { rootPc: 0, quality: 'Sus4' as const, inversion: 0 as const };
     expect(
@@ -198,6 +209,25 @@ describe('construction answer validation', () => {
       detectedInversion: 1,
       expectedPcs: [10, 2, 7],
       actualPcs: [10, 2, 7],
+    });
+  });
+
+  it('accepts a Major b5 placement (C–E–Gb)', () => {
+    const exercise = {
+      rootPc: 0,
+      quality: 'MayorB5' as const,
+      inversion: 0 as const,
+      stringSet: 6 as const,
+    };
+    const result = validateConstructionAnswer(exercise, { 6: 8, 5: 7, 4: 4 });
+    expect(result).toEqual({
+      complete: true,
+      correct: true,
+      chordCorrect: true,
+      inversionCorrect: true,
+      detectedInversion: 0,
+      expectedPcs: [0, 4, 6],
+      actualPcs: [0, 4, 6],
     });
   });
 
