@@ -113,7 +113,7 @@ export function AlterationControl({ variant = 'header' }: AlterationControlProps
         <span
           id={ids.current}
           className={`font-mono text-label-sm text-light-on-surface-variant whitespace-nowrap ${
-            isCard ? '' : 'invisible'
+            isCard ? '' : 'hidden lg:block invisible'
           }`}
         >
           {currentLabel}
