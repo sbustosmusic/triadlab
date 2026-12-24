@@ -4,6 +4,7 @@ import type {
   Inversion,
   NoteSetValidationResult,
   PlacedFrets,
+  QualityFilter,
   RecognitionAnswer,
   RecognitionValidationResult,
   TriadQuality,
@@ -34,6 +35,10 @@ const SUS_FAMILY_QUALITIES: ReadonlyArray<TriadQuality> = ['Sus4', 'Sus2', 'Cuar
 
 export function isSusFamilyQuality(quality: TriadQuality): boolean {
   return SUS_FAMILY_QUALITIES.includes(quality);
+}
+
+function isQualityAvailable(quality: TriadQuality, qualities: QualityFilter = 'all'): boolean {
+  return qualities === 'all' || qualities.includes(quality);
 }
 
 /**
@@ -116,31 +121,57 @@ export function getEquivalentRecognitionSolutions(
   ];
 }
 
+export interface RecognitionValidationOptions {
+  /** Qualities currently enabled in the training filter; defaults to all. */
+  availableQualities?: QualityFilter;
+}
+
 /**
  * Recognition mode: validates chord root, quality and inversion.
  */
 export function validateRecognitionAnswer(
   exercise: Pick<Exercise, 'rootPc' | 'quality' | 'inversion'>,
   answer: RecognitionAnswer,
+  options: RecognitionValidationOptions = {},
 ): RecognitionValidationResult {
   const expectedRoot = normalizePc(exercise.rootPc);
   const answerRoot = normalizePc(answer.rootPc);
   const answerInversion = normalizeInversion(answer.inversion);
-  const qualityCorrect = answer.quality === exercise.quality;
+  const qualityCorrectExact = answer.quality === exercise.quality;
   const expectedInversion = normalizeInversion(exercise.inversion);
   let rootCorrect = answerRoot === expectedRoot;
+  let qualityCorrect = qualityCorrectExact;
   let inversionCorrect = answerInversion === expectedInversion;
 
   // Augmented triads are symmetrical: each chord tone can be understood as the
   // root of an equivalent augmented triad. Accept those equivalent roots when
   // the inversion is adjusted accordingly for the chosen root.
-  if (!rootCorrect && qualityCorrect && exercise.quality === 'Aumentado') {
+  if (!rootCorrect && qualityCorrectExact && exercise.quality === 'Aumentado') {
     const equivalent = getEquivalentAugmentedSolutions(exercise).find(
       (solution) => solution.rootPc === answerRoot,
     );
     if (equivalent) {
       rootCorrect = true;
       inversionCorrect = answerInversion === equivalent.inversion;
+    }
+  }
+
+  // Sus4/Sus2/Cuartal can be read as each other only when more than one of
+  // these qualities is enabled in the current training filter.
+  if (exercise.quality !== 'Aumentado') {
+    const availableSusReadings = getEquivalentSusSolutions(exercise).filter((solution) =>
+      isQualityAvailable(solution.quality, options.availableQualities),
+    );
+    if (availableSusReadings.length > 1) {
+      const equivalent = availableSusReadings.find(
+        (solution) =>
+          solution.rootPc === answerRoot && solution.quality === answer.quality,
+      );
+      if (equivalent) {
+        rootCorrect = true;
+        qualityCorrect = true;
+        inversionCorrect = answerInversion === equivalent.inversion;
+      }
     }
   }
 

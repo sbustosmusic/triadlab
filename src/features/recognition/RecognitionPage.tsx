@@ -127,11 +127,15 @@ export function RecognitionPage() {
   const handleCheck = () => {
     if (answeredCurrent) return;
 
-    const result = validateRecognitionAnswer(exercise, {
-      rootPc: selectedRootPc,
-      quality: selectedQuality,
-      inversion: selectedInversion,
-    });
+    const result = validateRecognitionAnswer(
+      exercise,
+      {
+        rootPc: selectedRootPc,
+        quality: selectedQuality,
+        inversion: selectedInversion,
+      },
+      { availableQualities: filterInfo.filter.qualities },
+    );
 
     setRevealed(true);
     setAttempted((value) => value + 1);

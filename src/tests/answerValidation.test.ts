@@ -125,10 +125,14 @@ describe('recognition answer validation', () => {
     ]);
   });
 
-  it('does not accept Sus-family alternative readings as substitute answers', () => {
+  it('accepts only one Sus-family answer when only one of them is selected', () => {
     const sus4 = { rootPc: 0, quality: 'Sus4' as const, inversion: 0 as const };
     expect(
-      validateRecognitionAnswer(sus4, { rootPc: 5, quality: 'Sus2', inversion: 2 }),
+      validateRecognitionAnswer(
+        sus4,
+        { rootPc: 5, quality: 'Sus2', inversion: 2 },
+        { availableQualities: ['Sus4'] },
+      ),
     ).toEqual({
       correct: false,
       rootCorrect: false,
@@ -137,8 +141,41 @@ describe('recognition answer validation', () => {
       inversionCorrect: false,
     });
     expect(
-      validateRecognitionAnswer(sus4, { rootPc: 0, quality: 'Sus4', inversion: 0 }).correct,
+      validateRecognitionAnswer(
+        sus4,
+        { rootPc: 0, quality: 'Sus4', inversion: 0 },
+        { availableQualities: ['Sus4'] },
+      ).correct,
     ).toBe(true);
+  });
+
+  it('accepts multiple Sus-family answers only when those qualities are mixed', () => {
+    const sus4 = { rootPc: 0, quality: 'Sus4' as const, inversion: 0 as const };
+
+    // Sus4 + Sus2 selected: F Sus2 is accepted, but the excluded Cuartal is not.
+    expect(
+      validateRecognitionAnswer(
+        sus4,
+        { rootPc: 5, quality: 'Sus2', inversion: 2 },
+        { availableQualities: ['Sus4', 'Sus2'] },
+      ).correct,
+    ).toBe(true);
+    expect(
+      validateRecognitionAnswer(
+        sus4,
+        { rootPc: 7, quality: 'Cuartal', inversion: 1 },
+        { availableQualities: ['Sus4', 'Sus2'] },
+      ).correct,
+    ).toBe(false);
+
+    // All three available: every equivalent reading is accepted.
+    for (const answer of [
+      { rootPc: 0, quality: 'Sus4' as const, inversion: 0 as const },
+      { rootPc: 5, quality: 'Sus2' as const, inversion: 2 as const },
+      { rootPc: 7, quality: 'Cuartal' as const, inversion: 1 as const },
+    ]) {
+      expect(validateRecognitionAnswer(sus4, answer).correct).toBe(true);
+    }
   });
 });
 
