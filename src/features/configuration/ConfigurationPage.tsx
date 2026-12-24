@@ -40,6 +40,21 @@ function isSelectedValue<T>(selection: readonly T[] | 'all', value: T | 'all'): 
 
 const QUALITY_OPTIONS = [...TRIAD_QUALITIES, 'Todos'] as const;
 
+function ToolDivider({ className = '' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex w-full items-center gap-3 ${className}`.trim()}
+    >
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-light-outline-variant to-light-outline-variant/70" />
+      <span className="aero-pill-idle inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-light-outline-variant text-light-on-surface-variant shadow-[0_2px_8px_rgba(25,39,32,0.10)]">
+        <span className="material-symbols-outlined text-[15px]">handyman</span>
+      </span>
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-light-outline-variant to-light-outline-variant/70" />
+    </div>
+  );
+}
+
 const INVERSION_DEFINITIONS: ReadonlyArray<{ value: Inversion | 'all' }> = [
   { value: 0 },
   { value: 1 },
@@ -287,6 +302,8 @@ export function ConfigurationPage() {
           </div>
         </section>
 
+        <ToolDivider className="-my-1 sm:-my-2" />
+
         {/* Exercise Configuration */}
         <section aria-labelledby="config-heading" className="flex flex-col gap-4 sm:gap-5">
           <div className="flex flex-col gap-4 sm:gap-5">
@@ -354,6 +371,8 @@ export function ConfigurationPage() {
               </div>
             </article>
 
+            <ToolDivider className="-my-1" />
+
             {/* Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
@@ -396,6 +415,8 @@ export function ConfigurationPage() {
                 </button>
               </div>
             </article>
+
+            <ToolDivider className="-my-1" />
 
             {/* Parameter 3 & 4: Inversions + String Sets */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -488,6 +509,8 @@ export function ConfigurationPage() {
                 </div>
               </article>
             </div>
+
+            <ToolDivider className="-my-1 sm:hidden" />
 
             {/* Mobile-only Notation */}
             <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
