@@ -94,7 +94,7 @@ export function ConfigurationPage() {
   const { t, qualityLabel, inversionLabel, stringSetLabel, stringSetDescription } =
     useLanguage();
   useDocumentTitle(t('title.home'));
-  const { notation, rootSpelling, setRootSpelling } = useNotation();
+  const { notation, setNotation, rootSpelling, setRootSpelling } = useNotation();
   const [config, setConfig] = useState<StoredTrainingConfig>(() => loadStoredConfig());
   const [configOpen, setConfigOpen] = useState(false);
   const [launchStatus, setLaunchStatus] = useState<string | null>(null);
@@ -204,6 +204,7 @@ export function ConfigurationPage() {
 
   const handleReset = () => {
     setConfig((previous) => ({ ...cloneDefaultConfig(), mode: previous.mode }));
+    setNotation('american');
     setRootSpelling('both');
     setLaunchStatus(null);
   };

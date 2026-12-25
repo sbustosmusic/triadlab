@@ -34,7 +34,7 @@ const es = {
   'quality.count': '{count} especies seleccionadas',
   'quality.countShort': '{count} especies',
 
-  'root.count': '{count} fundamentales',
+  'root.count': '{count} notas',
   'equivalence.note': 'Este acorde también puede interpretarse como:\n{solutions}',
 
   'inversion.0': 'Estado fundamental',
@@ -212,7 +212,7 @@ const en: Record<TranslationKey, string> = {
   'quality.count': '{count} qualities selected',
   'quality.countShort': '{count} qualities',
 
-  'root.count': '{count} roots',
+  'root.count': '{count} notes',
   'equivalence.note': 'This chord can also be interpreted as:\n{solutions}',
 
   'inversion.0': 'Root position',
