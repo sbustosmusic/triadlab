@@ -351,37 +351,6 @@ export function ConfigurationPage() {
 
           {/* Primary CTA inside Modo de entrenamiento */}
           <div className="flex flex-col items-center justify-center gap-2.5 sm:gap-3 pt-2 sm:pt-3 pb-1">
-            <div
-              className="hidden sm:flex flex-wrap items-center justify-center gap-2"
-              role="group"
-              aria-label={t('home.mode.heading')}
-            >
-              {modePanels.map((panel) => {
-                const selected = mode === panel.id;
-                return (
-                  <button
-                    key={panel.id}
-                    type="button"
-                    data-mode={panel.id}
-                    aria-pressed={selected}
-                    onClick={() => selectMode(panel.id)}
-                    className={`inline-flex items-center gap-2 rounded-md border-2 px-3 py-2 font-mono text-label-sm uppercase transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary ${
-                      selected
-                        ? 'aero-mode-active border-light-secondary text-light-secondary'
-                        : 'aero-glass border-light-outline-variant text-light-on-surface-variant hover:border-light-secondary hover:text-light-on-surface'
-                    }`}
-                  >
-                    <span>{panel.compactTitle}</span>
-                    <span
-                      className={`w-3.5 h-3.5 rounded-full shrink-0 ${
-                        selected ? 'bg-tangerine shadow-sm' : 'border border-light-outline'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                );
-              })}
-            </div>
             <div className="aero-glass p-1.5 rounded-full border border-white/95 shadow-[0_14px_34px_-6px_rgba(49,94,70,0.28)] backdrop-blur-md w-full sm:w-auto inline-flex justify-center">
               <Link
                 id="btn-start-training"
@@ -717,10 +686,7 @@ export function ConfigurationPage() {
               </article>
             </div>
 
-            <MobileTriadSeparator />
-            <div className="hidden sm:block">
-              <ToolDivider className="-my-1" />
-            </div>
+            <ToolDivider className="-my-1" />
 
               </div>
             </div>
@@ -736,6 +702,37 @@ export function ConfigurationPage() {
         {/* Mobile-only primary CTA at the end of configuration */}
         {configOpen && (
           <div className="sm:hidden flex flex-col items-center justify-center gap-3 pb-2">
+            <div
+              className="w-full grid grid-cols-2 gap-2"
+              role="group"
+              aria-label={t('home.mode.heading')}
+            >
+              {modePanels.map((panel) => {
+                const selected = mode === panel.id;
+                return (
+                  <button
+                    key={panel.id}
+                    type="button"
+                    data-mode={panel.id}
+                    aria-pressed={selected}
+                    onClick={() => selectMode(panel.id)}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-md border-2 px-1.5 py-2 font-mono text-[10px] uppercase leading-tight tracking-tight transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary ${
+                      selected
+                        ? 'aero-mode-active border-light-secondary text-light-secondary'
+                        : 'aero-glass border-light-outline-variant text-light-on-surface-variant hover:border-light-secondary hover:text-light-on-surface'
+                    }`}
+                  >
+                    <span className="text-center">{panel.compactTitle}</span>
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                        selected ? 'bg-tangerine shadow-sm' : 'border border-light-outline'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })}
+            </div>
             <div className="aero-glass p-1.5 rounded-full border border-white/95 shadow-[0_14px_34px_-6px_rgba(49,94,70,0.28)] backdrop-blur-md w-full inline-flex justify-center">
               <Link
                 id="btn-start-training-bottom"
