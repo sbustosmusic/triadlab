@@ -456,8 +456,8 @@ export function ConfigurationPage() {
                         onClick={() => setRootSpelling(option.value)}
                         className={`px-3 py-2 rounded-full border font-body text-label-lg flex items-center justify-between gap-2 transition-all duration-state-change ${
                           selected
-                            ? 'aero-pill-tangerine text-light-on-tertiary border-tangerine'
-                            : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-tangerine hover:text-light-on-surface'
+                            ? 'aero-pill-tangerine-dark text-light-on-tertiary border-tangerine-dark'
+                            : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-tangerine-dark hover:text-light-on-surface'
                         }`}
                       >
                         <span>{t(option.labelKey)}</span>
