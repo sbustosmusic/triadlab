@@ -1,4 +1,4 @@
-import type { Alteration, Notation } from '../types/music';
+import type { Notation, RootSpelling, RootSpellingPreference } from '../types/music';
 
 export const PITCH_CLASS_COUNT = 12;
 
@@ -105,11 +105,23 @@ export function localizeNoteName(name: string, notation: Notation): string {
 export function localizeAlteredNoteName(
   name: string,
   notation: Notation,
-  alteration: Alteration,
+  spelling: RootSpelling,
 ): string {
   const pc = parseNoteNameToPc(name);
   if (pc === null) return localizeNoteName(name, notation);
-  return getSimpleNoteName(pc, notation, alteration === 'flat');
+  return getSimpleNoteName(pc, notation, spelling === 'flat');
+}
+
+/**
+ * Resolves the spelling used for the current exercise. "both" alternates
+ * between sharp and flat spellings on consecutive exercises.
+ */
+export function resolveRootSpelling(
+  preference: RootSpellingPreference,
+  exerciseNumber: number,
+): RootSpelling {
+  if (preference === 'sharp' || preference === 'flat') return preference;
+  return exerciseNumber % 2 === 0 ? 'flat' : 'sharp';
 }
 
 /**

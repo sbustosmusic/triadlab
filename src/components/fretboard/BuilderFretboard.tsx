@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import type {
-  Alteration,
   Exercise,
   Notation,
   PlacedFrets,
+  RootSpelling,
   StringNumber,
 } from '../../types/music';
 import { createTriadSpelling } from '../../engine/chords';
@@ -14,7 +14,7 @@ import {
   getStringLegendLabel,
   indexToStringNumber,
 } from '../../engine/fretboard';
-import { getSimpleNoteName, localizeAlteredNoteName } from '../../engine/notes';
+import { getSimpleNoteName, localizeNoteName } from '../../engine/notes';
 import { useLanguage } from '../../features/settings/LanguageContext';
 
 const WIDTH = 920;
@@ -37,7 +37,7 @@ interface BuilderFretboardProps {
   placed: PlacedFrets;
   showSolution: boolean;
   notation: Notation;
-  alteration: Alteration;
+  rootSpelling: RootSpelling;
   startFret: number;
   onTogglePlace: (stringNumber: StringNumber, fret: number) => void;
 }
@@ -47,7 +47,7 @@ export function BuilderFretboard({
   placed,
   showSolution,
   notation,
-  alteration,
+  rootSpelling,
   startFret,
   onTogglePlace,
 }: BuilderFretboardProps) {
@@ -62,12 +62,9 @@ export function BuilderFretboard({
       : NUT_X + (fret - windowStart + 0.5) * FRET_WIDTH;
   const activeIndices = STRING_SETS[exercise.stringSet].indices;
   const activeStrings = STRING_SETS[exercise.stringSet].stringNumbers;
-  const spelling = createTriadSpelling(exercise.rootPc, exercise.quality);
+  const spelling = createTriadSpelling(exercise.rootPc, exercise.quality, rootSpelling);
   const chordToneNames = new Map<number, string>(
-    spelling.notes.map((note) => [
-      note.pc,
-      localizeAlteredNoteName(note.name, notation, alteration),
-    ]),
+    spelling.notes.map((note) => [note.pc, localizeNoteName(note.name, notation)]),
   );
   const solutionTones = new Map(exercise.voicing.notes.map((note) => [note.pc, note]));
   const solutionFill = (note: (typeof exercise.voicing.notes)[number]): string => {
@@ -77,7 +74,7 @@ export function BuilderFretboard({
   };
 
   const nameForPc = (pc: number): string =>
-    chordToneNames.get(pc) ?? getSimpleNoteName(pc, notation, alteration === 'flat');
+    chordToneNames.get(pc) ?? getSimpleNoteName(pc, notation, rootSpelling === 'flat');
 
   const elements: ReactNode[] = [];
 

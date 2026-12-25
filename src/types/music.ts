@@ -1,6 +1,8 @@
 export type Notation = 'american' | 'latin';
 
-export type Alteration = 'sharp' | 'flat';
+export type RootSpelling = 'sharp' | 'flat';
+
+export type RootSpellingPreference = RootSpelling | 'both';
 
 export type TriadQuality =
   | 'Mayor'

@@ -20,7 +20,7 @@ import {
 } from '../../engine/answerValidation';
 import { createTriadSpelling } from '../../engine/chords';
 import { TRIAD_QUALITIES } from '../../engine/intervals';
-import { localizeAlteredNoteName, normalizePc } from '../../engine/notes';
+import { localizeNoteName, normalizePc, resolveRootSpelling } from '../../engine/notes';
 import { STRING_SETS } from '../../engine/fretboard';
 import type { Exercise, Inversion, TriadQuality } from '../../types/music';
 
@@ -34,7 +34,7 @@ export function RecognitionPage() {
   const { t, qualityLabel, inversionLabel } = useLanguage();
   useDocumentTitle(t('title.recognition'));
   const location = useLocation();
-  const { notation, alteration } = useNotation();
+  const { notation, rootSpelling } = useNotation();
 
   const filterInfo = useMemo(() => loadTrainingFilter(location.search), [location.search]);
   const seedParam = useMemo(
@@ -87,27 +87,30 @@ export function RecognitionPage() {
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
+  const resolvedRootSpelling = resolveRootSpelling(rootSpelling, exerciseNumber);
   const spelling = useMemo(
-    () => createTriadSpelling(exercise.rootPc, exercise.quality),
-    [exercise.rootPc, exercise.quality],
+    () => createTriadSpelling(exercise.rootPc, exercise.quality, resolvedRootSpelling),
+    [exercise.rootPc, exercise.quality, resolvedRootSpelling],
   );
-  const rootDisplay = localizeAlteredNoteName(spelling.rootName, notation, alteration);
+  const rootDisplay = localizeNoteName(spelling.rootName, notation);
   const chordNotes = spelling.notes
-    .map((note) => localizeAlteredNoteName(note.name, notation, alteration))
+    .map((note) => localizeNoteName(note.name, notation))
     .join(' · ');
   const readingSolutions = (
     exercise.quality === 'Aumentado'
       ? getEquivalentRecognitionSolutions(exercise)
       : getEquivalentSusSolutions(exercise)
-  ).map((solution, index) => ({
+  ).map((solution) => ({
     ...solution,
-    rootName: localizeAlteredNoteName(spelling.notes[index].name, notation, alteration),
+    rootName: localizeNoteName(
+      createTriadSpelling(solution.rootPc, solution.quality, resolvedRootSpelling).rootName,
+      notation,
+    ),
   }));
 
-  const selectedRootName = localizeAlteredNoteName(
-    createTriadSpelling(selectedRootPc, selectedQuality).rootName,
+  const selectedRootName = localizeNoteName(
+    createTriadSpelling(selectedRootPc, selectedQuality, resolvedRootSpelling).rootName,
     notation,
-    alteration,
   );
   const selectedSummary = `${selectedRootName} · ${qualityLabel(selectedQuality)} · ${inversionLabel(selectedInversion)}`;
   const alternativeReadingsText = readingSolutions
@@ -287,7 +290,7 @@ export function RecognitionPage() {
               stringSet={exercise.stringSet}
               revealed={revealed}
               notation={notation}
-              alteration={alteration}
+              rootSpelling={resolvedRootSpelling}
               rootPc={exercise.rootPc}
               quality={exercise.quality}
             />

@@ -20,7 +20,7 @@ import {
 import { createTriadSpelling } from '../../engine/chords';
 import { getInversionCipher } from '../../engine/inversions';
 import { getQualityDefinition } from '../../engine/intervals';
-import { getSimpleNoteName, localizeAlteredNoteName } from '../../engine/notes';
+import { getSimpleNoteName, localizeNoteName, resolveRootSpelling } from '../../engine/notes';
 import { DEFAULT_MAX_FRET, STRING_SETS, getPcAt } from '../../engine/fretboard';
 import type { Exercise, PlacedFrets, StringNumber } from '../../types/music';
 
@@ -38,7 +38,7 @@ export function ConstructionPage() {
   const { t, qualityLabel, inversionLabel, stringSetLabel } = useLanguage();
   useDocumentTitle(t('title.construction'));
   const location = useLocation();
-  const { notation, alteration } = useNotation();
+  const { notation, rootSpelling } = useNotation();
 
   const filterInfo = useMemo(() => loadTrainingFilter(location.search), [location.search]);
   const seedParam = useMemo(
@@ -64,31 +64,32 @@ export function ConstructionPage() {
   const targetInversion = inversionLabel(exercise.inversion);
   const inversionCipher = getInversionCipher(exercise.quality, exercise.inversion);
 
+  const resolvedRootSpelling = resolveRootSpelling(rootSpelling, exerciseNumber);
   const spelling = useMemo(
-    () => createTriadSpelling(exercise.rootPc, exercise.quality),
-    [exercise.rootPc, exercise.quality],
+    () => createTriadSpelling(exercise.rootPc, exercise.quality, resolvedRootSpelling),
+    [exercise.rootPc, exercise.quality, resolvedRootSpelling],
   );
   const noteNameMap = useMemo(
     () =>
       new Map(
-        spelling.notes.map((note) => [
-          note.pc,
-          localizeAlteredNoteName(note.name, notation, alteration),
-        ]),
+        spelling.notes.map((note) => [note.pc, localizeNoteName(note.name, notation)]),
       ),
-    [spelling, notation, alteration],
+    [spelling, notation],
   );
 
-  const rootDisplay = localizeAlteredNoteName(spelling.rootName, notation, alteration);
+  const rootDisplay = localizeNoteName(spelling.rootName, notation);
   const promptTitle = `${rootDisplay} ${qualityLabel(exercise.quality)}`;
   const alternativeReadingsText = (
     exercise.quality === 'Aumentado'
       ? getEquivalentRecognitionSolutions(exercise)
       : getEquivalentSusSolutions(exercise)
   )
-    .map((solution, index) => ({
+    .map((solution) => ({
       ...solution,
-      rootName: localizeAlteredNoteName(spelling.notes[index].name, notation, alteration),
+      rootName: localizeNoteName(
+        createTriadSpelling(solution.rootPc, solution.quality, resolvedRootSpelling).rootName,
+        notation,
+      ),
     }))
     .filter(
       (solution) =>
@@ -105,7 +106,7 @@ export function ConstructionPage() {
     .join('\n');
 
   const nameForPc = (pc: number): string =>
-    noteNameMap.get(pc) ?? getSimpleNoteName(pc, notation, alteration === 'flat');
+    noteNameMap.get(pc) ?? getSimpleNoteName(pc, notation, resolvedRootSpelling === 'flat');
 
   const placedEntries = stringSetDef.stringNumbers
     .filter((stringNumber) => placed[stringNumber] !== undefined)
@@ -443,7 +444,7 @@ export function ConstructionPage() {
               placed={placed}
               showSolution={showSolution}
               notation={notation}
-              alteration={alteration}
+              rootSpelling={resolvedRootSpelling}
               startFret={windowStart}
               onTogglePlace={handleTogglePlace}
             />

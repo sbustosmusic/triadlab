@@ -6,26 +6,28 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { Alteration, Notation } from '../../types/music';
+import type { Notation, RootSpellingPreference } from '../../types/music';
 import {
-  loadAlteration,
   loadNotation,
-  saveAlteration,
+  loadRootSpelling,
   saveNotation,
+  saveRootSpelling,
 } from '../../services/notationStorage';
 
 interface NotationContextValue {
   notation: Notation;
   setNotation: (notation: Notation) => void;
-  alteration: Alteration;
-  setAlteration: (alteration: Alteration) => void;
+  rootSpelling: RootSpellingPreference;
+  setRootSpelling: (preference: RootSpellingPreference) => void;
 }
 
 const NotationContext = createContext<NotationContextValue | null>(null);
 
 export function NotationProvider({ children }: { children: ReactNode }) {
   const [notation, setNotationState] = useState<Notation>(() => loadNotation());
-  const [alteration, setAlterationState] = useState<Alteration>(() => loadAlteration());
+  const [rootSpelling, setRootSpellingState] = useState<RootSpellingPreference>(
+    () => loadRootSpelling(),
+  );
 
   const setNotation = useCallback((next: Notation) => {
     const normalized: Notation = next === 'latin' ? 'latin' : 'american';
@@ -33,15 +35,16 @@ export function NotationProvider({ children }: { children: ReactNode }) {
     saveNotation(normalized);
   }, []);
 
-  const setAlteration = useCallback((next: Alteration) => {
-    const normalized: Alteration = next === 'flat' ? 'flat' : 'sharp';
-    setAlterationState(normalized);
-    saveAlteration(normalized);
+  const setRootSpelling = useCallback((next: RootSpellingPreference) => {
+    const normalized: RootSpellingPreference =
+      next === 'flat' || next === 'both' ? next : 'sharp';
+    setRootSpellingState(normalized);
+    saveRootSpelling(normalized);
   }, []);
 
   const value = useMemo(
-    () => ({ notation, setNotation, alteration, setAlteration }),
-    [notation, setNotation, alteration, setAlteration],
+    () => ({ notation, setNotation, rootSpelling, setRootSpelling }),
+    [notation, setNotation, rootSpelling, setRootSpelling],
   );
 
   return <NotationContext.Provider value={value}>{children}</NotationContext.Provider>;

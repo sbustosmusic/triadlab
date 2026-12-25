@@ -10,6 +10,7 @@ import {
   normalizePc,
   parseNoteNameToPc,
   pcToMidi,
+  resolveRootSpelling,
   semitonesBetween,
   transposePc,
 } from '../engine/notes';
@@ -76,6 +77,14 @@ describe('pitch classes', () => {
     expect(localizeNoteName('F#', 'latin')).toBe('Fa#');
     expect(localizeNoteName('G', 'latin')).toBe('Sol');
     expect(localizeNoteName('C', 'american')).toBe('C');
+  });
+
+  it('resolves root spelling preference and alternates when both are requested', () => {
+    expect(resolveRootSpelling('sharp', 1)).toBe('sharp');
+    expect(resolveRootSpelling('flat', 1)).toBe('flat');
+    expect(resolveRootSpelling('both', 1)).toBe('sharp');
+    expect(resolveRootSpelling('both', 2)).toBe('flat');
+    expect(resolveRootSpelling('both', 3)).toBe('sharp');
   });
 
   it('parses enharmonic note spellings in both notations', () => {

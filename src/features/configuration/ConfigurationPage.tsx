@@ -2,14 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
-import { AlterationControl } from '../../components/navigation/AlterationControl';
 import { NotationMenu } from '../../components/navigation/NotationMenu';
 import { HeroFretboard } from '../../components/ui/HeroFretboard';
 import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
 import { useLanguage } from '../settings/LanguageContext';
 import { useNotation } from '../settings/NotationContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import type { Inversion, StringSetId, TriadQuality } from '../../types/music';
+import type {
+  Inversion,
+  RootSpellingPreference,
+  StringSetId,
+  TriadQuality,
+} from '../../types/music';
 import { QUALITY_DEFINITIONS, TRIAD_QUALITIES } from '../../engine/intervals';
 import { INVERSION_BASS_LABELS, formatInversionCipher } from '../../engine/inversions';
 import { getDualNoteName } from '../../engine/notes';
@@ -45,6 +49,16 @@ function isSelectedValue<T>(selection: readonly T[] | 'all', value: T | 'all'): 
 
 const QUALITY_OPTIONS = [...TRIAD_QUALITIES, 'Todos'] as const;
 
+const ROOT_SPELLING_OPTIONS: ReadonlyArray<{
+  value: RootSpellingPreference;
+  labelKey: 'rootSpelling.sharp' | 'rootSpelling.flat' | 'rootSpelling.both';
+  example: string;
+}> = [
+  { value: 'sharp', labelKey: 'rootSpelling.sharp', example: 'C# · D#' },
+  { value: 'flat', labelKey: 'rootSpelling.flat', example: 'Db · Eb' },
+  { value: 'both', labelKey: 'rootSpelling.both', example: 'C#/Db' },
+];
+
 function ToolDivider({ className = '' }: { className?: string }) {
   return (
     <div
@@ -71,7 +85,7 @@ export function ConfigurationPage() {
   const { t, qualityLabel, inversionLabel, stringSetLabel, stringSetDescription } =
     useLanguage();
   useDocumentTitle(t('title.home'));
-  const { notation } = useNotation();
+  const { notation, rootSpelling, setRootSpelling } = useNotation();
   const [config, setConfig] = useState<StoredTrainingConfig>(() => loadStoredConfig());
   const [launchStatus, setLaunchStatus] = useState<string | null>(null);
 
@@ -140,6 +154,7 @@ export function ConfigurationPage() {
 
   const handleReset = () => {
     setConfig((previous) => ({ ...cloneDefaultConfig(), mode: previous.mode }));
+    setRootSpelling('both');
     setLaunchStatus(null);
   };
 
@@ -419,6 +434,39 @@ export function ConfigurationPage() {
                   <span>{t('home.config.allRoots')}</span>
                 </button>
               </div>
+
+              <div className="flex flex-col gap-2">
+                <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
+                  {t('home.config.rootSpelling')}
+                </span>
+                <div
+                  id="root-spelling-group"
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+                  role="group"
+                  aria-label={t('home.config.rootSpellingAria')}
+                >
+                  {ROOT_SPELLING_OPTIONS.map((option) => {
+                    const selected = rootSpelling === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        data-root-spelling={option.value}
+                        aria-pressed={selected}
+                        onClick={() => setRootSpelling(option.value)}
+                        className={`px-3 py-2 rounded-full border font-body text-label-lg flex items-center justify-between gap-2 transition-all duration-state-change ${
+                          selected
+                            ? 'aero-pill-tangerine text-light-on-tertiary border-tangerine'
+                            : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-tangerine hover:text-light-on-surface'
+                        }`}
+                      >
+                        <span>{t(option.labelKey)}</span>
+                        <span className="font-mono text-label-sm">{option.example}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </article>
 
             {/* Parameter 3 & 4: Inversions + String Sets */}
@@ -522,7 +570,6 @@ export function ConfigurationPage() {
               </header>
               <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3 flex flex-col gap-3">
                 <NotationMenu variant="card" />
-                <AlterationControl variant="card" />
               </div>
             </article>
           </div>

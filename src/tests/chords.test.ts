@@ -131,6 +131,57 @@ describe('triad generation', () => {
     ]);
   });
 
+  it('spells chords correctly when a root spelling preference is selected', () => {
+    // C root has no enharmonic alternative: preference must not respell Eb as D#.
+    expect(createTriadSpelling(0, 'Menor', 'sharp').notes.map((note) => note.name)).toEqual([
+      'C',
+      'Eb',
+      'G',
+    ]);
+    expect(createTriadSpelling(0, 'Menor', 'flat').notes.map((note) => note.name)).toEqual([
+      'C',
+      'Eb',
+      'G',
+    ]);
+
+    expect(createTriadSpelling(1, 'Mayor', 'sharp').notes.map((note) => note.name)).toEqual([
+      'C#',
+      'E#',
+      'G#',
+    ]);
+    expect(createTriadSpelling(1, 'Mayor', 'flat').notes.map((note) => note.name)).toEqual([
+      'Db',
+      'F',
+      'Ab',
+    ]);
+    expect(createTriadSpelling(3, 'Menor', 'sharp').notes.map((note) => note.name)).toEqual([
+      'D#',
+      'F#',
+      'A#',
+    ]);
+    expect(createTriadSpelling(3, 'Menor', 'flat').notes.map((note) => note.name)).toEqual([
+      'Eb',
+      'Gb',
+      'Bb',
+    ]);
+    expect(createTriadSpelling(6, 'Mayor', 'sharp').notes.map((note) => note.name)).toEqual([
+      'F#',
+      'A#',
+      'C#',
+    ]);
+    expect(createTriadSpelling(6, 'Mayor', 'flat').notes.map((note) => note.name)).toEqual([
+      'Gb',
+      'Bb',
+      'Db',
+    ]);
+    // Explicit spelling preserves theoretically correct double accidentals.
+    expect(createTriadSpelling(3, 'Mayor', 'sharp').notes.map((note) => note.name)).toEqual([
+      'D#',
+      'F##',
+      'A#',
+    ]);
+  });
+
   it('keeps interval labels aligned with the quality formula', () => {
     const spelling = createTriadSpelling(0, 'Menor');
     expect(spelling.notes.map((note) => note.intervalLabel)).toEqual(['1', 'b3', '5']);

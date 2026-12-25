@@ -1,6 +1,7 @@
 import type {
   ChordDegree,
   Notation,
+  RootSpelling,
   SpelledNote,
   TriadQuality,
   TriadSpelling,
@@ -95,11 +96,21 @@ interface CandidateEvaluation {
  * Generates the canonical spelling for a triad.
  * Example: G minor → G, Bb, D. Db major → Db, F, Ab. C diminished → C, Eb, Gb.
  */
-export function createTriadSpelling(rootPc: number, quality: TriadQuality): TriadSpelling {
+export function createTriadSpelling(
+  rootPc: number,
+  quality: TriadQuality,
+  rootSpelling?: RootSpelling,
+): TriadSpelling {
   const root = normalizePc(rootPc);
   const def = QUALITY_DEFINITIONS[quality];
   const pcs = getTriadPitchClasses(root, quality);
-  const candidates = ROOT_SPELLING_CANDIDATES[root];
+  const allCandidates = ROOT_SPELLING_CANDIDATES[root];
+  const preferredCandidate = rootSpelling
+    ? allCandidates.find((candidate) =>
+        rootSpelling === 'sharp' ? candidate.accidental >= 0 : candidate.accidental <= 0,
+      )
+    : undefined;
+  const candidates = preferredCandidate ? [preferredCandidate] : allCandidates;
 
   let best: CandidateEvaluation | null = null;
 
@@ -134,14 +145,20 @@ export function createTriadSpelling(rootPc: number, quality: TriadQuality): Tria
     throw new Error(`No spelling candidates for pitch class ${root}`);
   }
   const evaluation: CandidateEvaluation = best;
-  const preferFlat = prefersFlatRoot(root);
+  const preferFlat = rootSpelling
+    ? evaluation.root.accidental < 0
+    : prefersFlatRoot(root);
 
   const names: [string, string, string] = [evaluation.degrees[0].name, evaluation.degrees[1].name, evaluation.degrees[2].name];
 
-  // Double accidentals are avoided: respell that note enharmonically with a single accidental.
-  for (let i = 1; i < 3; i += 1) {
-    if (Math.abs(evaluation.degrees[i].accidental) > 1) {
-      names[i] = getSimpleNoteName(pcs[i], 'american', preferFlat);
+  // In automatic spelling, double accidentals are avoided: respell that note
+  // enharmonically with a single accidental. When the user explicitly chooses a
+  // root spelling, preserve the theoretically correct chord spelling.
+  if (!rootSpelling) {
+    for (let i = 1; i < 3; i += 1) {
+      if (Math.abs(evaluation.degrees[i].accidental) > 1) {
+        names[i] = getSimpleNoteName(pcs[i], 'american', preferFlat);
+      }
     }
   }
 
