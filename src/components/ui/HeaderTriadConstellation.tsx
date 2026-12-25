@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   buildTriadShapes,
   DESKTOP_TRIAD_GEOMETRY,
@@ -9,17 +9,53 @@ import {
 
 export function HeaderTriadConstellation({
   className = 'w-[56px] h-[36px]',
+  paused = false,
 }: {
   className?: string;
+  paused?: boolean;
 } = {}) {
+  const svgRef = useRef<SVGSVGElement>(null);
   const orb1Ref = useRef<SVGCircleElement>(null);
   const orb3Ref = useRef<SVGCircleElement>(null);
   const orb5Ref = useRef<SVGCircleElement>(null);
   const contourRef = useRef<SVGPathElement>(null);
+  const [inView, setInView] = useState(
+    () => typeof IntersectionObserver === 'undefined',
+  );
+  const [pageVisible, setPageVisible] = useState(
+    () => typeof document === 'undefined' || !document.hidden,
+  );
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return undefined;
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          setInView(entries[0]?.isIntersecting ?? false);
+        },
+        { threshold: 0 },
+      );
+      observer.observe(svg);
+    }
+
+    const handleVisibilityChange = () => {
+      setPageVisible(!document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   useEffect(() => {
     const shapes = buildTriadShapes(DESKTOP_TRIAD_GEOMETRY);
     if (shapes.length === 0) return undefined;
+    if (paused || !inView || !pageVisible) return undefined;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     let startTime: number | null = null;
@@ -65,10 +101,11 @@ export function HeaderTriadConstellation({
 
     rafId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [inView, pageVisible, paused]);
 
   return (
     <svg
+      ref={svgRef}
       className={`${className} overflow-visible`}
       viewBox="0 0 56 36"
       fill="none"

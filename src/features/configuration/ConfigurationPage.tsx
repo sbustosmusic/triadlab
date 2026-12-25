@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
@@ -60,6 +60,8 @@ const ROOT_SPELLING_OPTIONS: ReadonlyArray<{
   { value: 'both', labelKey: 'rootSpelling.both', example: 'C#/Db' },
 ];
 
+const CONFIG_ANIMATION_MS = 700;
+
 function BackToTopButton() {
   const { t } = useLanguage();
   return (
@@ -73,10 +75,10 @@ function BackToTopButton() {
   );
 }
 
-function MobileTriadSeparator() {
+function MobileTriadSeparator({ paused = false }: { paused?: boolean }) {
   return (
     <div aria-hidden="true" className="sm:hidden -my-2 flex justify-center">
-      <HeaderTriadConstellation className="w-10 h-[26px]" />
+      <HeaderTriadConstellation className="w-10 h-[26px]" paused={paused} />
     </div>
   );
 }
@@ -111,11 +113,34 @@ export function ConfigurationPage() {
   const { notation, setNotation, rootSpelling, setRootSpelling } = useNotation();
   const [config, setConfig] = useState<StoredTrainingConfig>(() => loadStoredConfig());
   const [configOpen, setConfigOpen] = useState(false);
+  const [configAnimating, setConfigAnimating] = useState(false);
   const [launchStatus, setLaunchStatus] = useState<string | null>(null);
+  const configAnimationTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     saveStoredConfig(config);
   }, [config]);
+
+  useEffect(
+    () => () => {
+      if (configAnimationTimerRef.current !== null) {
+        window.clearTimeout(configAnimationTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const handleToggleConfig = () => {
+    setConfigOpen((current) => !current);
+    setConfigAnimating(true);
+    if (configAnimationTimerRef.current !== null) {
+      window.clearTimeout(configAnimationTimerRef.current);
+    }
+    configAnimationTimerRef.current = window.setTimeout(() => {
+      setConfigAnimating(false);
+      configAnimationTimerRef.current = null;
+    }, CONFIG_ANIMATION_MS);
+  };
 
   const mode = config.mode;
   const activeModeBadge =
@@ -433,7 +458,7 @@ export function ConfigurationPage() {
               type="button"
               aria-expanded={configOpen}
               aria-controls="config-panels"
-              onClick={() => setConfigOpen((current) => !current)}
+              onClick={handleToggleConfig}
               className="aero-pill-idle inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-light-outline-variant text-light-primary font-body text-label-lg hover:border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -446,14 +471,14 @@ export function ConfigurationPage() {
           <div
             id="config-panels"
             aria-hidden={!configOpen}
-            className={`grid -mt-4 sm:-mt-5 transition-[grid-template-rows,opacity] duration-700 ease-in-out ${
+            className={`grid -mt-4 sm:-mt-5 will-change-[grid-template-rows,opacity] transition-[grid-template-rows,opacity] duration-700 ease-in-out ${
               configOpen
                 ? 'grid-rows-[1fr] opacity-100'
                 : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-            }`}
+            } ${configAnimating ? 'config-animating' : ''}`}
           >
             <div
-              className={`min-h-0 overflow-hidden transition-transform duration-700 ease-in-out ${
+              className={`min-h-0 overflow-hidden will-change-transform transition-transform duration-700 ease-in-out ${
                 configOpen ? 'translate-y-0' : '-translate-y-2'
               }`}
             >
@@ -505,7 +530,7 @@ export function ConfigurationPage() {
               </div>
             </article>
 
-            <MobileTriadSeparator />
+            <MobileTriadSeparator paused={!configOpen || configAnimating} />
 
             {/* Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
@@ -590,7 +615,7 @@ export function ConfigurationPage() {
               </div>
             </article>
 
-            <MobileTriadSeparator />
+            <MobileTriadSeparator paused={!configOpen || configAnimating} />
 
             {/* Parameter 3 & 4: Inversions + String Sets */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -630,7 +655,7 @@ export function ConfigurationPage() {
                 </div>
               </article>
 
-              <MobileTriadSeparator />
+              <MobileTriadSeparator paused={!configOpen || configAnimating} />
 
               {/* String Sets */}
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
