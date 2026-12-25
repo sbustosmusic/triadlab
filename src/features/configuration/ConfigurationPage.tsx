@@ -432,8 +432,17 @@ export function ConfigurationPage() {
             </button>
           </div>
 
-          {configOpen && (
-            <div id="config-panels" className="flex flex-col gap-4 sm:gap-5">
+          <div
+            id="config-panels"
+            aria-hidden={!configOpen}
+            className={`grid -mt-4 sm:-mt-5 transition-[grid-template-rows,opacity] duration-300 ease-state-change ${
+              configOpen
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+            }`}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className="flex flex-col gap-4 sm:gap-5 pt-4 sm:pt-5">
             {/* Parameter 1: Chord Qualities (Especie) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex flex-col items-center gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -661,8 +670,9 @@ export function ConfigurationPage() {
               </article>
             </div>
 
+              </div>
             </div>
-          )}
+          </div>
         </section>
 
         {/* Mobile-only primary CTA at the end of configuration */}
