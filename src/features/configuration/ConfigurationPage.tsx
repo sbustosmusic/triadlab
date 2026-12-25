@@ -482,7 +482,7 @@ export function ConfigurationPage() {
                 configOpen ? 'translate-y-0' : '-translate-y-2'
               }`}
             >
-              <div className="flex flex-col gap-4 sm:gap-5 pt-4 sm:pt-5">
+              <div className="flex flex-col gap-4 sm:gap-5 pt-4 sm:pt-5 pb-3">
             {/* Parameter 1: Chord Qualities (Especie) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header>
@@ -711,7 +711,7 @@ export function ConfigurationPage() {
               </article>
             </div>
 
-            <ToolDivider className="-my-1" />
+            <ToolDivider />
 
               </div>
             </div>
