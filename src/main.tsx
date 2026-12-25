@@ -5,6 +5,7 @@ import { AppRoutes } from './app/App';
 import { ScrollToTop } from './components/navigation/ScrollToTop';
 import { LanguageProvider } from './features/settings/LanguageContext';
 import { NotationProvider } from './features/settings/NotationContext';
+import { SoundProvider } from './features/settings/SoundContext';
 import './styles/global.css';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
@@ -14,8 +15,10 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     >
       <LanguageProvider>
         <NotationProvider>
-          <ScrollToTop />
-          <AppRoutes />
+          <SoundProvider>
+            <ScrollToTop />
+            <AppRoutes />
+          </SoundProvider>
         </NotationProvider>
       </LanguageProvider>
     </BrowserRouter>

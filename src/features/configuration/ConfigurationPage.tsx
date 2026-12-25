@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
 import { NotationMenu } from '../../components/navigation/NotationMenu';
+import { TunerModal } from '../../components/audio/TunerModal';
 import { HeaderTriadConstellation } from '../../components/ui/HeaderTriadConstellation';
 import { HeroFretboard } from '../../components/ui/HeroFretboard';
 import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
 import { useLanguage } from '../settings/LanguageContext';
 import { useNotation } from '../settings/NotationContext';
+import { useSound } from '../settings/SoundContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import type {
   Inversion,
@@ -62,6 +64,43 @@ const ROOT_SPELLING_OPTIONS: ReadonlyArray<{
 
 const CONFIG_ANIMATION_MS = 700;
 
+function AudioToggle({
+  label,
+  checked,
+  onToggle,
+}: {
+  label: string;
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={checked}
+      onClick={onToggle}
+      className={`w-full rounded-md border px-3 py-2.5 flex items-center justify-between gap-2 font-body text-label-lg transition-all duration-state-change ${
+        checked
+          ? 'aero-pill-olive text-light-on-surface border-light-outline'
+          : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-light-outline hover:text-light-on-surface'
+      }`}
+    >
+      <span>{label}</span>
+      <span
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+          checked ? 'bg-accent' : 'bg-light-outline-variant'
+        }`}
+        aria-hidden="true"
+      >
+        <span
+          className={`inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform ${
+            checked ? 'translate-x-[18px]' : 'translate-x-0.5'
+          }`}
+        />
+      </span>
+    </button>
+  );
+}
+
 function BackToTopButton() {
   const { t } = useLanguage();
   return (
@@ -111,9 +150,19 @@ export function ConfigurationPage() {
     useLanguage();
   useDocumentTitle(t('title.home'));
   const { notation, setNotation, rootSpelling, setRootSpelling } = useNotation();
+  const {
+    soundEnabled,
+    placeNoteSoundEnabled,
+    microphoneEnabled,
+    calibrated,
+    setSoundEnabled,
+    setPlaceNoteSoundEnabled,
+    setMicrophoneEnabled,
+  } = useSound();
   const [config, setConfig] = useState<StoredTrainingConfig>(() => loadStoredConfig());
   const [configOpen, setConfigOpen] = useState(false);
   const [configAnimating, setConfigAnimating] = useState(false);
+  const [tunerOpen, setTunerOpen] = useState(false);
   const [launchStatus, setLaunchStatus] = useState<string | null>(null);
   const configAnimationTimerRef = useRef<number | null>(null);
 
@@ -617,6 +666,59 @@ export function ConfigurationPage() {
 
             <MobileTriadSeparator paused={!configOpen || configAnimating} />
 
+            {/* Audio settings */}
+            <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
+              <header>
+                <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:text-left">
+                  {t('audio.settings.heading')}
+                </h3>
+              </header>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <AudioToggle
+                  label={t('audio.settings.sound')}
+                  checked={soundEnabled}
+                  onToggle={() => setSoundEnabled(!soundEnabled)}
+                />
+                <AudioToggle
+                  label={t('audio.settings.placeSound')}
+                  checked={placeNoteSoundEnabled}
+                  onToggle={() => setPlaceNoteSoundEnabled(!placeNoteSoundEnabled)}
+                />
+                <AudioToggle
+                  label={t('audio.settings.microphone')}
+                  checked={microphoneEnabled}
+                  onToggle={() => setMicrophoneEnabled(!microphoneEnabled)}
+                />
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-md border border-light-outline-variant bg-light-surface-container-highest/45 px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-label-sm uppercase text-light-on-surface-variant">
+                    {t('audio.settings.tuning')}
+                  </span>
+                  <span
+                    className={`font-mono text-label-sm ${
+                      calibrated ? 'text-light-primary' : 'text-light-on-surface-variant'
+                    }`}
+                  >
+                    {calibrated ? t('audio.tuner.calibrated') : t('audio.tuner.notCalibrated')}
+                  </span>
+                </div>
+                <button
+                  id="btn-open-tuner"
+                  type="button"
+                  onClick={() => setTunerOpen(true)}
+                  className="aero-pill-idle inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full border border-light-outline-variant text-light-primary font-body text-label-lg hover:border-light-primary transition-colors duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    graphic_eq
+                  </span>
+                  <span>{t('audio.settings.tuner')}</span>
+                </button>
+              </div>
+            </article>
+
+            <MobileTriadSeparator paused={!configOpen || configAnimating} />
+
             {/* Parameter 3 & 4: Inversions + String Sets */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Inversions */}
@@ -775,6 +877,7 @@ export function ConfigurationPage() {
           </div>
         )}
       </main>
+      {tunerOpen && <TunerModal onClose={() => setTunerOpen(false)} />}
     </AppBackdrop>
   );
 }

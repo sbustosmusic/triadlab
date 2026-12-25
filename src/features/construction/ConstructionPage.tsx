@@ -8,6 +8,7 @@ import { FeedbackBanner } from '../../components/feedback/FeedbackBanner';
 import { SessionModal } from '../../components/feedback/SessionModal';
 import { useLanguage } from '../settings/LanguageContext';
 import { useNotation } from '../settings/NotationContext';
+import { useSound } from '../settings/SoundContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { loadTrainingFilter } from '../../services/trainingConfig';
 import { recordAnswer } from '../statistics/statsStorage';
@@ -21,7 +22,12 @@ import { createTriadSpelling } from '../../engine/chords';
 import { getInversionCipher } from '../../engine/inversions';
 import { getQualityDefinition } from '../../engine/intervals';
 import { getSimpleNoteName, localizeNoteName, resolveRootSpelling } from '../../engine/notes';
-import { DEFAULT_MAX_FRET, STRING_SETS, getPcAt } from '../../engine/fretboard';
+import {
+  DEFAULT_MAX_FRET,
+  STRING_SETS,
+  getFretNoteAt,
+  getPcAt,
+} from '../../engine/fretboard';
 import type { Exercise, PlacedFrets, StringNumber } from '../../types/music';
 
 type FeedbackState = {
@@ -39,6 +45,13 @@ export function ConstructionPage() {
   useDocumentTitle(t('title.construction'));
   const location = useLocation();
   const { notation, rootSpelling } = useNotation();
+  const {
+    playMidiNotes,
+    playVoicing,
+    playPlacementNote,
+    soundEnabled,
+    stopSound,
+  } = useSound();
 
   const filterInfo = useMemo(() => loadTrainingFilter(location.search), [location.search]);
   const seedParam = useMemo(
@@ -119,6 +132,7 @@ export function ConstructionPage() {
   const placedCount = placedEntries.length;
 
   const handleTogglePlace = (stringNumber: StringNumber, fret: number) => {
+    const isRemoving = placed[stringNumber] === fret;
     setPlaced((previous) => {
       const next: PlacedFrets = { ...previous };
       if (next[stringNumber] === fret) {
@@ -128,16 +142,35 @@ export function ConstructionPage() {
       }
       return next;
     });
+    if (!isRemoving) {
+      playPlacementNote(getFretNoteAt(stringNumber, fret).midi);
+    }
     setShowSolution(false);
     setFeedback(null);
     if (answeredCurrent) setAnsweredCurrent(false);
   };
 
   const handleClear = () => {
+    stopSound();
     setPlaced({});
     setShowSolution(false);
     setFeedback(null);
     setAnsweredCurrent(false);
+  };
+
+  const handleListenBuilt = () => {
+    const midis = stringSetDef.stringNumbers
+      .filter((stringNumber) => placed[stringNumber] !== undefined)
+      .map((stringNumber) =>
+        getFretNoteAt(stringNumber, placed[stringNumber] as number).midi,
+      )
+      .sort((a, b) => a - b);
+    if (midis.length === 0) return;
+    playMidiNotes(midis, { duration: 1.4, strumMs: 34 });
+  };
+
+  const handleListenCorrect = () => {
+    playVoicing(exercise.voicing.notes.map((note) => note.midi));
   };
 
   const shiftWindow = (delta: number) => {
@@ -246,6 +279,7 @@ export function ConstructionPage() {
   };
 
   const handleNext = () => {
+    stopSound();
     const nextNumber = exerciseNumber + 1;
     const nextExercise = generateExercise(filterInfo.filter, {
       seed: seedParam ? `${seedParam}:${nextNumber}` : undefined,
@@ -473,6 +507,41 @@ export function ConstructionPage() {
               />
               <span className="font-mono text-label-sm">{t('common.legend5')}</span>
             </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <button
+              id="btn-listen-built"
+              type="button"
+              disabled={placedCount === 0 || !soundEnabled}
+              onClick={handleListenBuilt}
+              className={`aero-pill-idle w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-light-outline-variant font-body text-label-lg transition-colors duration-state-change ${
+                placedCount === 0 || !soundEnabled
+                  ? 'text-light-on-surface-variant opacity-50 cursor-not-allowed'
+                  : 'text-light-primary hover:border-light-primary'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                volume_up
+              </span>
+              <span>{t('audio.listenBuilt')}</span>
+            </button>
+            <button
+              id="btn-listen-correct"
+              type="button"
+              disabled={!soundEnabled}
+              onClick={handleListenCorrect}
+              className={`aero-pill-idle w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-light-outline-variant font-body text-label-lg transition-colors duration-state-change ${
+                soundEnabled
+                  ? 'text-light-primary hover:border-light-primary'
+                  : 'text-light-on-surface-variant opacity-50 cursor-not-allowed'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                volume_up
+              </span>
+              <span>{t('audio.listenCorrect')}</span>
+            </button>
           </div>
 
           <FeedbackBanner

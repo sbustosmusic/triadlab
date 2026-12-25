@@ -9,6 +9,7 @@ import { FeedbackBanner } from '../../components/feedback/FeedbackBanner';
 import { SessionModal } from '../../components/feedback/SessionModal';
 import { useLanguage } from '../settings/LanguageContext';
 import { useNotation } from '../settings/NotationContext';
+import { useSound } from '../settings/SoundContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { loadTrainingFilter } from '../../services/trainingConfig';
 import { recordAnswer } from '../statistics/statsStorage';
@@ -35,6 +36,7 @@ export function RecognitionPage() {
   useDocumentTitle(t('title.recognition'));
   const location = useLocation();
   const { notation, rootSpelling } = useNotation();
+  const { playTriad, playVoicing, soundEnabled, stopSound } = useSound();
 
   const filterInfo = useMemo(() => loadTrainingFilter(location.search), [location.search]);
   const seedParam = useMemo(
@@ -156,6 +158,10 @@ export function RecognitionPage() {
       { availableQualities: filterInfo.filter.qualities },
     );
 
+    if (!result.correct) {
+      playTriad(selectedRootPc, selectedQuality, selectedInversion);
+    }
+
     setRevealed(true);
     setAttempted((value) => value + 1);
     if (result.correct) setScore((value) => value + 1);
@@ -231,6 +237,7 @@ export function RecognitionPage() {
     setAnsweredCurrent(false);
     setRevealed(false);
     setFeedback(null);
+    stopSound();
     if (singleRootPc !== null) setSelectedRootPc(singleRootPc);
     if (singleQuality !== null) setSelectedQuality(singleQuality);
     if (singleInversion !== null) setSelectedInversion(singleInversion);
@@ -321,12 +328,32 @@ export function RecognitionPage() {
                 <span className="font-mono text-label-sm">{t('common.legend5')}</span>
               </div>
             </div>
-            <span
-              id="reveal-status-hint"
-              className="font-mono text-label-sm text-light-on-surface-variant"
-            >
-              {revealHint}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                id="reveal-status-hint"
+                className="font-mono text-label-sm text-light-on-surface-variant"
+              >
+                {revealHint}
+              </span>
+              <button
+                id="btn-listen-triad"
+                type="button"
+                disabled={!soundEnabled}
+                onClick={() =>
+                  playVoicing(exercise.voicing.notes.map((note) => note.midi))
+                }
+                className={`aero-pill-idle inline-flex items-center gap-2 px-4 py-2 rounded-full border border-light-outline-variant font-body text-label-lg transition-colors duration-state-change ${
+                  soundEnabled
+                    ? 'text-light-primary hover:border-light-primary'
+                    : 'text-light-on-surface-variant opacity-50 cursor-not-allowed'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  volume_up
+                </span>
+                <span>{t('audio.listenTriad')}</span>
+              </button>
+            </div>
           </div>
         </section>
 
