@@ -495,8 +495,8 @@ export function ConfigurationPage() {
                         onClick={() => toggleInversion(option.value)}
                         className={`inv-chip w-full px-4 py-2 rounded-full border font-body text-label-lg flex items-center justify-between transition-all duration-state-change ${
                           selected
-                            ? 'aero-pill-olive text-light-on-surface border-light-outline'
-                            : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-light-outline hover:text-light-on-surface'
+                            ? 'aero-pill-blueberry text-light-on-primary border-blueberry'
+                            : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-blueberry hover:text-light-on-surface'
                         }`}
                       >
                         <span>{option.label}</span>
@@ -531,8 +531,8 @@ export function ConfigurationPage() {
                         onClick={() => toggleStringSet(stringSet)}
                         className={`str-chip px-3 py-2.5 rounded border font-body text-label-lg flex flex-col items-start gap-0.5 transition-all duration-state-change ${
                           selected
-                            ? 'aero-pill-blueberry text-light-on-primary border-blueberry'
-                            : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-blueberry hover:text-light-on-surface'
+                            ? 'aero-pill-olive text-light-on-surface border-light-outline'
+                            : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-light-outline hover:text-light-on-surface'
                         }`}
                       >
                         <span>{stringSetLabel(stringSet)}</span>
@@ -550,8 +550,8 @@ export function ConfigurationPage() {
                     onClick={() => toggleStringSet('all')}
                     className={`str-chip col-span-2 px-3 py-2 rounded border font-body text-label-lg flex items-center justify-between transition-all duration-state-change ${
                       config.stringSets === 'all'
-                        ? 'aero-pill-blueberry text-light-on-primary border-blueberry'
-                        : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-blueberry hover:text-light-on-surface'
+                        ? 'aero-pill-olive text-light-on-surface border-light-outline'
+                        : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-light-outline hover:text-light-on-surface'
                     }`}
                   >
                     <span>{t('common.all')}</span>
