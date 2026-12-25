@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
 import { NotationMenu } from '../../components/navigation/NotationMenu';
+import { HeaderTriadConstellation } from '../../components/ui/HeaderTriadConstellation';
 import { HeroFretboard } from '../../components/ui/HeroFretboard';
 import { PianoKeyboard } from '../../components/ui/PianoKeyboard';
 import { useLanguage } from '../settings/LanguageContext';
@@ -58,6 +59,19 @@ const ROOT_SPELLING_OPTIONS: ReadonlyArray<{
   { value: 'flat', labelKey: 'rootSpelling.flat', example: 'Db · Eb' },
   { value: 'both', labelKey: 'rootSpelling.both', example: 'C#/Db' },
 ];
+
+function MobileTriadSeparator() {
+  return (
+    <div
+      aria-hidden="true"
+      className="sm:hidden -my-2 flex items-center gap-3"
+    >
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-light-outline-variant to-light-outline-variant/70" />
+      <HeaderTriadConstellation className="w-10 h-[26px]" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-light-outline-variant to-light-outline-variant/70" />
+    </div>
+  );
+}
 
 function ToolDivider({ className = '' }: { className?: string }) {
   return (
@@ -393,6 +407,8 @@ export function ConfigurationPage() {
               </div>
             </article>
 
+            <MobileTriadSeparator />
+
             {/* Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
@@ -469,6 +485,8 @@ export function ConfigurationPage() {
               </div>
             </article>
 
+            <MobileTriadSeparator />
+
             {/* Parameter 3 & 4: Inversions + String Sets */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Inversions */}
@@ -506,6 +524,8 @@ export function ConfigurationPage() {
                   })}
                 </div>
               </article>
+
+              <MobileTriadSeparator />
 
               {/* String Sets */}
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
@@ -560,6 +580,8 @@ export function ConfigurationPage() {
                 </div>
               </article>
             </div>
+
+            <MobileTriadSeparator />
 
             {/* Mobile-only Notation */}
             <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">

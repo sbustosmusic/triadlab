@@ -7,7 +7,11 @@ import {
   TRIAD_CYCLE_MS,
 } from './triadShowcase';
 
-export function HeaderTriadConstellation() {
+export function HeaderTriadConstellation({
+  className = 'w-[56px] h-[36px]',
+}: {
+  className?: string;
+} = {}) {
   const orb1Ref = useRef<SVGCircleElement>(null);
   const orb3Ref = useRef<SVGCircleElement>(null);
   const orb5Ref = useRef<SVGCircleElement>(null);
@@ -65,7 +69,7 @@ export function HeaderTriadConstellation() {
 
   return (
     <svg
-      className="w-[56px] h-[36px] overflow-visible"
+      className={`${className} overflow-visible`}
       viewBox="0 0 56 36"
       fill="none"
       aria-hidden="true"
