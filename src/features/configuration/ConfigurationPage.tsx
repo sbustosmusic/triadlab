@@ -561,9 +561,7 @@ export function ConfigurationPage() {
                 <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
                   {t('home.config.notation')}
                 </span>
-                <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3">
-                  <NotationMenu variant="card" />
-                </div>
+                <NotationMenu />
               </div>
             </article>
 
