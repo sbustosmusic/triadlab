@@ -363,8 +363,8 @@ export function ConfigurationPage() {
 
             {/* Parameter 1: Chord Qualities (Especie) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
-              <header className="flex items-center justify-between">
-                <h3 className="font-title text-title-md text-light-on-surface">
+              <header className="flex flex-col items-center gap-1 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:w-auto sm:text-left">
                   {t('home.config.quality')}
                 </h3>
                 <span
@@ -412,7 +412,7 @@ export function ConfigurationPage() {
             {/* Parameter 2: Root Notes (12 Chromatic Notes + Enharmonics) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-title-md text-light-on-surface">
+                <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:w-auto sm:text-left">
                   {t('home.config.root')}
                 </h3>
               </header>
@@ -492,7 +492,7 @@ export function ConfigurationPage() {
               {/* Inversions */}
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
-                  <h3 className="font-title text-title-md text-light-on-surface">
+                  <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:w-auto sm:text-left">
                     {t('home.config.inversion')}
                   </h3>
                 </header>
@@ -530,7 +530,7 @@ export function ConfigurationPage() {
               {/* String Sets */}
               <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
-                  <h3 className="font-title text-title-md text-light-on-surface">
+                  <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:w-auto sm:text-left">
                     {t('home.config.stringSet')}
                   </h3>
                 </header>
@@ -586,7 +586,7 @@ export function ConfigurationPage() {
             {/* Mobile-only Notation */}
             <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
               <header className="flex items-center justify-between gap-2">
-                <h3 className="font-title text-title-md text-light-on-surface">
+                <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:w-auto sm:text-left">
                   {t('home.config.notation')}
                 </h3>
               </header>
