@@ -16,6 +16,7 @@ export default {
         'bondi': '#2B6878',
         'tangerine': '#A84B24',
         'tangerine-dark': '#7A3214',
+        'tangerine-deep': '#642610',
         'blueberry': '#2B6878',
         'success': '#315E46',
         'on-success': '#FFFFFF',

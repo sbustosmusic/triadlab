@@ -95,6 +95,12 @@
   box-shadow: 0 3px 10px -2px rgba(122, 50, 20, 0.34);
 }
 
+.aero-pill-tangerine-deep {
+  background-color: #642610;
+  background-image: linear-gradient(180deg, #733013 0%, #642610 48%, #461A09 50%, #55200E 100%);
+  box-shadow: 0 3px 10px -2px rgba(100, 38, 16, 0.36);
+}
+
 .aero-pill-blueberry {
   background-color: #2B6878;
   background-image: linear-gradient(180deg, #2E6D7D 0%, #265D6B 48%, #1B4652 50%, #225360 100%);

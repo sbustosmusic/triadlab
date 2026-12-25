@@ -42,8 +42,8 @@ export function NotationMenu() {
             onClick={() => setNotation(option.value)}
             className={`w-full px-3 py-2.5 rounded border flex flex-col items-start gap-0.5 transition-all duration-state-change text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
               selected
-                ? 'aero-pill-active border-light-primary text-light-on-primary'
-                : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-on-surface'
+                ? 'aero-pill-tangerine-deep border-tangerine-deep text-light-on-tertiary'
+                : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-tangerine-deep hover:text-light-on-surface'
             }`}
           >
             <span className="font-body text-label-lg font-bold">{t(option.labelKey)}</span>

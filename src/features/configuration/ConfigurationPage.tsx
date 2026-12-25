@@ -55,8 +55,8 @@ const ROOT_SPELLING_OPTIONS: ReadonlyArray<{
   labelKey: 'rootSpelling.sharp' | 'rootSpelling.flat' | 'rootSpelling.both';
   example: string;
 }> = [
-  { value: 'sharp', labelKey: 'rootSpelling.sharp', example: 'C# · D#' },
-  { value: 'flat', labelKey: 'rootSpelling.flat', example: 'Db · Eb' },
+  { value: 'sharp', labelKey: 'rootSpelling.sharp', example: 'C# · E# · G#' },
+  { value: 'flat', labelKey: 'rootSpelling.flat', example: 'Db · F · Ab' },
   { value: 'both', labelKey: 'rootSpelling.both', example: 'C#/Db' },
 ];
 
@@ -131,6 +131,19 @@ export function ConfigurationPage() {
 
     const startTop = window.scrollY;
     const targetTop = panel.getBoundingClientRect().top + window.scrollY;
+    const previousPaddingBottom = document.body.style.paddingBottom;
+    const extraScrollRoom = Math.max(
+      0,
+      Math.ceil(targetTop + window.innerHeight - document.documentElement.scrollHeight),
+    );
+    if (extraScrollRoom > 0) {
+      document.body.style.paddingBottom = `${extraScrollRoom}px`;
+    }
+
+    const restoreBody = () => {
+      document.body.style.paddingBottom = previousPaddingBottom;
+    };
+
     const startTime = performance.now();
     let rafId = 0;
 
@@ -138,11 +151,18 @@ export function ConfigurationPage() {
       const progress = Math.min(1, (now - startTime) / CONFIG_ANIMATION_MS);
       const nextTop = startTop + (targetTop - startTop) * easeInOutCubic(progress);
       window.scrollTo({ top: nextTop, behavior: 'auto' });
-      if (progress < 1) rafId = window.requestAnimationFrame(step);
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        restoreBody();
+      }
     };
 
     rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      restoreBody();
+    };
   }, [configOpen]);
 
   const mode = config.mode;
