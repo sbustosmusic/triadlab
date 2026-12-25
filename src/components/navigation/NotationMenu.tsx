@@ -8,11 +8,6 @@ const NOTE_SET_LABELS: Record<Notation, string> = {
   latin: 'Do · Re · Mi · Fa · Sol · La · Si',
 };
 
-const NOTATION_TRIAD_LABELS: Record<Notation, string> = {
-  american: 'C · E · G',
-  latin: 'Do · Mi · Sol',
-};
-
 interface NotationMenuProps {
   variant?: 'header' | 'card';
 }
@@ -105,7 +100,11 @@ export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
                 : 'border-transparent text-light-on-surface-variant'
           }`}
         >
-          <span>{t('notation.button')}</span>
+          <span>
+            {isCard
+              ? t(notation === 'american' ? 'notation.american' : 'notation.latin')
+              : t('notation.button')}
+          </span>
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             expand_more
           </span>
@@ -116,7 +115,7 @@ export function NotationMenu({ variant = 'header' }: NotationMenuProps) {
             isCard ? '' : 'hidden lg:block'
           }`}
         >
-          {NOTATION_TRIAD_LABELS[notation]}
+          {NOTE_SET_LABELS[notation]}
         </span>
       </div>
 
