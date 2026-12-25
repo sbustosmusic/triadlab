@@ -238,9 +238,9 @@ const en: Record<TranslationKey, string> = {
   'language.en': 'English',
 
   'notation.button': 'Notation',
-  'notation.american': 'American notation',
+  'notation.american': 'Letter notation',
   'notation.latin': 'Latin notation',
-  'alteration.button': 'Alteration',
+  'alteration.button': 'Accidental',
   'alteration.aria': 'Note accidental spelling',
   'alteration.sharp': 'Sharp',
   'alteration.flat': 'Flat',

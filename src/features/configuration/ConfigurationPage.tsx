@@ -25,14 +25,18 @@ import {
 function toggleGroupValue<T>(
   current: readonly T[] | 'all',
   clicked: T | 'all',
+  allValues: readonly T[],
 ): T[] | 'all' {
   if (clicked === 'all') return 'all';
   if (current === 'all') return [clicked];
   if (current.includes(clicked)) {
     return current.length === 1 ? [...current] : current.filter((item) => item !== clicked);
   }
-  return [...current, clicked];
+  const next = [...current, clicked];
+  return next.length >= allValues.length ? 'all' : next;
 }
+
+const ROOT_PC_OPTIONS = Array.from({ length: 12 }, (_, index) => index);
 
 function isSelectedValue<T>(selection: readonly T[] | 'all', value: T | 'all'): boolean {
   if (selection === 'all') return value === 'all';
@@ -109,28 +113,28 @@ export function ConfigurationPage() {
   const toggleQuality = (clicked: TriadQuality | 'all') => {
     setConfig((previous) => ({
       ...previous,
-      qualities: toggleGroupValue<TriadQuality>(previous.qualities, clicked),
+      qualities: toggleGroupValue<TriadQuality>(previous.qualities, clicked, TRIAD_QUALITIES),
     }));
   };
 
   const toggleRootPc = (pc: number) => {
     setConfig((previous) => ({
       ...previous,
-      rootPcs: toggleGroupValue<number>(previous.rootPcs, pc),
+      rootPcs: toggleGroupValue<number>(previous.rootPcs, pc, ROOT_PC_OPTIONS),
     }));
   };
 
   const toggleInversion = (clicked: Inversion | 'all') => {
     setConfig((previous) => ({
       ...previous,
-      inversions: toggleGroupValue<Inversion>(previous.inversions, clicked),
+      inversions: toggleGroupValue<Inversion>(previous.inversions, clicked, [0, 1, 2]),
     }));
   };
 
   const toggleStringSet = (clicked: StringSetId | 'all') => {
     setConfig((previous) => ({
       ...previous,
-      stringSets: toggleGroupValue<StringSetId>(previous.stringSets, clicked),
+      stringSets: toggleGroupValue<StringSetId>(previous.stringSets, clicked, STRING_SET_IDS),
     }));
   };
 
@@ -358,6 +362,8 @@ export function ConfigurationPage() {
                       aria-pressed={selected}
                       onClick={() => toggleQuality(value)}
                       className={`param-chip px-3 py-2 rounded-full border font-body text-label-lg transition-all duration-state-change ease-state-change ${
+                        option === 'Todos' ? 'col-span-2 sm:col-span-1' : ''
+                      } ${
                         selected
                           ? 'aero-pill-amber text-light-on-surface border-light-outline'
                           : 'aero-pill-idle text-light-on-surface-variant border-light-outline-variant hover:border-light-outline hover:text-light-on-surface'
@@ -401,7 +407,7 @@ export function ConfigurationPage() {
                   onClick={() =>
                     setConfig((previous) => ({
                       ...previous,
-                      rootPcs: toggleGroupValue<number>(previous.rootPcs, 'all'),
+                      rootPcs: toggleGroupValue<number>(previous.rootPcs, 'all', ROOT_PC_OPTIONS),
                     }))
                   }
                   className={`root-chip w-full h-10 rounded-full border font-body text-label-lg flex items-center justify-center transition-all duration-state-change ${
