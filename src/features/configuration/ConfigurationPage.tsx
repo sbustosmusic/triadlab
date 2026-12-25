@@ -62,13 +62,8 @@ const ROOT_SPELLING_OPTIONS: ReadonlyArray<{
 
 function MobileTriadSeparator() {
   return (
-    <div
-      aria-hidden="true"
-      className="sm:hidden -my-2 flex items-center gap-3"
-    >
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-light-outline-variant to-light-outline-variant/70" />
+    <div aria-hidden="true" className="sm:hidden -my-2 flex justify-center">
       <HeaderTriadConstellation className="w-10 h-[26px]" />
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-light-outline-variant to-light-outline-variant/70" />
     </div>
   );
 }
@@ -101,6 +96,7 @@ export function ConfigurationPage() {
   useDocumentTitle(t('title.home'));
   const { notation, rootSpelling, setRootSpelling } = useNotation();
   const [config, setConfig] = useState<StoredTrainingConfig>(() => loadStoredConfig());
+  const [configOpen, setConfigOpen] = useState(false);
   const [launchStatus, setLaunchStatus] = useState<string | null>(null);
 
   useEffect(() => {
@@ -133,6 +129,46 @@ export function ConfigurationPage() {
         ? t('common.anyInversion')
         : formatInversionCipher(inversionDegreeLabels, option.value),
   }));
+
+  const qualitiesSummary =
+    config.qualities === 'all'
+      ? t('quality.all')
+      : config.qualities.length === 1
+        ? qualityLabel(config.qualities[0])
+        : t('quality.countShort', { count: config.qualities.length });
+  const rootsSummary =
+    config.rootPcs === 'all'
+      ? t('root.count', { count: 12 })
+      : config.rootPcs.length === 1
+        ? getDualNoteName(config.rootPcs[0], notation)
+        : t('root.count', { count: config.rootPcs.length });
+  const inversionsSummary =
+    config.inversions === 'all'
+      ? t('common.anyInversion')
+      : config.inversions.length === 1
+        ? inversionLabel(config.inversions[0])
+        : t('config.summary.inversions', { count: config.inversions.length });
+  const stringSetsSummary =
+    config.stringSets === 'all'
+      ? t('common.anyGroup')
+      : config.stringSets.length === 1
+        ? stringSetLabel(config.stringSets[0])
+        : t('config.summary.stringSets', { count: config.stringSets.length });
+  const rootSpellingSummary =
+    rootSpelling === 'sharp'
+      ? t('rootSpelling.sharp')
+      : rootSpelling === 'flat'
+        ? t('rootSpelling.flat')
+        : t('rootSpelling.both');
+  const notationSummary = t(notation === 'american' ? 'notation.american' : 'notation.latin');
+  const configSummaryItems = [
+    { label: t('home.config.quality'), value: qualitiesSummary },
+    { label: t('home.config.root'), value: rootsSummary },
+    { label: t('home.config.inversion'), value: inversionsSummary },
+    { label: t('home.config.stringSet'), value: stringSetsSummary },
+    { label: t('home.config.rootSpelling'), value: rootSpellingSummary },
+    { label: t('home.config.notation'), value: notationSummary },
+  ];
 
   const selectMode = (nextMode: StoredTrainingConfig['mode']) => {
     setConfig((previous) => ({ ...previous, mode: nextMode }));
@@ -340,8 +376,8 @@ export function ConfigurationPage() {
 
         {/* Exercise Configuration */}
         <section aria-labelledby="config-heading" className="flex flex-col gap-4 sm:gap-5">
-          <div className="flex flex-col gap-4 sm:gap-5">
-            <div className="flex items-center justify-between">
+          <div className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2">
               <h2
                 id="config-heading"
                 className="font-mono text-label-sm text-light-on-surface-variant uppercase"
@@ -360,7 +396,44 @@ export function ConfigurationPage() {
                 <span className="whitespace-nowrap">{t('common.resetSelection')}</span>
               </button>
             </div>
+            <dl
+              className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3"
+              aria-label={t('config.summary.aria')}
+            >
+              {configSummaryItems.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-md border border-light-outline-variant bg-light-surface-container-highest/45 px-3 py-2 flex flex-col gap-0.5"
+                >
+                  <dt className="font-mono text-label-sm text-light-on-surface-variant uppercase">
+                    {item.label}
+                  </dt>
+                  <dd className="font-body text-label-lg font-semibold text-light-on-surface">
+                    {item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
+          <div className="flex justify-center">
+            <button
+              id="btn-toggle-config"
+              type="button"
+              aria-expanded={configOpen}
+              aria-controls="config-panels"
+              onClick={() => setConfigOpen((current) => !current)}
+              className="aero-pill-idle inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-light-outline-variant text-light-primary font-body text-label-lg hover:border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                {configOpen ? 'expand_less' : 'tune'}
+              </span>
+              <span>{configOpen ? t('config.hide') : t('config.configure')}</span>
+            </button>
+          </div>
+
+          {configOpen && (
+            <div id="config-panels" className="flex flex-col gap-4 sm:gap-5">
             {/* Parameter 1: Chord Qualities (Especie) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
               <header className="flex flex-col items-center gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -594,7 +667,8 @@ export function ConfigurationPage() {
                 <NotationMenu variant="card" />
               </div>
             </article>
-          </div>
+            </div>
+          )}
         </section>
 
         {/* Mobile-only primary CTA at the end of configuration */}

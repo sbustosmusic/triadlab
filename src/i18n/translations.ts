@@ -106,6 +106,11 @@ const es = {
   'home.config.stringSet': 'Grupo de cuerdas',
   'home.config.stringSetsAria': 'Grupos de cuerdas',
   'home.config.notation': 'Sistema de notación',
+  'config.summary.aria': 'Resumen de la configuración actual',
+  'config.summary.inversions': '{count} inversiones',
+  'config.summary.stringSets': '{count} grupos de cuerdas',
+  'config.configure': 'Configurar',
+  'config.hide': 'Ocultar configuración',
 
   'recognition.kicker': 'Identifica el acorde e inversión',
   'recognition.heading': '¿Qué tríada ves en el diapasón?',
@@ -279,6 +284,11 @@ const en: Record<TranslationKey, string> = {
   'home.config.stringSet': 'String set',
   'home.config.stringSetsAria': 'String sets',
   'home.config.notation': 'Notation system',
+  'config.summary.aria': 'Current settings summary',
+  'config.summary.inversions': '{count} inversions',
+  'config.summary.stringSets': '{count} string sets',
+  'config.configure': 'Configure',
+  'config.hide': 'Hide settings',
 
   'recognition.kicker': 'Identify the chord and inversion',
   'recognition.heading': 'What triad do you see on the fretboard?',
