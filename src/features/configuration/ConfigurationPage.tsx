@@ -556,6 +556,15 @@ export function ConfigurationPage() {
                   })}
                 </div>
               </div>
+
+              <div className="flex flex-col gap-2">
+                <span className="font-mono text-label-sm text-light-on-surface-variant uppercase">
+                  {t('home.config.notation')}
+                </span>
+                <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3">
+                  <NotationMenu variant="card" />
+                </div>
+              </div>
             </article>
 
             <MobileTriadSeparator />
@@ -654,19 +663,6 @@ export function ConfigurationPage() {
               </article>
             </div>
 
-            <MobileTriadSeparator />
-
-            {/* Mobile-only Notation */}
-            <article className="sm:hidden relative z-20 aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
-              <header className="flex items-center justify-between gap-2">
-                <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:w-auto sm:text-left">
-                  {t('home.config.notation')}
-                </h3>
-              </header>
-              <div className="bg-light-surface-container-highest/55 border border-light-outline-variant rounded-md p-3 flex flex-col gap-3">
-                <NotationMenu variant="card" />
-              </div>
-            </article>
             </div>
           )}
         </section>

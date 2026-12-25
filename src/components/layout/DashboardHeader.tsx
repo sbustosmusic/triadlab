@@ -1,12 +1,8 @@
 import { LanguageMenu } from '../navigation/LanguageMenu';
-import { NotationMenu } from '../navigation/NotationMenu';
 import { HeaderTriadConstellation } from '../ui/HeaderTriadConstellation';
 import { Logo } from '../ui/Logo';
-import { useLanguage } from '../../features/settings/LanguageContext';
 
 export function DashboardHeader() {
-  const { t } = useLanguage();
-
   return (
     <header className="aero-header border-b border-light-outline-variant backdrop-blur-lg relative z-30">
       <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
@@ -50,14 +46,11 @@ export function DashboardHeader() {
           </div>
         </div>
 
-        {/* Desktop: right notation navigation */}
+        {/* Desktop: compact language selector */}
         <div className="hidden sm:flex items-center justify-end gap-2">
           <span className="lg:hidden">
             <LanguageMenu compactUntil="lg" />
           </span>
-          <nav aria-label={t('nav.main')} className="min-w-0">
-            <NotationMenu />
-          </nav>
         </div>
       </div>
     </header>
