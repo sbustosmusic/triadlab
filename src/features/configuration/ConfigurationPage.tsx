@@ -672,21 +672,23 @@ export function ConfigurationPage() {
         </section>
 
         {/* Mobile-only primary CTA at the end of configuration */}
-        <div className="sm:hidden flex flex-col items-center justify-center gap-3 pb-2">
-          <div className="aero-glass p-1.5 rounded-full border border-white/95 shadow-[0_14px_34px_-6px_rgba(49,94,70,0.28)] backdrop-blur-md w-full inline-flex justify-center">
-            <Link
-              id="btn-start-training-bottom"
-              to={startPath}
-              onClick={handleStartClick}
-              className="aero-gel-hero w-full min-w-0 inline-flex items-center justify-center gap-2.5 text-light-on-primary border border-light-primary px-5 py-3.5 rounded-full font-body text-title-md font-bold transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
-            >
-              <span className="material-symbols-outlined text-[22px] shrink-0" aria-hidden="true">
-                play_arrow
-              </span>
-              <span className="whitespace-nowrap">{t('common.startTraining')}</span>
-            </Link>
+        {configOpen && (
+          <div className="sm:hidden flex flex-col items-center justify-center gap-3 pb-2">
+            <div className="aero-glass p-1.5 rounded-full border border-white/95 shadow-[0_14px_34px_-6px_rgba(49,94,70,0.28)] backdrop-blur-md w-full inline-flex justify-center">
+              <Link
+                id="btn-start-training-bottom"
+                to={startPath}
+                onClick={handleStartClick}
+                className="aero-gel-hero w-full min-w-0 inline-flex items-center justify-center gap-2.5 text-light-on-primary border border-light-primary px-5 py-3.5 rounded-full font-body text-title-md font-bold transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              >
+                <span className="material-symbols-outlined text-[22px] shrink-0" aria-hidden="true">
+                  play_arrow
+                </span>
+                <span className="whitespace-nowrap">{t('common.startTraining')}</span>
+              </Link>
+            </div>
           </div>
-        </div>
+        )}
       </main>
     </AppBackdrop>
   );
