@@ -60,6 +60,25 @@ const ROOT_SPELLING_OPTIONS: ReadonlyArray<{
   { value: 'both', labelKey: 'rootSpelling.both', example: 'C#/Db' },
 ];
 
+const CONFIG_ANIMATION_MS = 700;
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function BackToTopButton() {
+  const { t } = useLanguage();
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      className="font-body text-label-lg text-light-primary hover:underline underline-offset-4 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"
+    >
+      {t('common.backToTop')}
+    </button>
+  );
+}
+
 function MobileTriadSeparator() {
   return (
     <div aria-hidden="true" className="sm:hidden -my-2 flex justify-center">
@@ -107,10 +126,23 @@ export function ConfigurationPage() {
 
   useEffect(() => {
     if (!configOpen) return undefined;
-    const timer = window.setTimeout(() => {
-      configPanelsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 720);
-    return () => window.clearTimeout(timer);
+    const panel = configPanelsRef.current;
+    if (!panel) return undefined;
+
+    const startTop = window.scrollY;
+    const targetTop = panel.getBoundingClientRect().top + window.scrollY;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / CONFIG_ANIMATION_MS);
+      const nextTop = startTop + (targetTop - startTop) * easeInOutCubic(progress);
+      window.scrollTo({ top: nextTop, behavior: 'auto' });
+      if (progress < 1) rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
   }, [configOpen]);
 
   const mode = config.mode;
@@ -687,6 +719,12 @@ export function ConfigurationPage() {
           </div>
         </section>
 
+        {configOpen && (
+          <div className="hidden sm:flex justify-center pb-2">
+            <BackToTopButton />
+          </div>
+        )}
+
         {/* Mobile-only primary CTA at the end of configuration */}
         {configOpen && (
           <div className="sm:hidden flex flex-col items-center justify-center gap-3 pb-2">
@@ -703,13 +741,7 @@ export function ConfigurationPage() {
                 <span className="whitespace-nowrap">{t('common.startTraining')}</span>
               </Link>
             </div>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="font-body text-label-lg text-light-primary hover:underline underline-offset-4 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"
-            >
-              {t('common.backToTop')}
-            </button>
+            <BackToTopButton />
           </div>
         )}
       </main>
