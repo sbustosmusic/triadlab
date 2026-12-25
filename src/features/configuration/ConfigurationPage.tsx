@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppBackdrop } from '../../components/layout/AppBackdrop';
 import { DashboardHeader } from '../../components/layout/DashboardHeader';
@@ -68,13 +68,6 @@ function MobileTriadSeparator() {
   );
 }
 
-function DesktopTriadSeparator() {
-  return (
-    <div aria-hidden="true" className="hidden sm:flex -my-2 justify-center">
-      <HeaderTriadConstellation className="w-10 h-[26px]" />
-    </div>
-  );
-}
 
 function ToolDivider({ className = '' }: { className?: string }) {
   return (
@@ -106,10 +99,19 @@ export function ConfigurationPage() {
   const [config, setConfig] = useState<StoredTrainingConfig>(() => loadStoredConfig());
   const [configOpen, setConfigOpen] = useState(false);
   const [launchStatus, setLaunchStatus] = useState<string | null>(null);
+  const configPanelsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     saveStoredConfig(config);
   }, [config]);
+
+  useEffect(() => {
+    if (!configOpen) return undefined;
+    const timer = window.setTimeout(() => {
+      configPanelsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 720);
+    return () => window.clearTimeout(timer);
+  }, [configOpen]);
 
   const mode = config.mode;
   const activeModeBadge =
@@ -436,15 +438,16 @@ export function ConfigurationPage() {
 
           <div
             id="config-panels"
+            ref={configPanelsRef}
             aria-hidden={!configOpen}
-            className={`grid -mt-4 sm:-mt-5 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`grid -mt-4 sm:-mt-5 transition-[grid-template-rows,opacity] duration-700 ease-in-out ${
               configOpen
                 ? 'grid-rows-[1fr] opacity-100'
                 : 'grid-rows-[0fr] opacity-0 pointer-events-none'
             }`}
           >
             <div
-              className={`min-h-0 overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`min-h-0 overflow-hidden transition-transform duration-700 ease-in-out ${
                 configOpen ? 'translate-y-0' : '-translate-y-2'
               }`}
             >
@@ -677,7 +680,7 @@ export function ConfigurationPage() {
               </article>
             </div>
 
-            <DesktopTriadSeparator />
+            <MobileTriadSeparator />
 
               </div>
             </div>
