@@ -16,6 +16,28 @@ const ALTERATION_OPTIONS: ReadonlyArray<{
   { value: 'flat', symbol: '♭', labelKey: 'alteration.flat' },
 ];
 
+function AlterationLabel({
+  label,
+  symbol,
+  className = '',
+}: {
+  label: string;
+  symbol: string;
+  className?: string;
+}) {
+  return (
+    <span className={`inline-flex items-baseline gap-1.5 ${className}`.trim()}>
+      <span>{label}</span>
+      <span
+        className="inline-block w-[0.75em] shrink-0 text-center font-mono leading-none"
+        aria-hidden="true"
+      >
+        {symbol}
+      </span>
+    </span>
+  );
+}
+
 export function AlterationControl({ variant = 'header' }: AlterationControlProps) {
   const { alteration, setAlteration } = useNotation();
   const { t } = useLanguage();
@@ -63,7 +85,6 @@ export function AlterationControl({ variant = 'header' }: AlterationControlProps
 
   const currentOption =
     ALTERATION_OPTIONS.find((option) => option.value === alteration) ?? ALTERATION_OPTIONS[0];
-  const currentLabel = `${t(currentOption.labelKey)} ${currentOption.symbol}`;
 
   return (
     <div
@@ -113,7 +134,10 @@ export function AlterationControl({ variant = 'header' }: AlterationControlProps
             isCard ? '' : 'hidden lg:block'
           }`}
         >
-          {currentLabel}
+          <AlterationLabel
+            label={t(currentOption.labelKey)}
+            symbol={currentOption.symbol}
+          />
         </span>
       </div>
 
@@ -145,9 +169,11 @@ export function AlterationControl({ variant = 'header' }: AlterationControlProps
                   : 'aero-pill-idle border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-on-surface'
               }`}
             >
-              <span className="font-body text-label-lg font-bold">
-                {option.symbol} {t(option.labelKey)}
-              </span>
+              <AlterationLabel
+                label={t(option.labelKey)}
+                symbol={option.symbol}
+                className="font-body text-label-lg font-bold"
+              />
               <span className={`font-mono text-label-sm ${selected ? 'opacity-90' : 'opacity-85'}`}>
                 {option.value === 'sharp'
                   ? 'C# · D# · F# · G# · A#'

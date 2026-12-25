@@ -102,7 +102,7 @@ export function LanguageMenu({ compactUntil = 'sm' }: LanguageMenuProps) {
           event.stopPropagation();
           setOpen((current) => !current);
         }}
-        className={`aero-pill-idle inline-flex h-9 items-center gap-1 rounded-full border px-2 font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none ${buttonSizeClasses} ${
+        className={`aero-pill-idle inline-flex h-9 items-center gap-1 rounded-full border-0 px-2 font-body text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none sm:border ${buttonSizeClasses} ${
           open
             ? 'border-light-primary text-light-primary'
             : 'border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface'
