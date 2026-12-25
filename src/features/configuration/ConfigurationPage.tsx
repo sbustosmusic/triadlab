@@ -68,6 +68,14 @@ function MobileTriadSeparator() {
   );
 }
 
+function DesktopTriadSeparator() {
+  return (
+    <div aria-hidden="true" className="hidden sm:flex -my-2 justify-center">
+      <HeaderTriadConstellation className="w-10 h-[26px]" />
+    </div>
+  );
+}
+
 function ToolDivider({ className = '' }: { className?: string }) {
   return (
     <div
@@ -107,13 +115,6 @@ export function ConfigurationPage() {
   const activeModeBadge =
     mode === 'reconocimiento' ? t('home.mode.activeRecognition') : t('home.mode.activeConstruction');
   const startPath = buildTrainingPath(mode, config);
-
-  const qualityFormulaBadge =
-    config.qualities === 'all'
-      ? t('quality.all')
-      : config.qualities.length === 1
-        ? QUALITY_DEFINITIONS[config.qualities[0]].formula
-        : t('quality.count', { count: config.qualities.length });
 
   const selectedRootPcs = config.rootPcs === 'all' ? [] : config.rootPcs;
   const selectedQuality =
@@ -436,26 +437,24 @@ export function ConfigurationPage() {
           <div
             id="config-panels"
             aria-hidden={!configOpen}
-            className={`grid -mt-4 sm:-mt-5 transition-[grid-template-rows,opacity] duration-300 ease-state-change ${
+            className={`grid -mt-4 sm:-mt-5 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               configOpen
                 ? 'grid-rows-[1fr] opacity-100'
                 : 'grid-rows-[0fr] opacity-0 pointer-events-none'
             }`}
           >
-            <div className="min-h-0 overflow-hidden">
+            <div
+              className={`min-h-0 overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                configOpen ? 'translate-y-0' : '-translate-y-2'
+              }`}
+            >
               <div className="flex flex-col gap-4 sm:gap-5 pt-4 sm:pt-5">
             {/* Parameter 1: Chord Qualities (Especie) */}
             <article className="aero-glass backdrop-blur-md border border-light-outline-variant rounded-md p-4 sm:p-5 flex flex-col gap-3">
-              <header className="flex flex-col items-center gap-1 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:w-auto sm:text-left">
+              <header>
+                <h3 className="w-full text-center font-title text-title-md text-light-on-surface sm:text-left">
                   {t('home.config.quality')}
                 </h3>
-                <span
-                  id="quality-formula-badge"
-                  className="font-mono text-label-sm text-light-on-surface-variant tabular-nums"
-                >
-                  {qualityFormulaBadge}
-                </span>
               </header>
               <div
                 id="quality-group"
@@ -466,6 +465,8 @@ export function ConfigurationPage() {
                 {QUALITY_OPTIONS.map((option) => {
                   const value: TriadQuality | 'all' = option === 'Todos' ? 'all' : option;
                   const selected = isSelectedValue(config.qualities, value);
+                  const formula =
+                    option === 'Todos' ? null : QUALITY_DEFINITIONS[option].formula;
                   return (
                     <button
                       key={option}
@@ -473,7 +474,7 @@ export function ConfigurationPage() {
                       data-quality={option}
                       aria-pressed={selected}
                       onClick={() => toggleQuality(value)}
-                      className={`param-chip px-3 py-2 rounded-full border font-body text-label-lg transition-all duration-state-change ease-state-change ${
+                      className={`param-chip px-3 py-2 rounded-full border font-body text-label-lg transition-all duration-state-change ease-state-change flex flex-col items-center justify-center gap-0.5 ${
                         option === 'Todos' ? 'col-span-2 sm:col-span-1' : ''
                       } ${
                         selected
@@ -484,6 +485,11 @@ export function ConfigurationPage() {
                       <span>
                         {option === 'Todos' ? t('common.all') : qualityLabel(option)}
                       </span>
+                      {formula && (
+                        <span className="font-mono text-label-sm whitespace-nowrap opacity-80">
+                          {formula}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -671,6 +677,8 @@ export function ConfigurationPage() {
               </article>
             </div>
 
+            <DesktopTriadSeparator />
+
               </div>
             </div>
           </div>
@@ -692,6 +700,13 @@ export function ConfigurationPage() {
                 <span className="whitespace-nowrap">{t('common.startTraining')}</span>
               </Link>
             </div>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="font-body text-label-lg text-light-primary hover:underline underline-offset-4 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"
+            >
+              {t('common.backToTop')}
+            </button>
           </div>
         )}
       </main>
