@@ -87,6 +87,8 @@ const es = {
   'home.mode.activeRecognition': 'Activo: Modo 01',
   'home.mode.activeConstruction': 'Activo: Modo 02',
   'home.mode.recognitionTitle': 'MODO 01 | RECONOCIMIENTO',
+  'mode.compactRecognition': 'MODO 1: Reconocimiento',
+  'mode.compactConstruction': 'MODO 2: Construcción',
   'home.mode.recognitionDescription':
     'Identifica el acorde y su inversión a partir de un diagrama del diapasón.',
   'home.mode.constructionTitle': 'MODO 02 | CONSTRUCCIÓN',
@@ -266,6 +268,8 @@ const en: Record<TranslationKey, string> = {
   'home.mode.activeRecognition': 'Active: Mode 01',
   'home.mode.activeConstruction': 'Active: Mode 02',
   'home.mode.recognitionTitle': 'MODE 01 | RECOGNITION',
+  'mode.compactRecognition': 'MODE 1: Recognition',
+  'mode.compactConstruction': 'MODE 2: Construction',
   'home.mode.recognitionDescription':
     'Identify the chord and its inversion from a fretboard diagram.',
   'home.mode.constructionTitle': 'MODE 02 | CONSTRUCTION',
